@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ccm-spectral-prover: a Lean 4 formalization of the Chamseddine–Connes–Marcolli finite spectral triple and the fuzzy (0,4) × F product"
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/LocalField/ccm-spectral-prover"
+authors:
+  - given-names: Brody
+keywords:
+  - noncommutative geometry
+  - spectral triple
+  - Lean 4
+  - Mathlib
+  - formal verification

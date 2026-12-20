@@ -1,0 +1,7 @@
+.venv/
+lean/.lake/
+lean/scratch/
+model/runs/
+__pycache__/
+*.pyc
+.pytest_cache/

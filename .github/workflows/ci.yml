@@ -1,0 +1,54 @@
+name: CI
+
+# Runs on pushes to main and by hand (private-repo minutes are limited).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (the toolchain comes from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Build
+        working-directory: lean
+        run: lake build
+
+      - name: The audit covers the ledger as it stands
+        run: |
+          python3 lean/gen_audit.py CLAIMS.md "$RUNNER_TEMP/Audit.lean"
+          diff -u lean/Audit.lean "$RUNNER_TEMP/Audit.lean"
+
+      - name: Axiom audit (standard axioms only)
+        working-directory: lean
+        run: lake env lean Audit.lean
+
+      - name: No sorry
+        run: |
+          ! grep -rnE --include='*.lean' '(:=|by|^)\s*sorry\b' lean/CCM
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python dependencies (CPU)
+        run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+
+      - name: Model tests
+        working-directory: model
+        run: python -m pytest spectral/test_spectral.py -q
+
+      - name: Verdict tests
+        run: python -m pytest harness/test_verdict.py -q

@@ -1,0 +1,6 @@
+# CPU wheels are enough; for torch use --index-url https://download.pytorch.org/whl/cpu
+torch==2.10.0
+numpy==2.4.6
+scipy==1.18.1
+cvxpy==1.9.3
+pytest

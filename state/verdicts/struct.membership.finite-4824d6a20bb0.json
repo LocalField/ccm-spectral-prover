@@ -1,0 +1,42 @@
+{
+  "id": "struct.membership.finite-4824d6a20bb0",
+  "claim": "struct.membership.finite",
+  "statement": "theorem verdict : IsCCMDirac (modelOp θ_rec)",
+  "statement_sha256": "7af391ed781361fd650ec51958dac6cbb1216cf6b4d470edc24a3f4c4dfd16ce",
+  "record": {
+    "format": "ccm-theta-record/1",
+    "theta": [
+      "-6395818312518031/9007199254740992",
+      "-7499591842037327/18014398509481984",
+      "-1473895952283253/9007199254740992",
+      "3393326661323353/9007199254740992",
+      "-8064826944256453/9007199254740992",
+      "5549855403148291/18014398509481984",
+      "-4635620149020661/36028797018963968",
+      "-8046002681998561/36028797018963968",
+      "-5269104204695633/18014398509481984",
+      "-1841166584052521/1125899906842624"
+    ]
+  },
+  "record_sha256": "4824d6a20bb01f5be9db19a98a46575dab783c4ac353b0c2d9058a4132050dca",
+  "record_source": "model/runs/real_scan/theta1/N2_g-11.00_ordered.npz",
+  "certificate": {
+    "lean_file": "struct.membership.finite-4824d6a20bb0.lean",
+    "lean_sha256": "2b2ed4ee8d56c5e7605780a3eef37203d989908bc991a8d4e221d10e46f04591",
+    "declaration": "verdict"
+  },
+  "pin": {
+    "lean_toolchain": "leanprover/lean4:v4.29.1",
+    "mathlib_rev": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
+    "repo_commit": "ee83c5240a970e9263a9a3c93e8f84174983d4b8",
+    "lean_tree": "3afd5dc30e6f1065b1e810961f9845db4f008d8d",
+    "lean_dirty": false
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "status": "proved",
+  "checked_at": "2026-11-01T20:19:24+00:00"
+}
