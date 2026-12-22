@@ -1,8 +1,7 @@
 """M2: teacher–student identifiability. Is an admissible D* recoverable from its thermal state?
 
-Pre-registered in FiniteDim_Model_Construction §10a before any run; on D(Y) (space "ccm", window
-π(A_F)) in §10b, whose scoring was fixed after the window probe and before this run:
-H error raw, mod P_q, and mod the full local blind span (primary). §10c: the fixed one-form window
+On D(Y) (space "ccm", window π(A_F)) the score is the
+H error raw, mod P_q, and mod the full local blind span (primary). With the fixed one-form window
 W₁ = span(π(A_F) ∪ {a[D₀, b]}), D₀ = D(θ₀) from seed 900, KMS-only loss, primary = H error mod P_q,
 umegaki reported raw and after the best P_q shift.
 
@@ -14,7 +13,7 @@ umegaki reported raw and after the best P_q shift.
 The data state and the model are independent, so the defect is a real signal, not zero by theorem.
 Recovery is judged on H, because θ ↦ −θ leaves H unchanged.
 
-Run:  cd Atlas && .venv/bin/python -m spectral.identify [ccm|mixed|shipped] [pi|oneforms|ps]
+Run:  cd model && ../.venv/bin/python -m spectral.identify [ccm|mixed|shipped] [pi|oneforms|ps]
 """
 import sys
 
@@ -25,7 +24,7 @@ from .triple import DTYPE
 
 
 def reference_dirac(model: triple.AdmissibleDirac, seed: int = 900, h_max: float = 4.0) -> torch.Tensor:
-    """D₀ for the one-form window (§10c): fixed, independent of teacher (101–103) and student (0–2)."""
+    """D₀ for the one-form window: fixed, independent of teacher (101–103) and student (0–2)."""
     g = torch.Generator().manual_seed(seed)
     return model(recurrence.scaled_theta(model, torch.randn(model.dim, generator=g, dtype=DTYPE), h_max)).detach()
 
@@ -92,7 +91,7 @@ def error_modulo(E: torch.Tensor, span: torch.Tensor, scale: torch.Tensor) -> fl
 def train(model, theta_star, H_star, tau, log_tau, beta, init_seed, steps=2000, lr=0.02,
           quotients: dict | None = None, adam_eps: float = 1e-8, theta0: torch.Tensor | None = None) -> dict:
     """The pre-registered protocol is the defaults. adam_eps and theta0 (a warm start) exist only for the
-    labelled post-hoc diagnostics (§10c): at W₁'s loss scale (~1e-11) the default eps is not negligible."""
+    labelled post-hoc diagnostics: at W₁'s loss scale (~1e-11) the default eps is not negligible."""
     g = torch.Generator().manual_seed(init_seed)
     theta = (0.1 * torch.randn(model.dim, generator=g, dtype=DTYPE) if theta0 is None
              else theta0.clone()).requires_grad_(True)
@@ -140,7 +139,7 @@ def data_log(tau: torch.Tensor) -> torch.Tensor:
 
 def continuation_path(tau: torch.Tensor, eta: float = 0.1, stages: int = 20) -> list:
     """The data's β-path τ_s = τ^s / Tr τ^s = gibbs(H*, sβ): the v1 recurrence's states from L₀ = 0 driven by
-    the data's own log (L_t = s_t log τ, s_t = 1 − (1−η)^t), then s = 1. Returns [(s, τ_s), …] (§10h)."""
+    the data's own log (L_t = s_t log τ, s_t = 1 − (1−η)^t), then s = 1. Returns [(s, τ_s), …]."""
     log_tau = data_log(tau)
     out = []
     for t in list(range(1, stages + 1)) + [None]:
@@ -152,7 +151,7 @@ def continuation_path(tau: torch.Tensor, eta: float = 0.1, stages: int = 20) -> 
 
 def train_continuation(model, theta_star, H_star, tau, log_tau, beta, init_seed, eta=0.1, stages=20,
                        steps_per_stage=100, lr=0.02, quotients: dict | None = None, final_steps: int | None = None) -> dict:
-    """§10h: fit KMS(τ_s, H_θ, sβ) stage by stage along the data's β-path, warm-starting each stage.
+    """Fit KMS(τ_s, H_θ, sβ) stage by stage along the data's β-path, warm-starting each stage.
     The loss at stage s is mean((M_s / s)²), identical to the protocol's at s = 1. final_steps (post-hoc only)
     lengthens the s = 1 stage."""
     g = torch.Generator().manual_seed(init_seed)

@@ -1,4 +1,4 @@
-"""Verdicts: kernel-checked statements about a single exact record (harness step 1, `state/README.md`).
+"""Verdicts: kernel-checked statements about a single exact record.
 
 A theorem is proved once in `lean/` and quantified over the family. A verdict instantiates one at a record and is
 checked by the Lean kernel. This module writes the record's data into a generated Lean file, runs the checker, and
@@ -24,7 +24,7 @@ Verdict kinds so far:
                                stored basis is not the frame that file was generated from.
     faith.gauge0               a candidate formalization (Lean text) is in the 𝒢₀ orbit of a reference theorem: it is
                                definitionally equal to the reference's statement, certified by gauge fixing + `Iff.rfl`
-                               (`prereg/faithfulness_ruler.md`). Not propositional equivalence, which `iff_of_true`
+                               Not propositional equivalence, which `iff_of_true`
                                makes vacuous for proved references. `inconclusive` is not "unfaithful".
 
 Usage (from the repo root):
@@ -263,7 +263,7 @@ def real_membership(rec: dict, source: str | None = None) -> dict:
     return write_verdict("struct.membership.real", statement, rec, real_lean(rec, sha256(canonical(rec))), source)
 
 
-# ---------------------------------------------------------------- faithfulness (prereg/faithfulness_ruler.md)
+# ---------------------------------------------------------------- faithfulness
 FAITH_FORMAT = "faith-candidate/1"
 FAITH_STATEMENT = "theorem verdict : cand ↔ type_of% @{ref}"
 FAITH_OPEN = "Compatibility.NCG Compatibility.FiniteDim CCM.Fuzzy"
@@ -273,7 +273,7 @@ def faith_lean(ref: str, candidate: str, rec_hash: str) -> str:
     """The candidate arrives as a string literal and is parsed as exactly one term (`runParserCategory`), so its text
     cannot add commands (a `macro_rules` rewriting `Iff.rfl` would otherwise make the certificate vacuous). The proof
     is gauge fixing then `Iff.rfl`, written here: the term is `Iff.rfl` under an `id` type hint, so no lemma can
-    enter it (`prereg/faithfulness_ruler.md` §3, §6a)."""
+    enter it."""
     lit = json.dumps(candidate, ensure_ascii=False)
     return f"""import CCM
 
@@ -298,7 +298,7 @@ elab "faith_cand " s:str : command => do
       throwError "faith: the candidate uses sorry"
 
 open Lean Meta Elab Tactic in
-/-- Gauge fixing (`prereg/faithfulness_ruler.md` §6a): δ-unfold `cand` and every project definition in the goal, so
+/-- Gauge fixing: δ-unfold `cand` and every project definition in the goal, so
 the comparison is between canonical forms. Meta's `isDefEq` can answer `false` on raw forms the kernel accepts. -/
 elab "faith_gauge_fix" : tactic => do
   let env ← getEnv

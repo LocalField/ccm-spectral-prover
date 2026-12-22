@@ -1,1 +1,1 @@
-"""First trainable finite spectral triple (FiniteDim_Model_Construction §10, branch spectral-triple-v1)."""
+"""The Chamseddine–Connes–Marcolli finite spectral triple and its fuzzy (0,4) product, in PyTorch."""

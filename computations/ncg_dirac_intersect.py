@@ -1,7 +1,7 @@
 """Does a Dirac candidate live in the TWISTED off-diagonal space?
 
 Step 4 of the off-diagonal-D program. Companion to
-`Compatibility/Compatibility/NCG/Doubling.lean` and `NCG/RealStructure.lean`.
+`lean/CCM/NCG/Doubling.lean` and `NCG/RealStructure.lean`.
 
 Step 2 (`ncg_twist_codimension.py`) established that the twisted conditions are 156-dimensional
 and contain NO left multiplication and NO right multiplication. That met the obligation "a D that

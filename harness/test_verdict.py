@@ -59,7 +59,7 @@ def test_real_record_lean_literal_carries_the_record(tmp_path):
     assert f"RealRecord {rec['N']}" in src
 
 
-# ---------------------------------------------------------------- faith.gauge0 (prereg/faithfulness_ruler.md)
+# ---------------------------------------------------------------- faith.gauge0
 FAITH_REF = "Compatibility.NCG.isCCMDirac_modelOp"
 
 

@@ -1,10 +1,10 @@
-"""Dynamics of the product triple fuzzy (0,4) × F (build plan §11 G2).
+"""Dynamics of the product triple fuzzy (0,4) × F.
 
 Configuration:  D_A = Σ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ
     ∇_μ = X_μ + J X_μ J⁻¹,  X_μ = Σ x_{μk} Xₖ   anti-Hermitian, in the carrier L(M_N) ⊗ π_F(A_F); this absorbs
                                                 the base matrices (ad(L)⊗1 = X + JXJ⁻¹ with X = L(L)⊗1)
     Φ   = 1 ⊗ D_F(θ) + h + J h J⁻¹,  h = Σ y_k H_k   Hermitian, in L(M_N) ⊗ Ω¹_{D_F(θ)} (the M_N-valued Higgs)
-Action:  S = Tr D_A⁴ + g Tr D_A² = 4[Tr M² + YM + HK] + 4g Tr M,  M = −Σ∇² + Φ² (§11 P3, exact), all on M ⊗ F.
+Action:  S = Tr D_A⁴ + g Tr D_A² = 4[Tr M² + YM + HK] + 4g Tr M,  M = −Σ∇² + Φ² (exact), all on M ⊗ F.
 
 Coordinates x, y are real and orthonormal (Frobenius) in each field space, so they are the natural variables
 for gradient flow and for HMC.
@@ -13,8 +13,8 @@ Ensemble. G2b–G2f ran the complex model, FuzzyProduct(N): x over its complexif
 directions per μ at N = 2) and y over its complex Higgs carrier (8N²). They are complexified-algebra runs. The real form
 (FuzzyProduct(N, real=True): 12N² + N per μ, Higgs 4N²) is a new ensemble, not a rerun; none has been run.
 
-Run the G2a checks:  cd Atlas && PYTHONPATH=. .venv/bin/python -m spectral.dynamics
-Run the G2b ensemble: cd Atlas && PYTHONPATH=. .venv/bin/python -m spectral.dynamics hmc
+Run, from model/:  ../.venv/bin/python -m spectral.dynamics        (checks)
+                   ../.venv/bin/python -m spectral.dynamics hmc    (ensemble)
 """
 import math
 import sys
@@ -265,8 +265,8 @@ def hmc(C: ProductConfig, g, n_therm=300, n_meas=1000, n_leap=20, eps=0.01, targ
 
 
 def run_scan(grid, N, label, n_therm=300, n_meas=1000, gpu=False):
-    """§11 G2c: a coupling scan in physical coordinates. Reports intensive observables (per dim H) and
-    susceptibilities χ = Var / dim H, and saves every series to Atlas/runs/<label>/."""
+    """A coupling scan in physical coordinates. Reports intensive observables (per dim H) and
+    susceptibilities χ = Var / dim H, and saves every series to model/runs/<label>/."""
     from . import identify
     P = fuzzy.FuzzyProduct(N)
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
@@ -287,7 +287,7 @@ def run_scan(grid, N, label, n_therm=300, n_meas=1000, gpu=False):
 
 
 def run_g2b(grid=(2.0, -0.5, -1.0, -2.0, -4.0, -8.0, -16.0), N=2, out_dir=None):
-    """§11 G2b: the pre-registered coupling scan. Prints a summary per g and saves every series.
+    """The pre-registered coupling scan. Prints a summary per g and saves every series.
     (Uses G2b's original X-coordinates, physical=False, for reproducibility.)"""
     from . import identify
     P = fuzzy.FuzzyProduct(N)
@@ -336,7 +336,7 @@ def jackknife_chi(series, dimH, n_blocks=10):
 
 
 def analyse_g2c(base=None):
-    """Evaluate the pre-registered G2c criteria (§11) from the saved series."""
+    """Evaluate the pre-registered G2c criteria from the saved series."""
     base = Path(base or Path(__file__).resolve().parents[1] / "runs")
     table = {}
     for N, grid in ((2, G2C_N2), (3, G2C_N3)):
@@ -410,7 +410,7 @@ def _summary(r, N, g, tag):
 
 
 def validate_mixed(points=((2, -2.0), (2, -5.5), (2, -8.0), (3, -5.5))):
-    """§11 G2 perf prep: mixed-precision GPU HMC vs G2c's CPU results (pre-registered 3σ agreement)."""
+    """Mixed-precision GPU HMC vs G2c's CPU results (pre-registered 3σ agreement)."""
     from . import identify
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
     base = Path(__file__).resolve().parents[1] / "runs"
@@ -450,7 +450,7 @@ G2D_NULL_N3 = (-4.0, -5.5, -8.0)
 
 
 def run_g2d():
-    """§11 G2d: (1) the N = 2 Higgs-window extension; (2) the frozen-gauge null model at N = 2 and N = 3."""
+    """(1) the N = 2 Higgs-window extension; (2) the frozen-gauge null model at N = 2 and N = 3."""
     from . import identify
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
     base = Path(__file__).resolve().parents[1] / "runs"
@@ -468,7 +468,7 @@ def run_g2d():
 
 
 def run_g2e(grid=(-11.0, -12.0, -13.0, -14.0, -15.0, -16.0), Ns=(2, 3), n_meas=2000):
-    """§11 G2e: ordered vs disordered starts at strong coupling (mixed-precision GPU)."""
+    """Ordered vs disordered starts at strong coupling (mixed-precision GPU)."""
     from . import identify
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
     base = Path(__file__).resolve().parents[1] / "runs" / "g2e"
@@ -514,7 +514,7 @@ def compare_starts(o, d, dimH, deciding=("y2", "HK"), shown=("YM",)):
 
 
 def run_g2f(grid=(-11.0, -13.0, -15.0), N=4, n_meas=2000, n_extra=4000, tau_max=50, out_dir=None):
-    """§11 G2f: the G2e protocol at N = 4. A run whose ‖y‖² or HK has τ > tau_max is continued from its final state
+    """The G2e protocol at N = 4. A run whose ‖y‖² or HK has τ > tau_max is continued from its final state
     (no rethermalisation, frozen ε, momentum seed 1) by n_extra trajectories."""
     from . import identify
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
@@ -541,7 +541,7 @@ def run_g2f(grid=(-11.0, -13.0, -15.0), N=4, n_meas=2000, n_extra=4000, tau_max=
 
 
 def analyse_g2f(base=None, N=4, grid=(-11.0, -13.0, -15.0)):
-    """§11 G2f reading (pre-registered): the G2e rule per g, plus per-run state signature and 10-block ‖y‖² means."""
+    """Reading (pre-registered): the G2e rule per g, plus per-run state signature and 10-block ‖y‖² means."""
     base = Path(base or Path(__file__).resolve().parents[1] / "runs" / "g2f")
     dimH = 128 * N * N
     for g in grid:

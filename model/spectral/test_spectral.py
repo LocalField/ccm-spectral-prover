@@ -1,10 +1,10 @@
 """Lean ↔ Python correspondence tests. Each test is named for the Lean declaration it checks.
 
-The model runs on "ccm" = D(Y) ≅ ℝ¹⁰ (FiniteDim_Model_Construction §2e, §10b). The operator, Gibbs and
+The model runs on "ccm" = D(Y) ≅ ℝ¹⁰. The operator, Gibbs and
 recurrence tests run on both "ccm" and the old T-only "mixed" space; "mixed" and "shipped" are
 otherwise loaded only to guard earlier findings against regression.
 
-Run:  cd Atlas && .venv/bin/python -m pytest spectral -q
+Run:  cd model && ../.venv/bin/python -m pytest spectral -q
 (the two *_matches_formalization tests recompute the exact bases: ~20 s and ~30 s.)
 """
 import sys
@@ -41,7 +41,7 @@ def model(request):
 
 @pytest.fixture(scope="module")
 def ccm_authority():
-    """Formalization/computations/ncg_ccm_dirac_space (the authority for D(Y); slow import)."""
+    """computations/ncg_ccm_dirac_space (the authority for D(Y); slow import)."""
     import contextlib
     import io
     sys.path.insert(0, str(admissible.COMPUTATIONS))
@@ -62,7 +62,7 @@ def _H(model, seed):
 # ---------------------------------------------------------------- the frozen basis
 
 def test_basis_matches_formalization(data):
-    """The cached basis is exactly what Formalization/computations produces (authority runs that way)."""
+    """The cached basis is exactly what computations produces (authority runs that way)."""
     fresh = admissible.build_from_formalization("mixed")
     assert np.array_equal(fresh["blocks"], data["blocks"])
     assert str(fresh["sha256"]) == str(data["sha256"])
@@ -78,7 +78,7 @@ def test_twisted_pairing_signature_N_S14(grading, expected):
 
 def test_offDiagonalDirac_all_witness_in_span(data):
     """The Lean witness majoranaLH_offDiag (formerly yukawaOffDiag; x ↦ e00·x·e00) lies in the admissible
-    span. ⚠ It is the ν_L↔ν̄_L term, a NON-SM witness excluded by the full CCM conditions (build plan §2e)."""
+    span. ⚠ It is the ν_L↔ν̄_L term, a NON-SM witness excluded by the full CCM conditions."""
     sys.path.insert(0, str(admissible.COMPUTATIONS))
     from ncg_twist_codimension import Lam, Rho, cz
     e00 = cz(4)
@@ -103,7 +103,7 @@ def test_window_is_a_bimodule(data):
             assert np.array_equal(a @ b, b @ a)
 
 
-# ---------------------------------------------------------------- D(Y): the CCM space (§2e, §10b)
+# ---------------------------------------------------------------- D(Y): the CCM space
 
 def test_ccm_basis_matches_formalization(ccm):
     """The frozen D(Y) basis is exactly what ncg_ccm_dirac_space produces."""
@@ -171,7 +171,7 @@ def test_ccm_quark_yukawas_colour_universal(ccm):
 
 
 def test_sector_projectors_match_formalization():
-    """sector_projector (index arithmetic) equals the Lam/Rho construction of window_probe / Lean."""
+    """sector_projector (index arithmetic) equals the Lam/Rho construction in Lean."""
     sys.path.insert(0, str(admissible.COMPUTATIONS))
     from ncg_twist_codimension import Lam, Rho
     def cz(M4):
@@ -188,7 +188,7 @@ def test_sector_projectors_match_formalization():
 
 
 def test_lhLeptonSector_broken_on_DY(ccm, data):
-    """The LH-lepton superselection sector of §10a is an artifact: no D(θ) on D(Y) commutes with P_LH
+    """The LH-lepton superselection sector is an artifact: no D(θ) on D(Y) commutes with P_LH
     (the Yukawas couple ν_L ↔ ν_R, e_L ↔ e_R). Vacuity witness: on the old mixed space every basis D does."""
     P = admissible.lh_lepton_projector()
     m = triple.AdmissibleDirac(ccm)
@@ -198,7 +198,7 @@ def test_lhLeptonSector_broken_on_DY(ccm, data):
 
 
 def test_quark_sector_central_for_the_ccm_triple(ccm):
-    """§10b prediction 3, structural premise: P_q commutes with every D(Y) basis operator, π(A_F),
+    """Structural premise: P_q commutes with every D(Y) basis operator, π(A_F),
     π°(A_F), swapJ, Γm. Vacuity witness: P_q is not a scalar and does NOT commute with the tree window,
     nor is the LH-lepton projector central here."""
     P = admissible.quark_projector()
@@ -212,7 +212,7 @@ def test_quark_sector_central_for_the_ccm_triple(ccm):
 
 def test_ccm_window_not_tree_window(ccm):
     """π(A_F) and the tree CC double are different algebras: neither span contains the other, and
-    the tree window is not inside span(π ∪ π°) (§10b)."""
+    the tree window is not inside span(π ∪ π°)."""
     rank = lambda S: np.linalg.matrix_rank(np.stack([x.astype(float).ravel() for x in S], 1))
     pi, bi, tree = (admissible.window_operators(ccm, k) for k in ("pi", "bimodule", "tree"))
     assert (rank(pi), rank(bi), rank(tree)) == (24, 47, 25)
@@ -229,7 +229,7 @@ def test_plain_swap_pairing_vanishes_on_DY(ccm, data):
 
 
 def test_DY_gibbs_states_tracial_on_the_algebra(ccm):
-    """M2 on D(Y), §10b: every D(Y) Gibbs state is tracial on π(A_F) = ℂ ⊕ ℍ ⊕ M₃(ℂ) (ℍ has only one
+    """Every D(Y) Gibbs state is tracial on π(A_F) = ℂ ⊕ ℍ ⊕ M₃(ℂ) (ℍ has only one
     state; colour universality makes τ colour-symmetric), so the TRIVIAL dynamics H = 0 meets the
     windowed KMS certificate exactly (KMS for trivial dynamics = tracial). Vacuity witness: the Gibbs
     state of a random symmetric H (not colour-symmetric) fails at H = 0."""
@@ -246,7 +246,7 @@ def test_DY_gibbs_states_tracial_on_the_algebra(ccm):
     assert float(triple.kms_defect(rho, Z, BETA, m.W)) > 1e-3
 
 
-# ---------------------------------------------------------------- §10c: the fixed one-form window W₁
+# ---------------------------------------------------------------- The fixed one-form window W₁
 
 @pytest.fixture(scope="module")
 def oneforms(ccm):
@@ -271,8 +271,8 @@ def test_one_form_window_structure(ccm, oneforms):
 
 
 def test_one_form_window_no_trace_trap(ccm, oneforms):
-    """§10c check 2: τ* is NOT tracial on W₁, so H = 0 fails, and so does the π(A_F)-commuting H
-    that passed π(A_F) with ε = 6e-17 (§10b). Vacuity: on π(A_F) alone H = 0 passes (F15)."""
+    """τ* is NOT tracial on W₁, so H = 0 fails, and so does the π(A_F)-commuting H
+    that passed π(A_F) with ε = 6e-17. Vacuity: on π(A_F) alone H = 0 passes (F15)."""
     from spectral import identify
     _, W1, m = oneforms
     Z = torch.zeros(64, 64, dtype=DTYPE)
@@ -286,7 +286,7 @@ def test_one_form_window_no_trace_trap(ccm, oneforms):
 
 
 def test_one_form_window_local_rank_blind_is_P_q(oneforms):
-    """§10c check 1 at teacher 101: rank ∂KMS/∂θ = 5 = rank ∂H − 1, the one blind dH ∝ P_q."""
+    """At teacher 101: rank ∂KMS/∂θ = 5 = rank ∂H − 1, the one blind dH ∝ P_q."""
     from spectral import identify
     _, _, m = oneforms
     th, _, tau, _ = identify.teacher(m, 101, BETA)
@@ -304,7 +304,7 @@ def test_one_form_window_local_rank_blind_is_P_q(oneforms):
     assert blind.shape[1] == 1 and abs(float(blind[:, 0] @ Pq / Pq.norm())) > 1 - 1e-10
 
 
-# θ_s: an exact second root of the W₁ KMS equations for teacher 101 (§10c post-hoc; cold start, 10⁴ Adam
+# θ_s: an exact second root of the W₁ KMS equations for teacher 101 (cold start, 10⁴ Adam
 # steps, L-BFGS polish). Y_ν = 0 exactly; Y_d ≈ 0 is the P_q shift.
 THETA_SECOND_ROOT_101 = [-1.017941063706179e-15, 1.1058048024868936e-16, -0.31981051524559956,
                          1.5308251259078264e-06, -0.5434488362749389, -0.5775046041243851,
@@ -313,7 +313,7 @@ THETA_SECOND_ROOT_101 = [-1.017941063706179e-15, 1.1058048024868936e-16, -0.3198
 
 
 def test_one_form_KMS_has_a_second_root(oneforms):
-    """§10c: windowed KMS on W₁ does NOT identify globally. θ_s meets it (ε < 1e-12) yet differs from
+    """Windowed KMS on W₁ does NOT identify globally. θ_s meets it (ε < 1e-12) yet differs from
     the teacher mod P_q by 65%; the free-energy gap (umegaki mod P_q) separates it. Vacuity witness:
     a random θ does not meet the certificate."""
     from spectral import identify
@@ -330,7 +330,7 @@ def test_one_form_KMS_has_a_second_root(oneforms):
 
 
 def test_majorana_channel_invisible_to_one_forms_and_decisive(ccm, oneforms):
-    """§10d. Structural half (Lean: commute_majoranaT_bimodLCCM, oneForm_diracCCM): the Majorana
+    """Structural half (Lean: commute_majoranaT_bimodLCCM, oneForm_diracCCM): the Majorana
     directions commute with π(A_F) and π°(A_F), and every W₁ operator has zero copy-crossing
     component. Decisive half: adding T̂ = |ν̄_R⟩⟨ν_R| + h.c. to W₁ makes the second root fail, while the
     teacher still passes. D₀ itself (which has a T-part) also kills it."""
@@ -354,7 +354,7 @@ def pati_salam():
 
 
 def test_pati_salam_window_flips_both_blind_spots(ccm, oneforms, pati_salam):
-    """§10e predictions 1–3, structural and fast parts (Lean: bimodLPS_embedPS,
+    """Structural and fast parts (Lean: bimodLPS_embedPS,
     not_commute_majoranaT_bimodLPS). A_PS = ℍ_L ⊕ ℍ_R ⊕ M₄(ℂ) contains π_CCM (the reduction). The
     Majorana directions and P_q both fail to commute with it, so teacher 101's second root fails on W_PS
     without T̂, and the trace trap stays closed. Vacuity witness: on π_CCM both commute (exactly 0)."""
@@ -388,7 +388,7 @@ def _colour_perm(colour):
 
 
 def test_plain_swap_form_complex_bilinear_and_not_colour_covariant(data, ccm):
-    """§10f. (1) On the block space, B ↦ iB preserves it and reverses tr(BB′): the form is the real part
+    """(1) On the block space, B ↦ iB preserves it and reverses tr(BB′): the form is the real part
     of a complex-bilinear one, so its (5,5) is automatic ("complex rank 5"). (2) It is NOT colour-covariant:
     a colour permutation preserves J, Γm, the block space and D(Y), but not J₀, so not the form. The radical
     is therefore not a gauge-invariant subspace. Vacuity witness: J and the space ARE covariant."""
@@ -414,7 +414,7 @@ def test_plain_swap_form_complex_bilinear_and_not_colour_covariant(data, ccm):
 
 
 def test_DY_null_term_by_term_and_swapJ_form_definite(ccm):
-    """§10f check 3: D(Y)'s nullity is not a cancellation. Each of the four block terms of tr(J₀XJ₀Y)
+    """D(Y)'s nullity is not a cancellation. Each of the four block terms of tr(J₀XJ₀Y)
     vanishes separately (index mismatch). With Lean's swapJ the form is ½ tr(XY): positive definite."""
     DY = admissible.dirac_basis(ccm)
     for f in (lambda X, Y: X[32:, 32:] @ Y[:32, :32], lambda X, Y: X[:32, :32] @ Y[32:, 32:],
@@ -425,14 +425,14 @@ def test_DY_null_term_by_term_and_swapJ_form_definite(ccm):
     assert np.linalg.eigvalsh(GJ).min() > 0.5
 
 
-# θ of the §10e spurious local minimum (teacher 101 / init 0 on W_PS): ε = 1.2e-2, gradient 1.3e-20, Y_d = 0.
+# θ of the spurious local minimum (teacher 101 / init 0 on W_PS): ε = 1.2e-2, gradient 1.3e-20, Y_d = 0.
 THETA_STUCK_101_PS = [0.7124018129559487, -0.6241995224453709, 0.22012707844584206, 0.05565188161458644,
                       -0.5839290148876028, -0.6217156609611136, -4.99612783007621e-13, 3.344955451922919e-12,
                       0.14920306306953, 0.021638534820814768]
 
 
 def test_matrix_eeb_certificate_on_W_PS(ccm, oneforms, pati_salam):
-    """§10g, teacher 101. (1) Orientation: β C(H*) ⪰ D_op(A‖B) at the teacher (Araki–Sewell, matrix form,
+    """Teacher 101. (1) Orientation: β C(H*) ⪰ D_op(A‖B) at the teacher (Araki–Sewell, matrix form,
     an LMI because τ is data), violated at 0.8·H*. (2) It rejects every candidate found: the W₁ second root
     and the W_PS stuck point. (3) But it does NOT certify uniqueness: the directions v ⊥ 1 with stationarity,
     C_K(v) = 0 and zero cross block form a 3-dim open set (energy shifts commuting with H*). Vacuity witness
@@ -465,7 +465,7 @@ def test_matrix_eeb_certificate_on_W_PS(ccm, oneforms, pati_salam):
 
 
 def test_continuation_path_is_the_recurrence_gibbs_path(ccm):
-    """§10h: the data's β-path τ_s = τ^s/Tr τ^s, built from the data state alone, is gibbs(H*, sβ), and it
+    """The data's β-path τ_s = τ^s/Tr τ^s, built from the data state alone, is gibbs(H*, sβ), and it
     is the v1 recurrence's trajectory from L₀ = 0 driven by the data's own log (H := −log τ / β), so
     s_t = 1 − (1−η)^t. Vacuity witness: the student-only anneal (τ fixed, twist at sβ) is NOT KMS at H*."""
     from spectral import identify
@@ -483,7 +483,7 @@ def test_continuation_path_is_the_recurrence_gibbs_path(ccm):
     assert float(triple.kms_defect(tau, Hs, 0.5 * BETA, W)) > 1e-4
 
 
-# ---------------------------------------------------------------- §11 G1: fuzzy (0,4) × F
+# ---------------------------------------------------------------- Fuzzy (0,4) × F
 
 @pytest.fixture(scope="module")
 def fz(ccm):
@@ -496,7 +496,7 @@ def fz(ccm):
 
 
 def test_fuzzy_product_is_real_even_KO2_with_order_one(fz):
-    """§11 P1: D = Σγ^μ⊗ad(L_μ)⊗1 + γ_B⊗1⊗D(θ) is self-adjoint, odd, KO (ε, ε′, ε″) = (−1, 1, −1), and satisfies
+    """D = Σγ^μ⊗ad(L_μ)⊗1 + γ_B⊗1⊗D(θ) is self-adjoint, odd, KO (ε, ε′, ε″) = (−1, 1, −1), and satisfies
     order-zero and order-one for A = M_N(ℂ) ⊗ A_F. Vacuity witness: with the non-SM ν_L↔ν̄_L operator in place of
     D(θ), order-one fails."""
     fuzzy, P, gen, theta, Ls = fz
@@ -527,7 +527,7 @@ def test_fuzzy_product_is_real_even_KO2_with_order_one(fz):
 
 
 def test_fuzzy_one_forms_are_gauge_fields_and_higgs(fz):
-    """§11 P2: a[D, b] has only γ^μ and γ_B Clifford components; the γ^μ part lies in L(M_N) ⊗ π_F(A_F) (the
+    """a[D, b] has only γ^μ and γ_B Clifford components; the γ^μ part lies in L(M_N) ⊗ π_F(A_F) (the
     gauge-kinetic carrier) and the γ_B part in L(M_N) ⊗ Ω¹_{D_F} (an M_N-valued Higgs). At N = 2 the carrier has 60
     real dims per μ, and the physical A + JAJ⁻¹ has 59 (the central u(1) cancels against its J-image)."""
     import itertools
@@ -567,7 +567,7 @@ def _matrix_units(P):
 
 
 def test_yang_mills_sector_identity(fz):
-    """§11 P3, exact: for any anti-Hermitian ∇_μ and Hermitian Φ, Tr D_A⁴ = 4[Tr(−Σ∇²+Φ²)² + Σ‖[∇_μ,∇_ν]‖² +
+    """Exact: for any anti-Hermitian ∇_μ and Hermitian Φ, Tr D_A⁴ = 4[Tr(−Σ∇²+Φ²)² + Σ‖[∇_μ,∇_ν]‖² +
     Σ‖[∇_μ,Φ]‖²] and Tr D_A² = 4 Tr(−Σ∇²+Φ²). Vacuity witness: the Yang–Mills term is > 0 for generic fields."""
     fuzzy, P, gen, theta, Ls = fz
     A = [P.random_gauge_field(gen) for _ in range(4)]
@@ -582,7 +582,7 @@ def test_yang_mills_sector_identity(fz):
 
 
 def test_gauge_covariance_of_the_carrier(fz):
-    """§11 P4: under U = u·JuJ⁻¹ (u ∈ exp π(A)), ∇_μ − ad(L_μ) stays in {A + JAJ⁻¹ : A in the carrier} and the
+    """Under U = u·JuJ⁻¹ (u ∈ exp π(A)), ∇_μ − ad(L_μ) stays in {A + JAJ⁻¹ : A in the carrier} and the
     Yang–Mills term is invariant."""
     fuzzy, P, gen, theta, Ls = fz
     nab = [P.covariant(Ls[mu], P.random_gauge_field(gen)) for mu in range(4)]
@@ -598,7 +598,7 @@ def test_gauge_covariance_of_the_carrier(fz):
 
 
 def test_chiral_action_after_fluctuation(fz):
-    """§11 P5: with gauge fields and a J-symmetric Higgs fluctuation, D_A still has JD = DJ and is odd, and
+    """With gauge fields and a J-symmetric Higgs fluctuation, D_A still has JD = DJ and is odd, and
     ⟨Jξ, D_A η⟩ is antisymmetric and nonzero on H⁺ (KO 2: the chiral Pfaffian action exists)."""
     fuzzy, P, gen, theta, Ls = fz
     nab = [P.covariant(Ls[mu], P.random_gauge_field(gen)) for mu in range(4)]
@@ -615,7 +615,7 @@ def test_chiral_action_after_fluctuation(fz):
 
 
 def test_product_record_defines_D_A(fz):
-    """Record format 2 (harness/README.md, link 2). A ProductConfig point is rewritten as exact ℚ(i) coordinates in the
+    """Record format 2. A ProductConfig point is rewritten as exact ℚ(i) coordinates in the
     fixed carrier_basis() basis (record.py), with L_μ separate (anti-Hermitian, traceless) and Tr_{H_F} A_μ = 0. The
     tuple defines D_A and reproduces the training D_A to rounding. The stored operator is the one of
     vac_DA_gauge_covariance. Uses its own generator, so the shared one is not advanced."""
@@ -792,10 +792,10 @@ def test_action_o4_symmetry_and_vacuum_factorisation(ccm):
     assert r["gauge_spectra"].shape == (2, 128) and r["configs"].shape == (2, sum(dynamics.ProductConfig(P1, theta).dims))
 
 
-# ---------------------------------------------------------------- §11 G2a: classical dynamics
+# ---------------------------------------------------------------- Classical dynamics
 
 def test_yukawa_vacuum_erases_hierarchy_and_switches_off_majorana(fz):
-    """§11 G2a(2): S = Tr D_F⁴ + g Tr D_F² over D(Y) attains its bound −(g²/4)·dim at |Y_ν|² = |Y_u|² = |Y_e|² =
+    """S = Tr D_F⁴ + g Tr D_F² over D(Y) attains its bound −(g²/4)·dim at |Y_ν|² = |Y_u|² = |Y_e|² =
     |Y_d|² = −g/2 with Y_R = 0 (Y_R ≠ 0 splits the seesaw pair). Two random starts."""
     from spectral import dynamics
     _, P, _, _, _ = fz
@@ -813,7 +813,7 @@ def test_yukawa_vacuum_erases_hierarchy_and_switches_off_majorana(fz):
 
 
 def test_product_action_gauge_invariant_order_one_and_witness(fz):
-    """§11 G2a(1,3,4): the sector formula equals the full trace; S is gauge invariant; configuration-space D_A
+    """The sector formula equals the full trace; S is gauge invariant; configuration-space D_A
     (∇ = X + JXJ⁻¹, Φ = D_F + h + JhJ⁻¹ with h a one-form) satisfy order-one. Vacuity witness: a matrix-valued
     Yukawa Σ L(φᵢ)⊗Eᵢ with non-central φᵢ breaks order-one."""
     from spectral import dynamics, fuzzy
@@ -844,8 +844,8 @@ def test_product_action_gauge_invariant_order_one_and_witness(fz):
 
 
 def test_majorana_states_pin_the_product_vacuum(fz):
-    """§11 G2a(5), post-hoc formula: with θ fixed, the flow on (X, h) equalises every D_A² eigenvalue at −g/2 except
-    the Majorana states (the Majorana block does not fluctuate, §10d), so S_min = −(g²/4)·dim H + n_M (|Y_R|² + g/2)²
+    """Post-hoc formula: with θ fixed, the flow on (X, h) equalises every D_A² eigenvalue at −g/2 except
+    the Majorana states (the Majorana block does not fluctuate), so S_min = −(g²/4)·dim H + n_M (|Y_R|² + g/2)²
     with n_M = 4·N²·2 = 32 at N = 2; Yang–Mills and Higgs-kinetic terms vanish at the vacuum (teacher 101's θ)."""
     from spectral import dynamics, identify
     _, P, _, _, _ = fz
@@ -1031,7 +1031,7 @@ def test_gradients_finite_through_degenerate_spectrum(model):
     assert torch.isfinite(theta.grad).all() and theta.grad.abs().max() > 0
 
 
-# ---------------------------------------------------------------- §11 G3: identification on the product
+# ---------------------------------------------------------------- Identification on the product
 @pytest.fixture(scope="module")
 def g3():
     from spectral import product_identify as pid
@@ -1077,7 +1077,7 @@ def test_product_blocked_kms_defect_matches_full(g3):
 
 
 def test_product_defect_zero_at_gibbs_and_data_path_is_gibbs_path(g3):
-    """gibbs_isEpsKMSOn_zero on the product window; the data's β-path equals gibbs(H*, sβ) (§10h on the product)."""
+    """gibbs_isEpsKMSOn_zero on the product window; the data's β-path equals gibbs(H*, sβ)."""
     pid, prod, T, W, Wd, q_s = g3
     assert pid.kms_eval(T["H"], T["tau"], T["beta"], Wd)[1] <= 1e-13
     s, tau_s = pid.data_path(T["tau"])[4]
@@ -1148,7 +1148,7 @@ def test_product_g3b_start_is_g3_draw_on_the_parity_plane(g3):
     assert float((Dr - G @ prod.dirac(q) @ torch.linalg.inv(G)).norm()) < 1e-12
 
 
-# ---------------------------------------------------------------- §11 G3-S run: pipeline pieces on small synthetic blocks
+# ---------------------------------------------------------------- Run: pipeline pieces on small synthetic blocks
 class _MiniProd:
     """Stand-in for Product (h = 6, K = 3): the G3-S functions read only X0, B, dim, half and X(q)."""
 

@@ -3,7 +3,7 @@
 CCM's classification (one generation, ν_R included): D satisfying the full condition set is exactly
 D(Y), Y = (Y_ν, Y_e, Y_u, Y_d, Y_R). That is 5 complex numbers, so 10 real dimensions, with the quark
 Yukawas colour-diagonal and colour-universal. Anything other than ℝ¹⁰ means the ansatz or the
-order-one pairing is still off (build plan §2e). One rank computation.
+order-one pairing is still off. One rank computation.
 
 Conditions on D (64×64 real on HFGen = particles ⊕ antiparticles):
   D = D*, ℂ-linear, odd for Γm = (L_χ, −R_χ), JD = DJ (swapJ), [D, π(ℂ_F)] = 0, and order-one
@@ -16,7 +16,7 @@ the two copies; those two pair (1,1)↔(2,2) and (1,2)↔(2,1). So D = [[A, B], 
   B as in ncg_lepton_block_audit.ccm_T_basis (JD = DJ on the off-diagonal: B = C Bᵀ C).
 dim = dim A + dim B. A random element is then re-checked against every condition at 64×64.
 
-Run:  cd Formalization/computations && ../../Atlas/.venv/bin/python ncg_ccm_dirac_space.py
+Run:  cd computations && ../.venv/bin/python ncg_ccm_dirac_space.py
 """
 import numpy as np
 

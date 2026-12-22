@@ -1,4 +1,4 @@
-"""Uniqueness certificate on the Pati–Salam window W_PS (build plan §10g), before β-continuation.
+"""Uniqueness certificate on the Pati–Salam window W_PS, before β-continuation.
 
 Variable space: H ∈ L + ℝ1, L = span{½{Eᵢ, Eⱼ}} over the D(Y) basis. Every D(θ)² = Σ Xᵢⱼ EᵢEⱼ with X = θθᵀ,
 so H is linear in X, ±D collapses, and uniqueness is judged in H-space (the gauge orbit maps to distinct X
@@ -11,11 +11,11 @@ Step 2, energy–entropy balance (Araki–Sewell), for the Gibbs state τ of H a
                  A = [ω(aₖ*aₗ)], B = [ω(aₗaₖ*)], C(H) = [ω(aₖ*[H, aₗ])].
         Since τ is DATA, A, B and D_op are constant matrices and the matrix EEB is an ordinary LMI in H
         (no operator-relative-entropy cone needed). The sampled scalar version cannot certify: it is
-        semi-infinite, and its unbounded directions were sampling artifacts (§10g results).
+        semi-infinite, and its unbounded directions were sampling artifacts.
         Relaxation X ⪰ 0 (conv{D(θ)²}). Certificate = the feasible set has zero extent in H-space.
 Step 3: test the KMS-defect zeros and stuck points against Steps 1–2 (a KMS zero need not satisfy EEB).
 
-Run:  cd Atlas && PYTHONPATH=. .venv/bin/python -m spectral.certificate
+Run:  cd model && ../.venv/bin/python -m spectral.certificate
 """
 import numpy as np
 import torch

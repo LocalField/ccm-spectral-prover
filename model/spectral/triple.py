@@ -1,12 +1,11 @@
 """The finite spectral triple as a differentiable object, and the Lean-defined functionals on it.
 
 Every function below mirrors a named Lean declaration and says which one. The certificates are
-these functionals, evaluated exactly in float64. They are what the recurrence is *measured* by
-(FiniteDim_Model_Construction §10).
+these functionals, evaluated exactly in float64. They are what the recurrence is *measured* by.
 
-  D = Σ θᵢ Dᵢ on HFGen, Dᵢ spanning D(Y)    NCG/CCMDirac.lean (diracCCM is one point), build plan §2e
+  D = Σ θᵢ Dᵢ on HFGen, Dᵢ spanning D(Y)    NCG/CCMDirac.lean (diracCCM is one point)
   (block spaces: D = mk4 0 B Bᵀ 0)           NCG/Doubling.lean mk4 (regression only)
-  H = D²                                    FiniteDim_Model_Construction §2, §2a
+  H = D²                                    (no Lean referent; Hermitian because D is)
   gibbs, Z                                  FiniteDim/Gibbs.lean
   energy, vnEntropy, umegaki, freeEnergy    FiniteDim/Umegaki.lean
   stateOf, modularConj                      FiniteDim/Gibbs.lean
@@ -48,7 +47,7 @@ class AdmissibleDirac(nn.Module):
 
     Admissible by construction: every D in the image satisfies exactly the conditions that cut out
     the basis. For "ccm" that is the full CCM set (self-adjoint, ℂ-linear, odd for Γm, JD = DJ,
-    [D, π(ℂ_F)] = 0, CCM order-one), §2e. The block spaces ("mixed", "shipped") build
+    [D, π(ℂ_F)] = 0, CCM order-one). The block spaces ("mixed", "shipped") build
     D = mk4 0 B Bᵀ 0 from blocks, unchanged, for regression only.
     """
 
@@ -58,7 +57,7 @@ class AdmissibleDirac(nn.Module):
         data = admissible.load(space) if data is None else data
         self.space = admissible.space_of(data)
         self.grading = str(data["grading"])
-        if isinstance(window, np.ndarray):                                  # an explicit window, e.g. W₁ (§10c)
+        if isinstance(window, np.ndarray):                                  # an explicit window, e.g. W₁
             self.window, ops = "explicit", window
         else:
             self.window = window or ("pi" if "pi" in data else "tree")
@@ -101,7 +100,7 @@ def dirac_from_block(B: torch.Tensor) -> torch.Tensor:
 
 
 def hamiltonian(D: torch.Tensor) -> torch.Tensor:
-    """H = D²: Hermitian PSD for every admissible θ (§2a). On the block spaces H = diag(BBᵀ, BᵀB)."""
+    """H = D²: Hermitian PSD for every admissible θ. On the block spaces H = diag(BBᵀ, BᵀB)."""
     return D @ D
 
 
@@ -172,7 +171,7 @@ def kms_defect(rho: torch.Tensor, H: torch.Tensor, beta: float, W: torch.Tensor)
 
 
 def twisted_pairing_logs(theta: torch.Tensor, G: torch.Tensor, tol: float = 1e-9) -> dict:
-    """§7 logs: Q(θ) = θᵀGθ = ½ tr J₀DJ₀D (J₀ the plain swap, not swapJ; = tr B² on the block spaces)
+    """Q(θ) = θᵀGθ = ½ tr J₀DJ₀D (J₀ the plain swap, not swapJ; = tr B² on the block spaces)
     and the part of θ it sees. The radical is ker G (38-dim on "shipped"). Pre-registered against
     ISOTROPY: Q = 0 with θ off the radical.
     """

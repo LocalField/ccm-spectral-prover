@@ -1,19 +1,19 @@
 """The exact admissible Dirac space, the doubled grading, and the algebra action (the KMS window).
 
-SPACE "ccm" (default since 2026-10-03, build plan §2e / §10b): D(Y) ≅ ℝ¹⁰, the Dirac operators that
+SPACE "ccm" (the default): D(Y) ≅ ℝ¹⁰, the Dirac operators that
 satisfy the FULL CCM condition set (self-adjoint, ℂ-linear, odd for Γm, JD = DJ, [D, π(ℂ_F)] = 0,
 order-one for CCM's π = (L w, L c), π° = (R c, R w)). Computed exactly by
-`Formalization/computations/ncg_ccm_dirac_space.py`, stored as 10 FULL 64×64 operators, already in
+`computations/ncg_ccm_dirac_space.py`, stored as 10 FULL 64×64 operators, already in
 Yukawa coordinates: θ = (Y_ν, Y_u, Y_e, Y_d, Y_R), two real directions each. The window is CCM's
 π(A_F) (24 ops). The tree's CC-double window is not inside span(π ∪ π°), so it is kept only for comparison.
 
-SPACES "mixed" / "shipped" (the T-only block spaces below) are WRONG for the SM (§2e) and are kept for
+SPACES "mixed" / "shipped" (the T-only block spaces below) are WRONG for the SM and are kept for
 regression and comparison only.
 
-Authority runs Formalization → here. Each space is frozen to `admissible_basis_<space>.npz` with a
+The scripts in `computations/` are the source. Each space is frozen to `admissible_basis_<space>.npz` with a
 SHA-256 so the model never re-derives it, and a test regenerates it and compares.
 
-Lean referents (Compatibility/Compatibility/NCG/):
+Lean referents (lean/CCM/NCG/):
   - HFBlock = M₄(ℂ) as a real 32-dim space; HFGen = HFBlock × HFBlock (64 real dims)
   - gammaMixGen = prodEnd gammaF (R_op (−χ)) = Γm             (DoubledKO.lean §5)
   - diracCCM, IsOrderOneCCM, bimodLCCM / bimodRCCM = π / π°    (CCMDirac.lean; one point of D(Y))
@@ -21,7 +21,7 @@ Lean referents (Compatibility/Compatibility/NCG/):
 
 Block spaces ("mixed" 76, "shipped" 48; ncg_form_signature.py): blocks B with the tree's twisted
 order-one, D = mk4 0 B Bᵀ 0. The blocks are NOT Dirac operators, B is never symmetric, and B² is not a
-Hamiltonian (§2a). "shipped" uses gammaGen = (L_χ, −L_χ), which fails evenness for the CC double (§2d).
+Hamiltonian. "shipped" uses gammaGen = (L_χ, −L_χ), which fails evenness for the CC double.
 """
 import contextlib
 import hashlib
@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-COMPUTATIONS = HERE.parents[1] / "computations"          # ccm-spectral-prover layout (was Formalization/computations)
+COMPUTATIONS = HERE.parents[1] / "computations"        
 SPACES = ("ccm", "mixed", "shipped")
 GRADINGS = ("mixed", "shipped")                            # the T-only block spaces (regression only)
 WINDOWS = ("pi", "bimodule", "tree")
@@ -56,7 +56,7 @@ def space_of(data: dict) -> str:
 
 
 def build_ccm() -> dict:
-    """D(Y): the 10 full operators under the full CCM conditions (slow: ~30 s). §2e, §10b."""
+    """D(Y): the 10 full operators under the full CCM conditions (slow: ~30 s)."""
     sys.path.insert(0, str(COMPUTATIONS))
     with contextlib.redirect_stdout(io.StringIO()):
         import ncg_ccm_dirac_space as CC
@@ -75,7 +75,7 @@ def build_ccm() -> dict:
         cf.append(diag(Lw, Lc_))
     return {
         "space": np.array("ccm"),
-        "grading": np.array("mixed"),                      # Γm = CCM's γ_F (§2e, 0/32 mismatches)
+        "grading": np.array("mixed"),                      # Γm = CCM's γ_F (0/32 mismatches)
         "operators": np.rint(ops).astype(np.int64),
         "n_yukawa": np.array(len(A)),
         "gamma_L": K.Lc.astype(np.int64),
@@ -93,7 +93,7 @@ def build_ccm() -> dict:
 
 
 def build_from_formalization(grading: str = "mixed") -> dict:
-    """Recompute the exact basis from the Formalization scripts (slow: ~20 s)."""
+    """Recompute the exact basis from the scripts in computations/ (slow: ~20 s)."""
     if grading not in GRADINGS:
         raise ValueError(f"grading must be one of {GRADINGS}, got {grading!r}")
     sys.path.insert(0, str(COMPUTATIONS))
@@ -174,7 +174,7 @@ def window_operators(data: dict, kind: str | None = None) -> np.ndarray:
     "bimodule" π(A_F) ∪ π°(A_F), π°(b) = diag(R c(b), R w(b)) = Jπ(b*)J⁻¹ (48 ops, span 47)
     "tree"     weak gens as bimodLOpp diag(L w, R w), colour gens mirror-image diag(R c, L c) (26 ops).
                ℂ acts independently on the weak and colour indices, so this is NOT inside
-               span(π ∪ π°) (§10b).
+               span(π ∪ π°).
     """
     kind = kind or ("pi" if "pi" in data else "tree")
     if kind not in WINDOWS:
@@ -190,7 +190,7 @@ def window_operators(data: dict, kind: str | None = None) -> np.ndarray:
 
 
 def pati_salam_action() -> np.ndarray:
-    """π_PS(A_PS), A_PS = ℍ_L ⊕ ℍ_R ⊕ M₄(ℂ) (§10e): (L blockdiag(q_L, q_R), L m) on (copy 1, copy 2).
+    """π_PS(A_PS), A_PS = ℍ_L ⊕ ℍ_R ⊕ M₄(ℂ): (L blockdiag(q_L, q_R), L m) on (copy 1, copy 2).
     40 real generators. It contains π_CCM via ℍ_R ∋ diag(λ, λ̄) = re λ + (im λ)·qI and
     M₄ ∋ blockdiag(λ, m₃). The lepton is the fourth colour."""
     sys.path.insert(0, str(COMPUTATIONS))
@@ -214,11 +214,11 @@ def pati_salam_action() -> np.ndarray:
 
 
 def one_form_window(data: dict, D0: np.ndarray, tol: float = 1e-9, algebra: np.ndarray | None = None) -> np.ndarray:
-    """W₁: a Frobenius-orthonormal basis of span(π(A) ∪ {a[D₀, b]}), for a FIXED reference D₀ (§10c).
+    """W₁: a Frobenius-orthonormal basis of span(π(A) ∪ {a[D₀, b]}), for a FIXED reference D₀.
 
     The one-forms are built from D₀, not the student's D, so the certificate is a fixed observable.
     With an orthonormal basis the ℓ² KMS loss depends only on the span (orthogonal-invariant).
-    Default algebra: CCM's π(A_F) (dims 24 + 8 = 32 for generic D₀). §10e passes
+    Default algebra: CCM's π(A_F) (dims 24 + 8 = 32 for generic D₀). The Pati–Salam window passes
     pati_salam_action() instead (no order-one is imposed on the one-forms).
     """
     pi = data["pi"].astype(float) if algebra is None else algebra.astype(float)
@@ -229,7 +229,7 @@ def one_form_window(data: dict, D0: np.ndarray, tol: float = 1e-9, algebra: np.n
 
 def plain_swap_pairing(ops: np.ndarray) -> np.ndarray:
     """G[i,j] = ½ tr(J₀ Dᵢ J₀ Dⱼ), J₀ (x, y) ↦ (y, x) the PLAIN swap. On the block spaces this is
-    twisted_pairing(blocks); on "ccm" it is the same form evaluated on full operators (§7 logs)."""
+    twisted_pairing(blocks); on "ccm" it is the same form evaluated on full operators."""
     n = ops.shape[-1] // 2
     swapped = np.concatenate([ops[:, n:], ops[:, :n]], axis=1)          # J₀ D
     swapped = np.concatenate([swapped[:, :, n:], swapped[:, :, :n]], axis=2)  # J₀ D J₀
@@ -258,16 +258,16 @@ def sector_projector(copy: int, rows, cols) -> np.ndarray:
 
 
 def quark_projector() -> np.ndarray:
-    """P_q: quarks and antiquarks (both copies). Central for the CCM triple (§10b prediction 3)."""
+    """P_q: quarks and antiquarks (both copies). Central for the CCM triple."""
     return sector_projector(1, range(4), (1, 2, 3)) + sector_projector(2, (1, 2, 3), range(4))
 
 
 def lh_lepton_projector() -> np.ndarray:
-    """P_LH: ν_L, e_L and their antiparticles. Central under the old T-only Γm space (§10a), not on D(Y)."""
+    """P_LH: ν_L, e_L and their antiparticles. Central under the old T-only Γm space, not on D(Y)."""
     return sector_projector(1, (0, 1), (0,)) + sector_projector(2, (0,), (0, 1))
 
 
 def twisted_pairing(blocks: np.ndarray) -> np.ndarray:
     """G[i,j] = tr(Eᵢ Eⱼ), signature (+5, −5, 0:38) (N-S14). Equals ½ tr(J₀ D J₀ D) for the PLAIN
-    summand swap J₀ (x, y) ↦ (y, x). This is not Lean's swapJ, which also conjugate-transposes (§2b)."""
+    summand swap J₀ (x, y) ↦ (y, x). This is not Lean's swapJ, which also conjugate-transposes."""
     return np.einsum("iab,jba->ij", blocks, blocks)

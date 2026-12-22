@@ -1,5 +1,4 @@
-"""The full model: fuzzy type (0,4) × F. Carrier, real structure, gauge-kinetic fields and the Yang–Mills sector
-(build plan §11, G1).
+"""The full model: fuzzy type (0,4) × F. Carrier, real structure, gauge-kinetic fields and the Yang–Mills sector.
 
     H = V ⊗ M_N(ℂ) ⊗ H_F          V = ℂ⁴ (the (0,4) Clifford module), H_F our 32-dim F (complex dims)
     A = M_N(ℂ) ⊗ A_F,  π(m ⊗ a) = 1 ⊗ L(m) ⊗ π_F(a)                 (CCM's π on F)
@@ -12,7 +11,7 @@ Fluctuated:  D_A = Σ_μ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ,  ∇_μ = ad(L_μ) ⊗ 
 Conventions: everything is complex128. An antilinear map J is stored as a unitary U with J(v) = U·conj(v), so
 J X J⁻¹ = U conj(X) U⁻¹ and ⟨Jξ, Dη⟩ = ξᵀ (Uᴴ D) η. M_N(ℂ) is vectorised row-major: L(m) = m ⊗ 1, R(m) = 1 ⊗ mᵀ.
 Lean referents: lean/CCM/Fuzzy/ (the product, its KO-2 data, order one, fluctuations, the sector identity,
-gauge covariance and the chiral form, uniform in N); the test ↔ theorem table is in harness/README.md, link 5.
+gauge covariance and the chiral form, uniform in N); CLAIMS.md lists the test for each theorem.
 """
 import numpy as np
 import torch

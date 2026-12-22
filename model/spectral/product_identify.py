@@ -1,20 +1,18 @@
-"""§11 G3: identification on the product fuzzy (0,4) × F. Is the gauge+Higgs configuration recoverable from its thermal
+"""Identification on the product fuzzy (0,4) × F. Is the gauge+Higgs configuration recoverable from its thermal
 state through the triple's own observables (an algebra plus one-forms of a fixed D₀)?
-
-Pre-registered in FiniteDim_Model_Construction §11 G3 (commit aef13f0) before any code or run.
 
     unknown   q = (x, y) ∈ ℝ²⁶⁸ at N = 2 (G2c physical coordinates); θ fixed at teacher 101 (given to the student)
     teachers  final configurations of HMC chains (g = −2, seeds 101–103); data τ = gibbs(H*, β), β := 4/λ_max(H*)
     window    real-orthonormal basis of span(π(M_N ⊗ alg) ∪ {a[D₀, b]}), D₀ = an independent chain (seed 900);
               primary alg = A_PS (W_PS^×), secondary alg = A_F (W₁^×, probe only)
-    loss      mean_{a,b∈W} |Tr τab − Tr τ b σ_q(a)|², σ_q = Ad e^{−βH_q}   (§10's ℓ² surrogate)
-    protocol  §10h continuation along τ_s = τ^s / Tr τ^s; complex64 training on the GPU, complex128 scoring
+    loss      mean_{a,b∈W} |Tr τab − Tr τ b σ_q(a)|², σ_q = Ad e^{−βH_q}   (the ℓ² surrogate of identify.py)
+    protocol  continuation along τ_s = τ^s / Tr τ^s; complex64 training on the GPU, complex128 scoring
 
 Grading blocks. D_A is odd for γ = γ_B ⊗ 1 ⊗ Γm, which is diagonal with 256 entries of each sign. In the γ-ordered basis
 D = [[0, X], [Xᴴ, 0]] with X (256×256) affine in q, and H = D² = diag(XXᴴ, XᴴX). The algebra is even (diagonal blocks)
 and the one-forms are odd (off-diagonal blocks), so the defect matrix has no even–odd entries.
 
-Run:  cd Atlas && PYTHONPATH=. .venv/bin/python -m spectral.product_identify [checks|train|report]
+Run:  cd model && ../.venv/bin/python -m spectral.product_identify [checks|train|report]
 """
 import hashlib
 import json
@@ -122,7 +120,7 @@ def gibbs_blocks(Hb, beta):
 
 
 def data_path(tau, eta=0.1, stages=20):
-    """τ_s = τ^s / Tr τ^s from the data's own log (§10h): [(s, τ_s blocks), …], s = 1 − (1−η)^t, then s = 1."""
+    """τ_s = τ^s / Tr τ^s from the data's own log: [(s, τ_s blocks), …], s = 1 − (1−η)^t, then s = 1."""
     eig = [torch.linalg.eigh(t) for t in tau]
     out = []
     for t in list(range(1, stages + 1)) + [None]:
@@ -397,7 +395,7 @@ def _psd_fn(M, f):
 
 
 def d_op(A, B):
-    """D_op(A‖B) = A^½ log(A^½ B⁻¹ A^½) A^½ (§10g, with ᵀ → *)."""
+    """D_op(A‖B) = A^½ log(A^½ B⁻¹ A^½) A^½ (certificate.py, with ᵀ → *)."""
     Ah = _psd_fn(A, np.sqrt)
     return Ah @ _psd_fn(Ah @ _psd_fn(B, lambda w: 1 / w) @ Ah, np.log) @ Ah
 
@@ -499,7 +497,7 @@ def init_q(prod: Product, init, x0_zero=False):
 
 def train(prod: Product, T, Wd64, init, eta=0.1, stages=20, steps=100, lr=0.02, adam_eps=1e-30, device="cuda", log=None,
           x0_zero=False):
-    """§10h continuation in complex64 on the GPU. Returns the endpoint q (float64) and the stage history."""
+    """Continuation in complex64 on the GPU. Returns the endpoint q (float64) and the stage history."""
     q = init_q(prod, init, x0_zero).to(device, torch.float32).requires_grad_(True)
     B, X0 = prod.B.to(device, torch.complex64), prod.X0.to(device, torch.complex64)
     Hs = [h.to(device, torch.complex64) for h in T["H"]]
@@ -532,7 +530,7 @@ def _log(f):
 
 
 def checks(device="cuda"):
-    """P1–P4, C1, C2 (§11 G3). Writes runs/g3/checks.json and the gate verdict."""
+    """P1–P4, C1, C2. Writes runs/g3/checks.json and the gate verdict."""
     RUNS.mkdir(parents=True, exist_ok=True)
     log = _log(RUNS / "checks.log")
     t0 = time.time()
@@ -762,7 +760,7 @@ G3B_STAGES = (("102/0", "102/2", "103/2"), ("101/0", "101/1", "101/2", "102/1", 
 
 
 def c3_checks(prod, cfg, W, device, log):
-    """§11 G3b C3a–c at stage s₁ (complex128): the x-gradient at (0, y₀) and at G3's original start (x₀, y₀)."""
+    """C3a–c at stage s₁ (complex128): the x-gradient at (0, y₀) and at G3's original start (x₀, y₀)."""
     Wd = on_device(W, device, torch.complex128)
     B, X0 = prod.B.to(device, torch.complex128), prod.X0.to(device, torch.complex128)
     out = {}
@@ -788,7 +786,7 @@ def c3_checks(prod, cfg, W, device, log):
 
 
 def train_g3b(device="cuda"):
-    """§11 G3b: C3 checks, then the pre-registered runs with x₀ = 0 (stuck cases first, then the six others)."""
+    """C3 checks, then the pre-registered runs with x₀ = 0 (stuck cases first, then the six others)."""
     log = _log(RUNS / "train_g3b.log")
     chk = json.load(open(RUNS / "checks.json"))
     prod = Product()
@@ -1059,7 +1057,7 @@ def _lstsq_real(cols, target):
 
 
 def isotypic_init(prod: Product, K: "Klein", T, H=None):
-    """§11 G3-F initialiser from H*: y_ν from the (+,−) component, then x from the L–ν_R blocks of the (−,−) component.
+    """Initialiser from H*: y_ν from the (+,−) component, then x from the L–ν_R blocks of the (−,−) component.
     G3-S passes H = Ĥ (full operator); T["q"] then enters only the scores (cos, anticomm_err)."""
     P = prod.P
     if H is None:
@@ -1096,7 +1094,7 @@ def isotypic_init(prod: Product, K: "Klein", T, H=None):
 
 
 def g3f_test(device="cuda", steps=6000, lr=0.02, noise=1e-3, seeds=(0, 1, 2)):
-    """§11 G3-F (pre-registered): isotypic initialiser, then plain factorisation refinement; control from (−x_init, y_ν)."""
+    """Pre-registered: isotypic initialiser, then plain factorisation refinement; control from (−x_init, y_ν)."""
     log = _log(RUNS / "g3f.log")
     prod = Product()
     cfg = configs(prod)
@@ -1341,10 +1339,10 @@ def g3s_span_check(device="cuda", chunk=64):
         json.dump({"residuals": res, "dim_plain_odd": None, "verdict": ok}, fh, indent=1, default=float)
 
 
-# ---------------------------------------------------------------------------------------------------- §11 G3-S run
-PRACTICE_SEED = 901                     # calibration teacher: independent of 101–103 (pre-registered, §11 G3-S run)
+# ---------------------------------------------------------------------------------------------------- Run
+PRACTICE_SEED = 901                     # calibration teacher: independent of 101–103 (fixed in advance)
 G3S_REFINE = ((0.02, 6000), (2e-3, 2000), (2e-4, 2000))
-G3S_ITERS = (300, 700)                  # (n64, n128): plateau onsets on the practice teacher (g3s_calib.log; doc §11 G3-S calibration)
+G3S_ITERS = (300, 700)                  # (n64, n128): plateau onsets on the practice teacher (g3s_calib.log)
 
 
 @torch.no_grad()
@@ -1603,7 +1601,7 @@ def g3s_diagnose(device="cuda", teacher=102):
 
 
 def g3s_run(device="cuda", tag="g3s_run"):
-    """§11 G3-S scored run (teachers 101–103) with the budget fixed by calibration (G3S_ITERS). tag "g3s_run2" = the P4′
+    """Scored run (teachers 101–103) with the budget fixed by calibration (G3S_ITERS). tag "g3s_run2" = the P4′
     rerun (scoring fix pre-registered in the doc); it also saves Ĥ and q̂."""
     assert G3S_ITERS is not None, "G3S_ITERS is set only from the practice-teacher calibration (pre-registered)"
     log = _log(RUNS / f"{tag}.log")

@@ -39,7 +39,7 @@ symmetric).
     exact bases of {Re Tr = Im Tr = 0} and {★v = −v, Im Tr = 0}, from the rational nullspace, and w = (i/4, 0, 0)
     (Tr π_F(w) = i) carries τ. So `unimodular[μ]` ⟺ τ_μ = 0 is exact, and `record_fields(..., unimodular=True)` fits
     inside the unimodular subspace, with τ = 0 exactly and the residual reported.
-    ⚠ τ_μ = 0 is not gauge-invariant for N ≥ 2 (prereg §12.6, `UnimodularGauge.lean`); tr τ_μ = 0 is.
+    ⚠ τ_μ = 0 is not gauge-invariant for N ≥ 2 (`UnimodularGauge.lean`); tr τ_μ = 0 is.
 Coordinate count per μ: N(N−1)/2 + 22·N(N−1)/2 + 12N + N(N+1)/2 = 12N² + N, the real carrier's dimension. A + JAJ⁻¹
 is injective on it (no J-kernel in the real form), so the record is a coordinate system for ∇, not an
 over-parametrisation.

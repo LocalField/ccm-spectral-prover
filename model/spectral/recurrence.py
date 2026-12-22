@@ -1,4 +1,4 @@
-"""Recurrence-sourced ρ: log-domain mirror descent on the free energy (FiniteDim_Model_Construction §10).
+"""Recurrence-sourced ρ: log-domain mirror descent on the free energy.
 
     L_{t+1} = (1 − η)·L_t − η·β·H,        ρ_t = e^{L_t} / Tr e^{L_t}
 
@@ -14,7 +14,7 @@ The certificates that measure it ARE Lean-defined (triple.py).
 v2 swaps this for a detailed-balance generator whose rate is H's spectral gap, so that the
 convergence modulus depends on the learned D. Here the rate is η, independent of H.
 
-Run the smoke trajectory:  cd Atlas && .venv/bin/python -m spectral.recurrence
+Run the smoke trajectory:  cd model && ../.venv/bin/python -m spectral.recurrence
 """
 from dataclasses import dataclass, field
 
@@ -123,7 +123,7 @@ def main() -> None:
     eigs = rep["D_eigs"]
     print(f"  spec(D) symmetric about 0: {abs(eigs + eigs[::-1]).max():.1e}   "
           f"top |λ|: {[round(float(x), 4) for x in sorted(abs(eigs))[-6:][::-1]]}")
-    print(f"  §7 twisted pairing: {triple.twisted_pairing_logs(target, model.G)}")
+    print(f"  twisted pairing: {triple.twisted_pairing_logs(target, model.G)}")
     print(f"  ‖[H, H0]‖ = {float((H @ H0 - H0 @ H).norm()):.3f}  (start and target do not commute)\n")
 
     traj = run(H, beta, eta, L0, steps, W=model.W)

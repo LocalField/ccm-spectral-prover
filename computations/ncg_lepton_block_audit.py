@@ -19,7 +19,7 @@ CCM reference (one generation, ν_R included, KO-dimension 6):
   S (particle → particle): Yukawas ν_L↔ν_R, e_L↔e_R, u_L↔u_R, d_L↔d_R, colour-diagonal
   T (particle ↔ antiparticle): ν_R ↔ ν̄_R ONLY
 
-Run:  cd Formalization/computations && ../../Atlas/.venv/bin/python ncg_lepton_block_audit.py
+Run:  cd computations && ../.venv/bin/python ncg_lepton_block_audit.py
 """
 import numpy as np
 

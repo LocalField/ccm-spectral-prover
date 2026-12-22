@@ -11,7 +11,7 @@ Two review questions, both answered by linear algebra (no training):
 2. M2's local gauge at θ is {E admissible : {D, E} = 0}, the kernel of the derivative of θ ↦ D².
    Measured on the 48-span (all admissible blocks) and on the 18-span (J-compatible, ε′ = +1).
 
-Run:  Atlas/.venv/bin/python Formalization/computations/ncg_kosign_grading.py
+Run, from the repository root:  .venv/bin/python computations/ncg_kosign_grading.py
 """
 import contextlib
 import io

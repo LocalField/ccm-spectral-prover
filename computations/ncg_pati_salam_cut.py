@@ -1,6 +1,6 @@
-"""Precheck for `Compatibility/Compatibility/NCG/PatiSalamCut.lean` (2026-10-18): the two Chamseddine–Connes cuts on OUR carrier and D(Y).
+"""Precheck for `lean/CCM/NCG/PatiSalamCut.lean` (2026-10-18): the two Chamseddine–Connes cuts on OUR carrier and D(Y).
 
-Run: Atlas/.venv/bin/python Formalization/computations/ncg_pati_salam_cut.py   (~5 s, < 1 GB; numpy + scipy)
+Run, from the repository root: .venv/bin/python computations/ncg_pati_salam_cut.py   (~5 s, < 1 GB; numpy + scipy)
 
 Carrier HFGen = M4(C) x M4(C) (copy 1 = particles, rows ↑L ↓L ↑R ↓R / cols lepton c1 c2 c3;
 copy 2 = swapJ-transpose). pi(a) = (L w(a), L c(a)), pi°(b) = J pi(b*) J^-1 = (R c(b), R w(b)).

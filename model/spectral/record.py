@@ -1,4 +1,4 @@
-"""Exact checkpoint records for the fuzzy (0,4) × F model (record-format rule, harness/README.md link 2).
+"""Exact checkpoint records for the fuzzy (0,4) × F model.
 
 Training keeps its SVD bases (dynamics.ProductConfig). At a checkpoint the fields are rewritten as exact ℚ(i)
 coordinates in a fixed basis taken from carrier_basis(), and the stored tuple *defines* D_A; every reported value

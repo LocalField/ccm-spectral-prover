@@ -1,6 +1,6 @@
 """Codimension of the four block conditions on the Connes-Chamseddine double.
 
-Companion to Compatibility/Compatibility/NCG/Doubling.lean sections 6-9.
+Companion to lean/CCM/NCG/Doubling.lean sections 6-9.
 
 QUESTION. Doubling.lean section 9 proved the CC double is NON-DEGENERATE: the twisted
 off-diagonal conditions are DIFFERENT predicates from the commutator ones. That licenses looking

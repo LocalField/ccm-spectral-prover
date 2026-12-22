@@ -1,4 +1,4 @@
-"""The real-form scan (prereg/real_form_scan.md, approved 2026-10-30).
+"""The real-form scan of the spectral action, by Hybrid Monte Carlo.
 
     cd model && PYTHONPATH=. <CUDA python> -m spectral.scan_real run      # resumable: finished runs are skipped
     cd model && PYTHONPATH=. <CUDA python> -m spectral.scan_real plan     # list the runs and their status
@@ -29,7 +29,7 @@ DECIDING = ("TrD2", "y2", "HK")                   # lengthen if any of these has
 
 
 def thetas():
-    """θ₁ = teacher 101; θ₂ = same Tr D_F², |Y_R|² halved, Dirac Yukawas scaled up; θ₃ = 1.5 θ₁ (prereg §4)."""
+    """θ₁ = teacher 101; θ₂ = same Tr D_F², |Y_R|² halved, Dirac Yukawas scaled up; θ₃ = 1.5 θ₁."""
     t1 = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
     P = fuzzy.FuzzyProduct(1)
     tr = lambda t: float(torch.trace(P.D_F(t) @ P.D_F(t)).real)
@@ -116,9 +116,9 @@ def run():
     print("real-form scan: done", flush=True)
 
 
-# ---------------------------------------------------------------- analysis (prereg §3–§4; written before any result was read)
+# ---------------------------------------------------------------- analysis (written before any result was read)
 #
-# Operationalisations fixed before reading results (the prereg's words, made computable):
+# Operationalisations fixed before reading results:
 # * P1 "step in r between adjacent couplings": the increment Δr_i over (g_i, g_i+1) minus the smooth expectation from
 #   the neighbouring increments' slopes, Δg_i · (Δr_{i-1}/Δg_{i-1} + Δr_{i+1}/Δg_{i+1})/2 (one-sided at the ends);
 #   error from the four r errors in quadrature. A χ₂ "step" is the same test on χ₂; a χ₂ "kink" is a second difference
@@ -146,7 +146,7 @@ def _me(v):
 
 
 def _readable(r, k):
-    """The prereg's reliability gate for observable k of run r."""
+    """The reliability gate for observable k of run r."""
     v = np.asarray(r[k], float)
     t = dynamics.autocorr_time(v)
     return r["acc"].mean() >= 0.5 and len(v) / t >= 40 and not dynamics._rho_positive_to_cap(v)
@@ -287,7 +287,7 @@ def verdict_P1(tabs):
 
 
 def classify_gap(tabs, key="lg"):
-    """Per N in (3, 4) and g: 'gapless' / 'gapped' / 'undecided' vs N = 2 (prereg P2)."""
+    """Per N in (3, 4) and g: 'gapless' / 'gapped' / 'undecided' vs N = 2."""
     res = {}
     for N in (3, 4):
         if N not in tabs or 2 not in tabs:
