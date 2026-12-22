@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-COMPUTATIONS = HERE.parents[1] / "computations"        
+COMPUTATIONS = HERE.parents[1] / "computations"
 SPACES = ("ccm", "mixed", "shipped")
 GRADINGS = ("mixed", "shipped")                            # the T-only block spaces (regression only)
 WINDOWS = ("pi", "bimodule", "tree")

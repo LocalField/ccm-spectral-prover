@@ -65,7 +65,7 @@ uv pip install --python .venv/bin/python -r requirements.txt \
 
 ## Use
 
-**In Python**, from `model/`:
+**In Python.** Start the interpreter in `model/` (`cd model && ../.venv/bin/python`):
 
 ```python
 import torch
