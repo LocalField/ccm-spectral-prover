@@ -1,79 +1,145 @@
-# ccm-spectral-prover v0.1
+# ccm-spectral-prover
 
-A Lean 4 formalization, at Mathlib v4.29.1, of the Chamseddine–Connes–Marcolli finite spectral triple and of the
-Barrett–Glaser fuzzy (0,4) × F product. It comes with a PyTorch model whose trainable family is proved equal to the
-Chamseddine–Connes–Marcolli condition set (`isCCMDirac_iff_modelOp`), and with a verdict path that has the Lean kernel
-check claims about a saved model record. For one generation it also gives the triple's Krajewski diagram
-(`Krajewski.lean`) and the moduli of its Dirac operators: five real moduli, the `|Y|`'s (`diracY_equiv_iff`).
+The finite spectral triple of the Standard Model (Chamseddine–Connes–Marcolli), for one generation, in Lean 4 and in
+PyTorch. The repository also builds its product with a fuzzy (0,4) geometry (Barrett).
 
-That paragraph is the whole claim of v0.1. Its parts are the rows of [`CLAIMS.md`](CLAIMS.md), each with its Lean
-names or its test. Every Lean name there is checked by [`lean/Audit.lean`](lean/Audit.lean) to depend on no axioms
-beyond `propext`, `Classical.choice` and `Quot.sound`, and CI fails otherwise. There is no `sorry` in the tree.
+- **Lean** defines the triple and proves its properties.
+- **PyTorch** gives the same triple as a differentiable object: ten real parameters θ, and a Dirac operator D(θ).
+- **The link** is a theorem: an operator satisfies the Chamseddine–Connes–Marcolli conditions if and only if it is D(θ)
+  for some θ ∈ ℝ¹⁰.
 
-## The aim of the line, in the author's words
+```lean
+theorem isCCMDirac_iff_modelOp (D : HFGen →ₗ[ℝ] HFGen) :
+    IsCCMDirac D ↔ ∃ θ : Fin 10 → ℝ, D = modelOp θ
+```
 
-- "the library of babel abstraction as its the proper compression of the intention" (1 Dec 2026)
-- "the intention is to make the ccm-spectral-triple a proper autoformalizer with a unified theory of optimization of
-  course." (18 Nov 2026)
+Lean 4.29.1, Mathlib v4.29.1. No `sorry`, and no axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
 
-v0.1 is the formal and model layer of that line. The autoformalizer itself is not part of this release.
+## The finite triple
 
-## Not claimed in v0.1
+| | definition | Lean |
+|---|---|---|
+| algebra | A_F = ℂ ⊕ ℍ ⊕ M₃(ℂ), elements (λ, q, m) | `AFinite` |
+| space | H_F = M₄(ℂ) ⊕ M₄(ℂ), particles and antiparticles, 32 complex dimensions | `HFGen` |
+| left action π | multiply on the left by diag(q, λ, λ̄) on particles, by diag(λ, m) on antiparticles | `bimodLCCM` |
+| right action π° | multiply on the right by diag(λ, m) on particles, by diag(q, λ, λ̄) on antiparticles | `bimodRCCM` |
+| real structure J | (x, y) ↦ (y*, x*) | `swapJ` |
+| grading γ | x ↦ χx on particles, y ↦ −yχ on antiparticles, χ = diag(1, 1, −1, −1) | `gammaMixGen` |
+| Dirac operator | D(Y), with couplings Y = (Y_ν, Y_e, Y_u, Y_d, Y_R) ∈ ℂ⁵ | `diracY`, `modelOp` |
 
-- Anything about the autoformalizer's performance. Its experiment record (pre-registrations, runs, the statement-tree
-  corpus and the dessins built on it) stays in the development repository for a later release.
-- Any physical prediction.
-- The Chamseddine–Connes–Mukhanov variant. Some groundwork for it is proved here (Pati–Salam algebra cuts, B−L,
-  the projection monoids of `K0PatiSalam.lean`); the variant itself is not claimed.
-- K₀(A_F) beyond what `K0AF.lean` proves. CCM 2006 Prop 2.29 is Chamseddine–Connes–Marcolli's; the proved part is the
-  group statement. Cancellativity of `VMon` in general is not proved.
-- Measured results of the N-scans of the fuzzy model. Their rows stay in the development ledger with the runs they
-  come from.
+`IsCCMDirac D` is the conjunction of six conditions: D is self-adjoint, is ℂ-linear, anticommutes with γ, commutes with
+J, commutes with the subalgebra ℂ_F = {(λ, λ, 0)}, and satisfies order one, [[D, π(a)], π°(b)] = 0.
 
-## Layout
+## The fuzzy product
 
-| path | what it is |
-|---|---|
-| `lean/CCM/NCG/` | the finite triple F: the Dirac family D(Y) and the full CCM condition set, its classification, the KO-6 data, order one, K₀, the KO pairing (finite Poincaré duality), the Krajewski diagram, the moduli, the gauge group and charges at one generation |
-| `lean/CCM/Fuzzy/` | the fuzzy (0,4) × F product, both the complex model M_N(ℂ) ⊗ A_F and the real form M_N(ℝ) ⊗ A_F, uniform in N; inner fluctuations, covariance, the action's symmetries, the record frame |
-| `lean/CCM/FiniteDim/`, `lean/CCM/KMS/` | finite-dimensional Gibbs/KMS states, relative entropy, Klein's inequality |
-| `lean/Audit.lean`, `lean/gen_audit.py` | the axiom audit and its generator (from `CLAIMS.md`) |
-| `computations/` | the scripts behind the ledger's `computed` rows: the admissible basis and the algebra cuts |
-| `model/spectral/` | the trainable triple (`triple.py`, `fuzzy.py`), its admissible basis, records and scan tools |
-| `harness/` | the verdict path: `verdict.py` writes a Lean file stating a claim about a saved record and has the kernel check it; `gen_model_basis.py` and `gen_record_frame.py` generate the Lean side of the model's basis and record format |
-| `state/verdicts/` | the shipped membership verdicts (finite and real form), each a JSON record and the Lean file the kernel checked |
+For a matrix size N, anti-Hermitian N × N matrices L₁, …, L₄ and θ ∈ ℝ¹⁰, the product acts on ℂ⁴ ⊗ M_N(ℂ) ⊗ H_F:
 
-`verdict.py` also has a `faith` subcommand, the faithfulness ruler of the autoformalizer line. It ships unedited and is
-not covered by v0.1's claim.
+    D = Σ_μ γ^μ ⊗ [L_μ, ·] ⊗ 1 + γ_B ⊗ 1 ⊗ D(θ)
 
-## Build and test
+It is an even real spectral triple of KO-dimension 2 for every N, L and θ (`CCM.Fuzzy.fuzzyModel`). The algebra is
+M_N(ℂ) ⊗ A_F, or M_N(ℝ) ⊗ A_F in the real form. Inner fluctuations, gauge covariance and the action
+Tr D⁴ + g Tr D² are in Lean for both.
+
+## Build
+
+**Lean.** Install [elan](https://github.com/leanprover/elan). The Mathlib cache takes about 7 GB of disk. After it
+downloads, the first `lake build` took 28 minutes on a GitHub runner.
 
 ```bash
-# Lean (toolchain in lean/lean-toolchain, Mathlib pinned in lean/lake-manifest.json)
 cd lean
 lake exe cache get
 lake build
-lake env lean Audit.lean          # fails on any non-standard axiom
+lake env lean Audit.lean      # checks the axioms of every theorem listed in CLAIMS.md
 cd ..
+```
 
-# Python (CPU is enough)
+**Python.** Python 3.12; a CPU is enough.
+
+```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt \
   --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
 (cd model && ../.venv/bin/python -m pytest spectral/test_spectral.py -q)
-.venv/bin/python -m pytest harness/test_verdict.py -q      # after the Lean build: verdicts call `lake env lean`
+.venv/bin/python -m pytest harness/test_verdict.py -q      # needs the Lean build
 ```
 
-## Conventions
+## Use
 
-- **Namespaces.** Module paths are `CCM.*`. The declarations keep the namespaces of the tree they were first written
-  in: `Compatibility.NCG` (the finite part), `Compatibility.FiniteDim`, `Compatibility.HarmonicMaass.KMSWindow`, and
-  `CCM.Fuzzy` (the product). Other code and the Python tests cite these names, so the release does not rename them.
-- **Status tags.** Every claim is tagged: proved in Lean, computed exactly, measured numerically, or open. Nothing
-  measured is reported as proved. A Python test that mirrors a Lean theorem is a correspondence check of the Python
-  objects, not a second proof; the Lean name is the authority.
+**In Python**, from `model/`:
 
-## Provenance and license
+```python
+import torch
+from spectral.triple import AdmissibleDirac, hamiltonian, gibbs
+from spectral.fuzzy import FuzzyProduct
 
-How the work was done, and where each file comes from: [`PROVENANCE.md`](PROVENANCE.md). Citation:
-[`CITATION.cff`](CITATION.cff). License: Apache License 2.0 ([`LICENSE`](LICENSE)), the same as Mathlib's.
+F = AdmissibleDirac()                          # F.theta ∈ ℝ¹⁰ is the trainable parameter
+D = F()                                        # D(θ), a 64 × 64 real matrix
+rho, log_rho = gibbs(hamiltonian(D), beta=1.0)
+
+P = FuzzyProduct(N=2, real=True)               # M_2(ℝ) ⊗ A_F
+gen = torch.Generator().manual_seed(0)
+L = [P.random_L(gen) for _ in range(4)]
+S = P.spectral_action(P.dirac(L, F.theta), g=-2.0)     # Tr D⁴ + g Tr D²
+S.backward()                                   # the gradient is in F.theta.grad
+```
+
+**In Lean**, from `lean/`:
+
+```lean
+import CCM
+open Compatibility.NCG
+
+example (θ : Fin 10 → ℝ) : IsCCMDirac (modelOp θ) := isCCMDirac_modelOp θ
+```
+
+**Checking a saved θ in the kernel**, from the repository root:
+
+```bash
+python3 -m harness.verdict membership --theta 1/2,0,0,1,0,0,0,0,0,1
+```
+
+This writes a Lean file that states the claim at that exact rational θ, has Lean check it, and saves the file with a
+JSON record in `state/verdicts/`. The theorem holds for every θ, so the check confirms the record, not a property special
+to it.
+
+## What is proved
+
+[`CLAIMS.md`](CLAIMS.md) lists every claim with its Lean names and tests. In outline:
+
+- the classification of Dirac operators above, and their moduli: five real numbers, the absolute values of the couplings;
+- the cuts from M₂(ℍ) ⊕ M₄(ℂ) to the Pati–Salam algebra (by the grading) and then to A_F (by order one);
+- the Krajewski diagram, the failure of orientability, K₀(A_F) ≅ ℤ³ and the Poincaré duality pairing;
+- hypercharges, electric charges, the gauge group and the subgroup that D(Y) leaves unbroken;
+- for the fuzzy product: KO-dimension, order one, fluctuations, gauge covariance, and the dimensions of the gauge and
+  Higgs spaces, for every N.
+
+The finite triple has one generation, and nothing here is a physical prediction.
+
+## Layout
+
+| path | contents |
+|---|---|
+| `lean/CCM/NCG/` | the finite triple |
+| `lean/CCM/Fuzzy/` | the fuzzy product |
+| `lean/CCM/FiniteDim/`, `lean/CCM/KMS/` | Gibbs and KMS states, relative entropy |
+| `model/spectral/` | the PyTorch model: `triple.py` (finite), `fuzzy.py` (product), `dynamics.py` (sampling), `record.py` and `record_real.py` (exact saved states), and tests |
+| `computations/` | scripts that compute the ten-dimensional space of Dirac operators the model uses as its basis |
+| `harness/` | `verdict.py`, and the generators of the Lean files that hold the model's basis and record format |
+| `state/verdicts/` | saved kernel checks |
+
+Lean modules are named `CCM.*`. The finite part's declarations are in the namespaces `Compatibility.NCG` and
+`Compatibility.FiniteDim`, and the product's are in `CCM.Fuzzy`.
+
+## References
+
+- A. H. Chamseddine, A. Connes, M. Marcolli, *Gravity and the standard model with neutrino mixing*,
+  [hep-th/0610241](https://arxiv.org/abs/hep-th/0610241).
+- J. W. Barrett, *Matrix geometries and fuzzy spaces as finite spectral triples*,
+  [arXiv:1502.05383](https://arxiv.org/abs/1502.05383).
+- J. W. Barrett, L. Glaser, *Monte Carlo simulations of random non-commutative geometries*,
+  [arXiv:1510.01377](https://arxiv.org/abs/1510.01377).
+- C. I. Pérez-Sánchez, *On multimatrix models motivated by random noncommutative geometry II: A Yang–Mills–Higgs matrix
+  model*, [arXiv:2105.01025](https://arxiv.org/abs/2105.01025).
+
+How the code was written: [`PROVENANCE.md`](PROVENANCE.md). To cite it: [`CITATION.cff`](CITATION.cff). License:
+Apache 2.0.
