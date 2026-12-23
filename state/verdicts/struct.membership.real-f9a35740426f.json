@@ -1966,8 +1966,8 @@
   "pin": {
     "lean_toolchain": "leanprover/lean4:v4.29.1",
     "mathlib_rev": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
-    "repo_commit": "386a4b003d5efa7e843df65060769897cad8571b",
-    "lean_tree": "78e3a707497bbd507ae5a2fd6667f33c68dfae26",
+    "repo_commit": "7f7c53ff494077f8657ad278614c25211dc5c31b",
+    "lean_tree": "3f48d7a2caa6d13a17ccf47fe983e0c5c6ff9f59",
     "lean_dirty": false
   },
   "axioms": [
@@ -1976,5 +1976,5 @@
     "Quot.sound"
   ],
   "status": "proved",
-  "checked_at": "2026-12-22T19:27:54+00:00"
+  "checked_at": "2026-12-23T09:32:02+00:00"
 }
