@@ -143,3 +143,6 @@ Lean modules are named `CCM.*`. The finite part's declarations are in the namesp
 
 How the code was written: [`PROVENANCE.md`](PROVENANCE.md). To cite it: [`CITATION.cff`](CITATION.cff). License:
 Apache 2.0.
+
+Contact: Brody, [Brody01728@gmail.com](mailto:Brody01728@gmail.com), ORCID
+[0009-0007-8604-5996](https://orcid.org/0009-0007-8604-5996).

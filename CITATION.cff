@@ -6,6 +6,8 @@ license: Apache-2.0
 repository-code: "https://github.com/LocalField/ccm-spectral-prover"
 authors:
   - given-names: Brody
+    email: Brody01728@gmail.com
+    orcid: "https://orcid.org/0009-0007-8604-5996"
 keywords:
   - noncommutative geometry
   - spectral triple
