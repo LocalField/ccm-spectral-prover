@@ -1,15 +1,15 @@
-"""The admissible Dirac space under the FULL CCM conditions: is it D(Y) ≅ ℝ¹⁰? (2026-10-03)
+"""The admissible Dirac space under the full CCM conditions: is it D(Y) ≅ ℝ¹⁰?
 
 CCM's classification (one generation, ν_R included): D satisfying the full condition set is exactly
 D(Y), Y = (Y_ν, Y_e, Y_u, Y_d, Y_R). That is 5 complex numbers, so 10 real dimensions, with the quark
-Yukawas colour-diagonal and colour-universal. Anything other than ℝ¹⁰ means the ansatz or the
-order-one pairing is still off. One rank computation.
+Yukawas colour-diagonal and colour-universal. The dimension is computed here by rank; the Lean proof is
+`isCCMDirac_iff`.
 
 Conditions on D (64×64 real on HFGen = particles ⊕ antiparticles):
   D = D*, ℂ-linear, odd for Γm = (L_χ, −R_χ), JD = DJ (swapJ), [D, π(ℂ_F)] = 0, and order-one
   [[D, π(a)], π°(b)] = 0 for CCM's π = (L w, L c), π° = (R c, R w).
 
-EXACT DECOMPOSITION, not an ansatz. Every condition except D = D* and JD = DJ is block-diagonal on
+Decomposition (exact, no ansatz). Every condition except D = D* and JD = DJ is block-diagonal on
 the two copies; those two pair (1,1)↔(2,2) and (1,2)↔(2,1). So D = [[A, B], [Bᵀ, C A C]] with:
   A on copy 1 subject to its own conditions, with C A C subject to copy 2's (that imposes JD = DJ
     on the diagonal);

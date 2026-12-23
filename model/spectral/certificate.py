@@ -9,9 +9,9 @@ Step 2, energy–entropy balance (Araki–Sewell), for the Gibbs state τ of H a
         scalar:  β Tr(H (aτa* − τa*a)) ≥ u log(u/v),   u = Tr(τa*a), v = Tr(τaa*)
         matrix:  β C(H) ⪰ D_op(A‖B) = A^½ log(A^½ B⁻¹ A^½) A^½  over the whole window span, with
                  A = [ω(aₖ*aₗ)], B = [ω(aₗaₖ*)], C(H) = [ω(aₖ*[H, aₗ])].
-        Since τ is DATA, A, B and D_op are constant matrices and the matrix EEB is an ordinary LMI in H
+        Since τ is data, A, B and D_op are constant matrices and the matrix EEB is an ordinary LMI in H
         (no operator-relative-entropy cone needed). The sampled scalar version cannot certify: it is
-        semi-infinite, and its unbounded directions were sampling artifacts.
+        semi-infinite, and its unbounded directions are sampling artifacts.
         Relaxation X ⪰ 0 (conv{D(θ)²}). Certificate = the feasible set has zero extent in H-space.
 Step 3: test the KMS-defect zeros and stuck points against Steps 1–2 (a KMS zero need not satisfy EEB).
 
@@ -156,7 +156,7 @@ def C_of(H, tau, W):
 
 
 def matrix_eeb_feasible_set(E, tau, W, H_star, n_random=20, seed=1, tol=1e-9, solver="CLARABEL"):
-    """Step 2 (matrix EEB): extent of {H ∈ cone : stationarity, β C(H) ⪰ D_op} MODULO 1.
+    """Step 2 (matrix EEB): extent of {H ∈ cone : stationarity, β C(H) ⪰ D_op} modulo 1.
 
     The identity lies in L (the sector projectors sum to 1 and each is a multiple of some Eᵢ²) and in the
     cone, and both constraint families are exactly invariant under H → H + c·1 (a Gibbs state does not see
@@ -210,7 +210,7 @@ def dual_certificate(E, tau, W, H_star, kernel_tol=1e-9, solver="CLARABEL"):
     H* + dH, of any size, has P_Kᵀ C(dH) P_K ⪰ 0, and the stationarity equalities give S·dH = 0. Let
     V = {dH ∈ L : dH ⊥ 1, S dH = 0}. By the semidefinite theorem of alternatives, the cone
     {v ∈ V : C_K(v) ⪰ 0} is {0} iff there is Z ≻ 0 (scaled to Z ⪰ I) with ⟨C_K(v), Z⟩ = 0 for all v ∈ V,
-    provided C_K is injective on V. Such a Z certifies that the feasible set is {H*} mod 1, among ALL
+    provided C_K is injective on V. Such a Z certifies that the feasible set is {H*} mod 1, among all
     H ∈ L (the cone X ⪰ 0 is not even used). Returns (certified, dim K, dim V, injective, Z min eig)."""
     import cvxpy as cp
     pairs, gens, onb = variable_space(E)
@@ -230,7 +230,7 @@ def dual_certificate(E, tau, W, H_star, kernel_tol=1e-9, solver="CLARABEL"):
     sv_ck = np.linalg.svd(flat, compute_uv=False)
     injective = bool(sv_ck[-1] > 1e-6 * sv_ck[0])
     # The constraints ⟨C_K(v), Z⟩ = 0 depend only on span{C_K(v)}: replace them by an orthonormal basis of that
-    # span (Frobenius), which fixes the conditioning (‖C_K(vⱼ)‖ ranged over 9e-5 … 2e-2 at teacher 101).
+    # span (Frobenius), which fixes the conditioning (‖C_K(vⱼ)‖ ranges over 9e-5 … 2e-2 at teacher 101).
     _, _, Vf = np.linalg.svd(flat, full_matrices=False)
     CK = [0.5 * (r.reshape(c.shape) + r.reshape(c.shape).T) for r, c in zip(Vf, CK)]
     Z = cp.Variable((K.shape[1], K.shape[1]), PSD=True)

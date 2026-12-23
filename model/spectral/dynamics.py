@@ -9,9 +9,12 @@ Action:  S = Tr D_A⁴ + g Tr D_A² = 4[Tr M² + YM + HK] + 4g Tr M,  M = −Σ�
 Coordinates x, y are real and orthonormal (Frobenius) in each field space, so they are the natural variables
 for gradient flow and for HMC.
 
-Ensemble. G2b–G2f ran the complex model, FuzzyProduct(N): x over its complexified gauge algebra (59 physical
-directions per μ at N = 2) and y over its complex Higgs carrier (8N²). They are complexified-algebra runs. The real form
-(FuzzyProduct(N, real=True): 12N² + N per μ, Higgs 4N²) is a new ensemble, not a rerun; none has been run.
+Ensembles. The runs in this file, G2b–G2f (the function names), sample the complex model, FuzzyProduct(N): x over its
+complexified gauge algebra (59 physical directions per μ at N = 2) and y over its complex Higgs carrier (8N²).
+    G2b  coupling scan at N = 2, in the coordinates of X          G2e  ordered against disordered starts
+    G2c  the same in physical coordinates, N = 2 and 3            G2f  the G2e protocol at N = 4
+    G2d  the Higgs window extended, and a frozen-gauge null model
+The real form (FuzzyProduct(N, real=True): 12N² + N per μ, Higgs 4N²) is a different ensemble; its scan is `scan_real.py`.
 
 Run, from model/:  ../.venv/bin/python -m spectral.dynamics        (checks)
                    ../.venv/bin/python -m spectral.dynamics hmc    (ensemble)
@@ -49,9 +52,9 @@ class ProductConfig:
     """Field spaces and the action for fuzzy (0,4) × F at matrix size N, with Yukawas θ."""
 
     def __init__(self, P: fuzzy.FuzzyProduct, theta: torch.Tensor, physical: bool = True, basis_method: str = "svd"):
-        """physical=True (default since G2c): ∇_μ is parametrised directly by an orthonormal basis of the image
+        """physical=True (the default): ∇_μ is parametrised directly by an orthonormal basis of the image
         {X + JXJ⁻¹}, which drops the central-u(1) direction with X + JXJ⁻¹ = 0. The action does not see that
-        direction, and HMC random-walked along it in G2b. physical=False reproduces G2b's X-coordinates."""
+        direction, and HMC random-walks along it. physical=False gives G2b's X-coordinates."""
         self.P = P
         self.theta = theta.detach()
         self.physical = physical
@@ -102,8 +105,8 @@ class ProductConfig:
 
 
 class FastFields:
-    """ProductConfig's constant pieces on a device and dtype, for mixed-precision HMC (G2 performance prep).
-    complex64 on the GPU is ~23× faster per matmul than complex128 at the N = 4 size (RTX 5070: 0.09 vs 2.1 ms)."""
+    """ProductConfig's constant pieces on a device and dtype, for mixed-precision HMC (complex64 is much
+    faster than complex128 on consumer GPUs)."""
 
     def __init__(self, C: ProductConfig, device="cuda", ctype=torch.complex64):
         self.device, self.ctype = device, ctype
@@ -163,7 +166,7 @@ def autocorr_time(series, max_lag=200):
 def inertia(nab, dimH):
     """T_μν = −Re Tr(∇_μ∇_ν)/dim H, the moment-of-inertia tensor (a Frobenius Gram matrix, since ∇_μ is
     anti-Hermitian). Under ∇_μ ↦ Σ_ν R_μν ∇_ν it goes to R T Rᵀ, so its sorted eigenvalues are O(4)-invariant
-    (Lean: `CCM.Fuzzy.action_rot` is the symmetry). Order parameter for O(4) breaking (amendment 2026-10-30)."""
+    (Lean: `CCM.Fuzzy.action_rot` is the symmetry). Order parameter for O(4) breaking."""
     X = torch.stack([n.reshape(-1) for n in nab])
     return (X.conj() @ X.T).real / dimH
 
@@ -183,7 +186,7 @@ def hmc(C: ProductConfig, g, n_therm=300, n_meas=1000, n_leap=20, eps=0.01, targ
     force / energy (mixed precision): leapfrog forces from `force` (e.g. complex64 on the GPU), while the
     accept/reject Hamiltonian and all measurements come from `energy` (e.g. complex128 on the GPU), or from C.
     Precision then only lowers the acceptance rate; it does not bias the measure.
-    observables=True (amendment 2026-10-30) also records the sorted eigenvalues of T_μν every trajectory, and at every
+    observables=True also records the sorted eigenvalues of T_μν every trajectory, and at every
     spectrum snapshot the gauge-only spectrum and the configuration q (keys "T", "gauge_spectra", "configs")."""
     nX, nH = C.dims
     gen = torch.Generator().manual_seed(seed)
@@ -287,8 +290,8 @@ def run_scan(grid, N, label, n_therm=300, n_meas=1000, gpu=False):
 
 
 def run_g2b(grid=(2.0, -0.5, -1.0, -2.0, -4.0, -8.0, -16.0), N=2, out_dir=None):
-    """The pre-registered coupling scan. Prints a summary per g and saves every series.
-    (Uses G2b's original X-coordinates, physical=False, for reproducibility.)"""
+    """The coupling scan G2b. Prints a summary per g and saves every series.
+    (Uses the X-coordinates, physical=False.)"""
     from . import identify
     P = fuzzy.FuzzyProduct(N)
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
@@ -336,7 +339,7 @@ def jackknife_chi(series, dimH, n_blocks=10):
 
 
 def analyse_g2c(base=None):
-    """Evaluate the pre-registered G2c criteria from the saved series."""
+    """Evaluate the G2c criteria (fixed before the run) from the saved series."""
     base = Path(base or Path(__file__).resolve().parents[1] / "runs")
     table = {}
     for N, grid in ((2, G2C_N2), (3, G2C_N3)):
@@ -410,7 +413,7 @@ def _summary(r, N, g, tag):
 
 
 def validate_mixed(points=((2, -2.0), (2, -5.5), (2, -8.0), (3, -5.5))):
-    """Mixed-precision GPU HMC vs G2c's CPU results (pre-registered 3σ agreement)."""
+    """Mixed-precision GPU HMC vs G2c's CPU results (criterion fixed in advance: agreement within 3σ)."""
     from . import identify
     th = identify.teacher(triple.AdmissibleDirac(), 101, 1.0)[0].detach()
     base = Path(__file__).resolve().parents[1] / "runs"
@@ -541,7 +544,7 @@ def run_g2f(grid=(-11.0, -13.0, -15.0), N=4, n_meas=2000, n_extra=4000, tau_max=
 
 
 def analyse_g2f(base=None, N=4, grid=(-11.0, -13.0, -15.0)):
-    """Reading (pre-registered): the G2e rule per g, plus per-run state signature and 10-block ‖y‖² means."""
+    """Reading (rule fixed before the run): the G2e rule per g, plus per-run state signature and 10-block ‖y‖² means."""
     base = Path(base or Path(__file__).resolve().parents[1] / "runs" / "g2f")
     dimH = 128 * N * N
     for g in grid:
@@ -563,7 +566,7 @@ def analyse_g2f(base=None, N=4, grid=(-11.0, -13.0, -15.0)):
 
 
 def analyse_g2d_g2e(base=None):
-    """Pre-registered readings for G2d (window extension, frozen-gauge null) and G2e (ordered vs disordered starts)."""
+    """Readings for G2d (window extension, frozen-gauge null) and G2e (ordered vs disordered starts)."""
     base = Path(base or Path(__file__).resolve().parents[1] / "runs")
     load = lambda f: np.load(f) if f.exists() else None
 

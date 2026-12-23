@@ -2,32 +2,26 @@
 
 Companion to lean/CCM/NCG/Doubling.lean sections 6-9.
 
-QUESTION. Doubling.lean section 9 proved the CC double is NON-DEGENERATE: the twisted
-off-diagonal conditions are DIFFERENT predicates from the commutator ones. That licenses looking
-for an off-diagonal D. It does NOT say the twisted conditions CONSTRAIN anything -- a distinct
-predicate can still be satisfied by everything. This computes that.
+Question. Doubling.lean section 9 proves that on the CC double the twisted off-diagonal conditions
+are different predicates from the commutator ones. That does not say that they constrain anything:
+a distinct predicate can still be satisfied by everything. This script computes how much they constrain.
 
-METHOD. All four conditions are LINEAR in the block and BILINEAR in (a, b), so "forall a b"
-reduces to a basis check and each solution set is a SUBSPACE. We compute its codimension.
-  codim 0  => the condition is FREE (vacuous).
-  codim > 0 => it CONSTRAINS, and every element of a complement is a failing witness, so the
-               certificate that the advice asked for comes out of the same computation.
+Method. All four conditions are LINEAR in the block and BILINEAR in (a, b), so "forall a b"
+reduces to a basis check and each solution set is a subspace. We compute its codimension.
+  codim 0  => the condition is free (vacuous).
+  codim > 0 => it constrains, and every nonzero element of a complement is a failing witness.
 
-ARITHMETIC AND WHAT IT DOES / DOES NOT PROVE.
+Arithmetic, and what it proves.
   * Every matrix here has INTEGER entries (the generators live in Z[i], and the real model of
-    M_4(C) is integral). No floating point anywhere -- a rank is a DISCONTINUOUS function of the
-    entries, so the float-with-rounding style of smoothing_gap_m144.sage section A
-    (np.linalg.eigvalsh + np.round(.,6)) would silently merge a near-dependency and report a
-    codimension that does not exist, and the failure would look like a clean answer.
+    M_4(C) is integral). No floating point is used: a rank is a discontinuous function of the
+    entries, so rounding could merge a near-dependency and report a wrong codimension.
   * We compute rank over F_p for several large primes. For an integer matrix M,
         rank_{F_p}(M) <= rank_Q(M)   for every p.
-    So codim measured mod p is a RIGOROUS LOWER BOUND on the true codimension. In particular
-    "codim_p > 0" PROVES the condition is not free. That is the direction that decides the
-    question.
-  * The exact VALUE is equal to rank_Q for all but finitely many p; agreement across several
-    independent large primes is strong evidence, not proof. It is labelled as such below. The
-    binding certificate is Lean: step 3 lifts a specific witness and a specific failing witness,
-    both exactly checkable.
+    So codim measured mod p is a rigorous lower bound on the true codimension. In particular
+    "codim_p > 0" proves the condition is not free.
+  * The exact value is equal to rank_Q for all but finitely many p; agreement across several
+    independent large primes is strong evidence, not proof. The Lean
+    counterparts, a witness and a failing witness, are in OffDiagonalDirac.lean.
 
 Carrier: HFBlock = M_4(C) as a 32-dim R-space; a block is an R-linear endomorphism, so each
 unknown lives in a 32*32 = 1024-dim R-space.
@@ -56,7 +50,7 @@ def cid(n):
 
 # --------------------------------------------------------------- the embeddings (from the Lean)
 
-def weakMat(lam, Q):                       # weakMat lam Q, Lean WeakColour.lean:158
+def weakMat(lam, Q):                       # weakMat lam Q (Lean: WeakColour.lean)
     M = cz(N)
     M[0, 0], M[0, 1] = Q[0, 0], Q[0, 1]
     M[1, 0], M[1, 1] = Q[1, 0], Q[1, 1]
@@ -64,7 +58,7 @@ def weakMat(lam, Q):                       # weakMat lam Q, Lean WeakColour.lean
     M[3, 3] = np.array([lam[0], -lam[1]])  # star lam
     return M
 
-def colourMat(lam, m3):                    # colourMat lam m, Lean WeakColour.lean:165
+def colourMat(lam, m3):                    # colourMat lam m (Lean: WeakColour.lean)
     M = cz(N)
     M[0, 0] = lam
     M[1:4, 1:4] = m3
@@ -76,7 +70,7 @@ qI = cz(2); qI[0, 0] = IMU;  qI[1, 1] = -IMU          # !![I,0; 0,-I]
 qJ = cz(2); qJ[0, 1] = ONE;  qJ[1, 0] = -ONE          # !![0,1; -1,0]
 qK = cz(2); qK[0, 1] = IMU;  qK[1, 0] = IMU           # !![0,I; I,0]
 
-# CHECK 0 -- the relations the tree's `quatBasis` asserts (c1=-1, c2=0, c3=-1).
+# CHECK 0 -- the relations that Lean's `quatBasis` asserts (c1=-1, c2=0, c3=-1).
 assert np.array_equal(cmul(qI, qI), -q1) and np.array_equal(cmul(qJ, qJ), -q1), "i^2=j^2=-1"
 assert np.array_equal(cmul(qI, qJ), qK) and np.array_equal(cmul(qJ, qI), -qK), "ij=k, ji=-k"
 
@@ -203,7 +197,7 @@ def main():
     LA = [Lam(m) for m in weak_gens];   RA = [Rho(m) for m in weak_gens]
     LB = [Lam(m) for m in colour_gens]; RB = [Rho(m) for m in colour_gens]
 
-    # CHECK 1/2 -- must reproduce the PROVED Lean theorems.
+    # CHECK 1/2 -- must reproduce the Lean theorems.
     P0 = (1 << 31) - 1
     dw = len(rref(np.array([m.reshape(DIM) for m in weak_gens]) % P0, P0)[1])
     dc = len(rref(np.array([m.reshape(DIM) for m in colour_gens]) % P0, P0)[1])
@@ -225,7 +219,7 @@ def main():
               % (name, d, END - d, "FREE (vacuous)" if END - d == 0 else "CONSTRAINS", agree))
         sys.stdout.flush()
 
-    # ------------------------------------------------ cross-checks against proved Lean theorems
+    # ------------------------------------------------ cross-checks against the Lean theorems
     print("\n" + "=" * 78)
     print("CROSS-CHECKS against proved Lean theorems")
     print("=" * 78)
@@ -244,10 +238,10 @@ def main():
     c11 = table["(1,1) IsOrderOne  "][1]
     print("not_isOrderOne_witness : (1,1) codim = %d must be > 0  [order-one is FAILABLE]" % c11)
     assert c11 > 0, "order-one must not be free"
-    # ---------------------------------------------- IS THE SOLUTION SPACE TRIVIAL?
-    # The advice's sharpest worry: "free for some class larger than left multiplications that
-    # happens to contain my new D." A codimension answers "does it constrain"; this answers
-    # "does it constrain the thing I would actually build".
+    # ---------------------------------------------- is the solution space trivial?
+    # The conditions could be free on some class larger than the left multiplications.
+    # A codimension answers "does it constrain"; this answers
+    # "does it contain more than left and right multiplications".
     print("\n" + "=" * 78)
     print("DISCRIMINATING POWER -- how much of the solution space is trivial?")
     print("=" * 78)

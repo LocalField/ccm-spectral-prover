@@ -1,11 +1,11 @@
-"""Lepton-block audit: Γm and the admissible Dirac support on the 32 labelled states (2026-10-03).
+"""Lepton-block audit: Γm and the admissible Dirac support on the 32 labelled states.
 
-Review question: under Γm the left-handed leptons became a superselection sector (no LH–RH lepton
-coupling, an LH Majorana-type term present). In the SM this is backwards: Dirac Yukawas couple L↔R
+On the block space of `model/spectral/admissible.py` ("mixed": only the particle↔antiparticle block is nonzero), the
+left-handed leptons form a superselection sector: there is no LH–RH lepton coupling, and an LH Majorana-type term is
+present. In the Standard Model it is the other way round: Dirac Yukawas couple L↔R
 inside the particle copy (CCM's S block), and the ONLY particle↔antiparticle entry is ν_R↔ν̄_R (the
 T block). A left-handed Majorana term is forbidden, and CCM exclude such terms by requiring
-[D, ℂ_F] = 0. This script settles, by table, which part is wrong: the grading, the ansatz, or a
-missing condition.
+[D, ℂ_F] = 0. The tables below compare the grading, the ansatz and the conditions with CCM's, one at a time.
 
 LABELS (from the definitions, WeakColour.lean / ncg_twist_codimension.py):
   copy 1 = particles, entry (r, c):  r ∈ {0:↑L, 1:↓L, 2:↑R, 3:↓R}  (ℍ on rows 0–1; λ on row 2, λ̄ on 3)
@@ -49,7 +49,7 @@ def gamma_value(copy, i, j, grading):
         return chi[i]                                # both gradings act as L_χ on copy 1 (rows)
     if grading == "mixed":
         return -chi[j]                               # −R_χ: right mult, so the column (weak index)
-    return -chi[i]                                   # shipped −L_χ: rows of copy 2 = lepton/colour
+    return -chi[i]                                   # gammaGen, −L_χ: rows of copy 2 = lepton/colour
 
 
 def ccm_gamma(copy, i, j):
@@ -198,9 +198,9 @@ def lift_all(Bas):
 
 
 def ccm_order_one_T():
-    """T block under CCM's OWN order-one: π(a) = (L w(a), L c(a)), π°(b) = Jπ(b*)J⁻¹ = (R c(b), R w(b)).
+    """T block under CCM's order-one: π(a) = (L w(a), L c(a)), π°(b) = Jπ(b*)J⁻¹ = (R c(b), R w(b)).
 
-    The tree's twisted condition instead pairs (L w, R w) with (R c, L c). Copy 1 agrees; the
+    The twisted condition of `Doubling.lean` instead pairs (L w, R w) with (R c, L c). Copy 1 agrees; the
     cross-copy pairing does not, and the T block is exactly what feels the cross-copy pairing."""
     from ncg_twist_codimension import weakMat, colourMat, cz, e3, q1, qI, qJ, qK, ONE, IMU
     gL, gR = K.Lc.astype(np.int64), K.Rc.astype(np.int64)

@@ -1,7 +1,7 @@
 """The finite spectral triple as a differentiable object, and the Lean-defined functionals on it.
 
 Every function below mirrors a named Lean declaration and says which one. The certificates are
-these functionals, evaluated exactly in float64. They are what the recurrence is *measured* by.
+these functionals, evaluated exactly in float64. The recurrence is measured by them.
 
   D = Σ θᵢ Dᵢ on HFGen, Dᵢ spanning D(Y)    NCG/CCMDirac.lean (diracCCM is one point)
   (block spaces: D = mk4 0 B Bᵀ 0)           NCG/Doubling.lean mk4 (regression only)
@@ -11,7 +11,7 @@ these functionals, evaluated exactly in float64. They are what the recurrence is
   stateOf, modularConj                      FiniteDim/Gibbs.lean
   hamFlow at w = −iβ                        FiniteDim/ModularFlow.lean (= modularConj (gibbs) by
                                             modularFlow_gibbs_eq_hamFlow)
-  IsEpsKMSOn                                HarmonicMaass/KMSWindow.lean
+  IsEpsKMSOn                                KMS/EpsKMS.lean
 
 Numerics: float64 throughout. Exponentials use matrix_exp, never eigh: H's nonzero spectrum is
 always degenerate (paired by D's symmetric spectrum; on D(Y) also by ℂ-linearity and colour), which
@@ -172,8 +172,8 @@ def kms_defect(rho: torch.Tensor, H: torch.Tensor, beta: float, W: torch.Tensor)
 
 def twisted_pairing_logs(theta: torch.Tensor, G: torch.Tensor, tol: float = 1e-9) -> dict:
     """Q(θ) = θᵀGθ = ½ tr J₀DJ₀D (J₀ the plain swap, not swapJ; = tr B² on the block spaces)
-    and the part of θ it sees. The radical is ker G (38-dim on "shipped"). Pre-registered against
-    ISOTROPY: Q = 0 with θ off the radical.
+    and the part of θ it sees. The radical is ker G (38-dim on "shipped"). Isotropy means Q = 0 with θ
+    off the radical.
     """
     with torch.no_grad():
         w, V = torch.linalg.eigh(G)

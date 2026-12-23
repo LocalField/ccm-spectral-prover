@@ -1,4 +1,4 @@
-"""M2: teacher–student identifiability. Is an admissible D* recoverable from its thermal state?
+"""Teacher–student identifiability. Is an admissible D* recoverable from its thermal state?
 
 On D(Y) (space "ccm", window π(A_F)) the score is the
 H error raw, mod P_q, and mod the full local blind span (primary). With the fixed one-form window
@@ -8,7 +8,7 @@ umegaki reported raw and after the best P_q shift.
     data      τ = gibbs(H*, β), the thermal state of a teacher D* = D(θ*)
     loss      mean_{a,b∈W} |Tr τab − Tr τ b σ_θ(a)|²   (ℓ² surrogate of the IsEpsKMSOn defect)
     certified ε = max_{a,b∈W} |…|                        (the Lean predicate's bound)
-    evaluated umegaki(τ, σ_θ), ‖H_θ − H*‖/‖H*‖, spec(D) error   (never seen by the loss)
+    evaluated umegaki(τ, σ_θ), ‖H_θ − H*‖/‖H*‖, spec(D) error   (not seen by the loss)
 
 The data state and the model are independent, so the defect is a real signal, not zero by theorem.
 Recovery is judged on H, because θ ↦ −θ leaves H unchanged.
@@ -90,7 +90,7 @@ def error_modulo(E: torch.Tensor, span: torch.Tensor, scale: torch.Tensor) -> fl
 
 def train(model, theta_star, H_star, tau, log_tau, beta, init_seed, steps=2000, lr=0.02,
           quotients: dict | None = None, adam_eps: float = 1e-8, theta0: torch.Tensor | None = None) -> dict:
-    """The pre-registered protocol is the defaults. adam_eps and theta0 (a warm start) exist only for the
+    """The defaults are the protocol fixed before the runs. adam_eps and theta0 (a warm start) exist only for the
     labelled post-hoc diagnostics: at W₁'s loss scale (~1e-11) the default eps is not negligible."""
     g = torch.Generator().manual_seed(init_seed)
     theta = (0.1 * torch.randn(model.dim, generator=g, dtype=DTYPE) if theta0 is None
@@ -138,7 +138,7 @@ def data_log(tau: torch.Tensor) -> torch.Tensor:
 
 
 def continuation_path(tau: torch.Tensor, eta: float = 0.1, stages: int = 20) -> list:
-    """The data's β-path τ_s = τ^s / Tr τ^s = gibbs(H*, sβ): the v1 recurrence's states from L₀ = 0 driven by
+    """The data's β-path τ_s = τ^s / Tr τ^s = gibbs(H*, sβ): the states of `recurrence.py` from L₀ = 0 driven by
     the data's own log (L_t = s_t log τ, s_t = 1 − (1−η)^t), then s = 1. Returns [(s, τ_s), …]."""
     log_tau = data_log(tau)
     out = []

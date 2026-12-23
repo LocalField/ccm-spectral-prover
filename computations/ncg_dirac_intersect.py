@@ -1,12 +1,11 @@
-"""Does a Dirac candidate live in the TWISTED off-diagonal space?
+"""Does a Dirac candidate live in the twisted off-diagonal space?
 
-Step 4 of the off-diagonal-D program. Companion to
+Companion to
 `lean/CCM/NCG/Doubling.lean` and `NCG/RealStructure.lean`.
 
-Step 2 (`ncg_twist_codimension.py`) established that the twisted conditions are 156-dimensional
-and contain NO left multiplication and NO right multiplication. That met the obligation "a D that
-is not a left multiplication" by construction. It did NOT show anything in that space is a Dirac
-candidate. `IsDiracCandidate` (RealStructure.lean) asks for three things:
+`ncg_twist_codimension.py` computes that the space cut out by the twisted conditions is 156-dimensional
+and contains no left multiplication and no right multiplication. It does not show that anything in that
+space is a Dirac candidate. `IsDiracCandidate` (RealStructure.lean) asks for three things:
 
     odd          : gammaF * D + D * gammaF = 0                    -- LINEAR in D
     selfAdjoint  : forall a b, frobPair (D a) b = frobPair a (D b) -- LINEAR in D
@@ -14,26 +13,26 @@ candidate. `IsDiracCandidate` (RealStructure.lean) asks for three things:
 
 so the first two are another rank computation and the third is checked on the result.
 
-SELF-ADJOINTNESS, derived. With G[u][v] = frobPair(e_u, e_v) over the real basis, the condition is
+Self-adjointness. With G[u][v] = frobPair(e_u, e_v) over the real basis, the condition is
     X^T G = G X.
 Computed below, G = I + i*J0 with J0 the block complex structure, so over the reals this splits into
     X^T = X          (symmetric)   and    X^T J0 = J0 X   (equivalently X commutes with J0),
 i.e. X is symmetric AND C-linear. Both are imposed exactly as stated; the split is only a remark.
 
-⚠ ARITHMETIC DIRECTION -- this matters here and it is the OPPOSITE of step 2.
+Direction of the arithmetic (the opposite of `ncg_twist_codimension.py`).
 For an integer matrix, rank_Fp <= rank_Q, hence nullity_Fp >= nullity_Q. So
     dim_Q(intersection) <= dim_Fp(intersection).
 Therefore:
-  * dim_Fp = 0  PROVES  dim_Q = 0  -- a NEGATIVE result here is rigorous.
-  * dim_Fp > 0  does NOT prove a rational solution exists -- a POSITIVE result needs an exhibited
+  * dim_Fp = 0  PROVES  dim_Q = 0  -- a negative result is rigorous.
+  * dim_Fp > 0  does NOT prove a rational solution exists -- a positive result needs an exhibited
     witness, verified exactly over Z. That is done at the end.
-(Step 2's claim ran the other way -- codim_Fp > 0 proving codim_Q > 0 -- and was rigorous there for
-the same reason. The inequality is the same; which side is safe depends on what you are claiming.)
+(There the claim runs the other way, codim_Fp > 0 proving codim_Q > 0, and is rigorous for the same
+reason.)
 
-⚠ SCOPE. `IsDiracCandidate` is stated in the tree for a map HFBlock -> HFBlock. Here it is applied
-to a BLOCK of the doubled operator. The doubled-carrier forms of gammaF and of the pairing are a
-separate modelling step, NOT yet fixed in Lean. What follows therefore answers "is there room in
-the twisted block for an operator with the Dirac properties", not "the CC Dirac operator exists".
+Scope. `IsDiracCandidate` is stated in Lean for a map HFBlock -> HFBlock. Here it is applied
+to a BLOCK of the doubled operator. The question answered is whether there is room in
+the twisted block for an operator with the Dirac properties. The Dirac operators of the finite triple are
+classified in `lean/CCM/NCG/Classification/`.
 """
 
 import numpy as np, sys, os
@@ -147,11 +146,11 @@ def main():
 
     # ---------------------------------------------------------- DOUBLED-CARRIER MODEL
     # The block-level rows above impose oddness AND self-adjointness on B alone. For an
-    # OFF-DIAGONAL block that is the wrong model, and the scope note at the top is what catches it.
+    # OFF-DIAGONAL block that is the wrong model (see the scope note at the top).
     # On the doubled carrier with D = mk4(A,B,C,E) and <(x1,x2),(y1,y2)> = frob(x1,y1)+frob(x2,y2):
     #   self-adjointness of D  =>  A, E self-adjoint  AND  C = B-dagger  (i.e. B^T G = G C).
-    # So self-adjointness puts NO condition on B by itself -- it DEFINES C. Imposing symmetry on B
-    # was over-constraining. With G = I + i*J0 and B real this splits into
+    # So self-adjointness puts no condition on B by itself: it defines C. Imposing symmetry on B
+    # would over-constrain. With G = I + i*J0 and B real this splits into
     #   C = B^T          and     B^T J0 = J0 B^T.
     # Oddness depends on the doubled grading; both natural conventions are tested.
     #   Gam_dbl = diag(gam, gam)   =>  (Gam D + D Gam)_12 = gam*B + B*gam   (anticommutator)

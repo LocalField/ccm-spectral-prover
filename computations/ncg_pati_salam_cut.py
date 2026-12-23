@@ -1,4 +1,4 @@
-"""Precheck for `lean/CCM/NCG/PatiSalamCut.lean` (2026-10-18): the two Chamseddine–Connes cuts on OUR carrier and D(Y).
+"""Numerical companion to `lean/CCM/NCG/PatiSalamCut.lean`: the two Chamseddine–Connes cuts on this carrier and D(Y).
 
 Run, from the repository root: .venv/bin/python computations/ncg_pati_salam_cut.py   (~5 s, < 1 GB; numpy + scipy)
 
@@ -6,16 +6,16 @@ Carrier HFGen = M4(C) x M4(C) (copy 1 = particles, rows ↑L ↓L ↑R ↓R / co
 copy 2 = swapJ-transpose). pi(a) = (L w(a), L c(a)), pi°(b) = J pi(b*) J^-1 = (R c(b), R w(b)).
 Gamma_m = (L chi, -R chi). Order-one B(a,b) := [[D, pi(a)], pi°(b)].
 
-PREDICTIONS (written before running):
+What is computed, with the expected values:
  P1 grading cut: {a in M2(H)+M4(C) : [pi(a), Gamma_m] = 0} has real dim 40 = span pi_PS(A_PS).
  P2 D = diracCCM (Y_e = Y_R = 1): V(D) := {a in A_PS : B(a,A_F) = 0 = B(A_F,a)} has dim 28
     (= H_L + H_R + C + M3, the left-right algebra A_LR); the diagonal B(u,u) has no nonzero zero
     on V/A_F (dim 4), so every order-one subspace between A_F and A_PS is A_F.
  P3 generic D(Y): same as P2 (28, then A_F).
- P4 T alone (Y_R only): V = 40 (T sees nothing relative to A_F); unsure whether the diagonal alone
-    cuts all of A_PS/A_F (dim 16) -- report the zero set.
+ P4 T alone (Y_R only): V = 40 (T sees nothing relative to A_F); the zero set of the diagonal on A_PS/A_F
+    (dim 16) is reported.
  P5 S alone (Y_e only): V = 28 and B vanishes on V x V, i.e. S selects A_LR, not A_F.
- P6 LH witness (nu_L <-> nubar_L): fails order-one on A_F (known), passes on the mirror algebra
+ P6 the nu_L <-> nubar_L operator: fails order-one on A_F, passes on the mirror algebra
     {q_L = diag(l, lbar), q_R in H, c = diag(l, m3)}.
 """
 import numpy as np
@@ -199,7 +199,7 @@ ALR = [(w, c) for w, c in PS[:8]] + [(np.zeros((N, N)), u * E(0, 0)) for u in (1
 print("S alone, order-one on A_LR = H_L+H_R+C+M3:", f"{order_one_on(D, ALR):.1e}",
       "| with T added:", f"{order_one_on(dirac(ye=1, yR=1), ALR):.1e}")
 
-# P6 LH witness and the mirror algebra
+# P6 the nu_L <-> nubar_L operator and the mirror algebra
 DLH = op(lambda x, y: (E(0, 0) @ y @ E(0, 0), E(0, 0) @ x @ E(0, 0)))
 Fm = []
 for u in (1, 1j):

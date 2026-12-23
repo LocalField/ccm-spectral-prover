@@ -19,12 +19,12 @@ theorem `CCM.Fuzzy.vac_DA_gauge_covariance` (lean/CCM/Fuzzy/Gauge.lean).
 Why L is kept separate and A is unimodular. For anti-Hermitian X, L(X) ⊗ 1_F + J (L(X) ⊗ 1_F) J⁻¹ = ad(X) ⊗ 1, so the
 M_N ⊗ 1_F component of A is a shift of L, and Tr_{H_F} A = 0 holds exactly when that component vanishes. In the complex
 model the physical space splits as {A + JAJ⁻¹ : Tr_{H_F} A = 0} ⊕ ad(su(N)) ⊗ 1, of dimensions 14N² + (N² − 1): proved
-for every N (Lean `CCM.Fuzzy.format2_convention`, `format2_disjoint`; [measured] 56 + 3 at N = 2, 126 + 8 at N = 3). "Unimodular A plus a separate L" is therefore the same space as "unrestricted A with L = 0", with L
-kept as the Barrett–Glaser ensemble variable. Format 1 (L = 0) is superseded. In the real form M_N(ℝ) ⊗ A_F the trace
+for every N (Lean `CCM.Fuzzy.format2_convention`, `format2_disjoint`; numerically 56 + 3 at
+N = 2 and 126 + 8 at N = 3). "Unimodular A plus a separate L" is therefore the same space as "unrestricted A with
+L = 0", with L kept as the Barrett–Glaser ensemble variable. In the real form M_N(ℝ) ⊗ A_F the trace
 condition is instead a genuine cut (13 → 12 at N = 1), so this convention is for the complex model only.
 
-Certified evaluation of values from the tuple is not built yet; when it is, it evaluates the right-hand side of
-`trace_four_norms` in ball arithmetic.
+Values are evaluated from the tuple in floating point; there is no certified evaluation.
 """
 from fractions import Fraction
 import json

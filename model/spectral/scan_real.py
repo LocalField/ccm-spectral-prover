@@ -5,7 +5,7 @@
 
 Runs go to model/runs/real_scan/<theta>/N<N>_g<g>_<start>.npz, one file per run, written when the run finishes.
 The log prints bookkeeping only (n, acceptance, the largest τ, lengthening, time), not observable means: the analysis
-is written and committed before any result is read.
+was written before any result was read.
 """
 import math
 import subprocess
@@ -23,7 +23,7 @@ WEAK = (-0.5, -1.0, -1.5, -2.0, -2.5, -3.0, -4.0, -5.5, -8.0)
 STRONG = (-10.0, -11.0, -12.0, -13.0, -14.0, -16.0)
 THETA2_STRONG = (-10.0, -12.0)
 N_THERM, N_MEAS, N_EXTRA, TAU_MAX, SPEC_EVERY = 300, 2000, 4000, 50, 20
-SEEDS = {"disordered": 2, "ordered": 1}          # independent momentum seeds for paired starts (G2f lesson)
+SEEDS = {"disordered": 2, "ordered": 1}          # independent momentum seeds for paired starts
 WEAK_SEED = 0
 DECIDING = ("TrD2", "y2", "HK")                   # lengthen if any of these has τ > TAU_MAX
 
@@ -116,9 +116,9 @@ def run():
     print("real-form scan: done", flush=True)
 
 
-# ---------------------------------------------------------------- analysis (written before any result was read)
+# ---------------------------------------------------------------- analysis (fixed before any result was read)
 #
-# Operationalisations fixed before reading results:
+# Definitions:
 # * P1 "step in r between adjacent couplings": the increment Δr_i over (g_i, g_i+1) minus the smooth expectation from
 #   the neighbouring increments' slopes, Δg_i · (Δr_{i-1}/Δg_{i-1} + Δr_{i+1}/Δg_{i+1})/2 (one-sided at the ends);
 #   error from the four r errors in quadrature. A χ₂ "step" is the same test on χ₂; a χ₂ "kink" is a second difference

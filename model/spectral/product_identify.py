@@ -1,7 +1,7 @@
 """Identification on the product fuzzy (0,4) × F. Is the gauge+Higgs configuration recoverable from its thermal
 state through the triple's own observables (an algebra plus one-forms of a fixed D₀)?
 
-    unknown   q = (x, y) ∈ ℝ²⁶⁸ at N = 2 (G2c physical coordinates); θ fixed at teacher 101 (given to the student)
+    unknown   q = (x, y) ∈ ℝ²⁶⁸ at N = 2 (physical coordinates, `dynamics.py`); θ fixed at teacher 101 (given to the student)
     teachers  final configurations of HMC chains (g = −2, seeds 101–103); data τ = gibbs(H*, β), β := 4/λ_max(H*)
     window    real-orthonormal basis of span(π(M_N ⊗ alg) ∪ {a[D₀, b]}), D₀ = an independent chain (seed 900);
               primary alg = A_PS (W_PS^×), secondary alg = A_F (W₁^×, probe only)
@@ -11,6 +11,14 @@ state through the triple's own observables (an algebra plus one-forms of a fixed
 Grading blocks. D_A is odd for γ = γ_B ⊗ 1 ⊗ Γm, which is diagonal with 256 entries of each sign. In the γ-ordered basis
 D = [[0, X], [Xᴴ, 0]] with X (256×256) affine in q, and H = D² = diag(XXᴴ, XᴴX). The algebra is even (diagonal blocks)
 and the one-forms are odd (off-diagonal blocks), so the defect matrix has no even–odd entries.
+
+Runs (the labels in the function names and output):
+    G3    the protocol above, from cold starts
+    G3b   the same with the gauge+base block of the start set to exactly 0
+    G3-F  plain factorisation against the teacher's H*, from an isotypic initialiser (no KMS data)
+    G3-S  a convex step (Gibbs variational principle) that recovers H up to a constant from two-point data on the
+          bimodule window, then the G3-F factorisation of the result
+P1, P2, … and C1, C2, … in the output are the criteria and checks of each run, fixed before it was started.
 
 Run:  cd model && ../.venv/bin/python -m spectral.product_identify [checks|train|report]
 """
@@ -520,7 +528,7 @@ def train(prod: Product, T, Wd64, init, eta=0.1, stages=20, steps=100, lr=0.02, 
     return q.detach().to("cpu", R64), hist
 
 
-# ---------------------------------------------------------------------------------------------------- the pre-registered steps
+# ---------------------------------------------------------------------------------------------------- checks and runs
 def _log(f):
     def w(msg):
         print(msg, flush=True)
@@ -786,7 +794,7 @@ def c3_checks(prod, cfg, W, device, log):
 
 
 def train_g3b(device="cuda"):
-    """C3 checks, then the pre-registered runs with x₀ = 0 (stuck cases first, then the six others)."""
+    """C3 checks, then the runs with x₀ = 0 (stuck cases first, then the six others)."""
     log = _log(RUNS / "train_g3b.log")
     chk = json.load(open(RUNS / "checks.json"))
     prod = Product()
@@ -837,7 +845,7 @@ def train_g3b(device="cuda"):
 
 
 class Klein:
-    """The candidate Klein four-group of the G3 mirrors (relayed analysis, 2026-10-14; every claim measured, not assumed).
+    """The candidate Klein four-group of the G3 mirrors (each claim is checked numerically in `klein_checks`).
     T = γ_B ⊗ 1 ⊗ M (M = the Majorana part of D_F), Φ_Y = Φ − M. With U_L = 1 − 2P_L (−1 on left-handed particles and
     antiparticles; = π(v)Jπ(v)J⁻¹ for v = −1 ∈ SU(2)_L):
         σ_x: x ↦ −x                       (conjugation by γ_B ⊗ 1: the spin lift of −1 ∈ SO(4))
@@ -875,7 +883,7 @@ class Klein:
 
 
 def klein_checks(device="cuda"):
-    """Checks the relayed Klein-group analysis on existing objects only (no training): premises, unitary equivalence,
+    """Checks the Klein-group description on existing objects (no training): premises, unitary equivalence,
     breaking sizes, mirror losses along the data path, endpoint distances and the gradient at q_T."""
     log = _log(RUNS / "klein.log")
     prod = Product()
@@ -1094,7 +1102,7 @@ def isotypic_init(prod: Product, K: "Klein", T, H=None):
 
 
 def g3f_test(device="cuda", steps=6000, lr=0.02, noise=1e-3, seeds=(0, 1, 2)):
-    """Pre-registered: isotypic initialiser, then plain factorisation refinement; control from (−x_init, y_ν)."""
+    """Isotypic initialiser, then plain factorisation refinement; control from (−x_init, y_ν)."""
     log = _log(RUNS / "g3f.log")
     prod = Product()
     cfg = configs(prod)
@@ -1133,7 +1141,7 @@ def g3f_test(device="cuda", steps=6000, lr=0.02, noise=1e-3, seeds=(0, 1, 2)):
 
 
 def g3s_commutant_check(device="cuda", n_random=6, terms=8, seed=0):
-    """G3-S necessary condition (2026-10-15): the window's commutant W′ and whether H* commutes with it.
+    """G3-S necessary condition: the window's commutant W′ and whether H* commutes with it.
     (a) quick: 1⊗R(M_N)⊗1 against every window element and against H*;
     (b) full W′ inside the algebra commutant End(V) ⊗ R(M_N) ⊗ π_PS(A_PS)′ (3072 complex dims), cut by n_random generic
         one-forms of D₀, via the null space of a Gram matrix; then the same for the bimodule window W ∪ JWJ⁻¹."""
@@ -1168,8 +1176,8 @@ def g3s_commutant_check(device="cuda", n_random=6, terms=8, seed=0):
     # (b) the full commutant. Basis of π_PS(A_PS)′ on F (complex 32×32): null space of Y ↦ ([Y, π(a)])_a
     piPS = torch.as_tensor(fuzzy.to_complex_linear(admissible.pati_salam_action().astype(float)), dtype=CT)
     n = piPS.shape[-1]
-    # MEMORY (2026-10-15 crash): never SVD the stacked 40960×1024 constraint matrix with full_matrices=True (U alone is
-    # 26.8 GB > the 24 GB WSL cap). Accumulate the 1024×1024 Gram instead (16 MB per term).
+    # Memory: an SVD of the stacked 40960×1024 constraint matrix with full_matrices=True would need 26.8 GB for U
+    # alone. Accumulate the 1024×1024 Gram instead (16 MB per term).
     E = torch.eye(n * n, dtype=CT).reshape(n * n, n, n)
     GF = torch.zeros(n * n, n * n, dtype=CT)
     for a in piPS:
@@ -1255,8 +1263,8 @@ def g3s_commutant_check(device="cuda", n_random=6, terms=8, seed=0):
 
 def bimodule_odd_onb(prod: Product, cfg, chunk=64, log=print):
     """Complex ONB of span_ℂ(W_bi^odd), W_bi = W_PS^× ∪ J W_PS^× J⁻¹ (D₀ = chain 900), as odd γ-blocks (n, 2, h, h) on the
-    CPU, complex128. MEMORY (g3s_span): plain odd window 2.4 GB → complex ONB 1.2 GB (window freed) → J-images 1.2 GB →
-    union ONB ≤ 2.4 GB; host peak ≈ 7–8 GB. Run only under the 14 GB cgroup cap."""
+    CPU, complex128. Memory: plain odd window 2.4 GB → complex ONB 1.2 GB (window freed) → J-images 1.2 GB →
+    union ONB ≤ 2.4 GB; host peak ≈ 7–8 GB."""
     P = prod.P
     perm = torch.cat([prod.plus, prod.minus])
     Up = P.U[perm][:, perm]                                                  # J = U·conj, in the γ-ordered basis
@@ -1300,11 +1308,11 @@ def bimodule_odd_onb(prod: Product, cfg, chunk=64, log=print):
 
 
 def g3s_span_check(device="cuda", chunk=64):
-    """G3-S sufficient condition (2026-10-15). If D₀ and every configuration direction B_k lie in span_ℂ(W_bi^odd), with
+    """G3-S sufficient condition. If D₀ and every configuration direction B_k lie in span_ℂ(W_bi^odd), with
     W_bi = W_PS^× ∪ J W_PS^× J⁻¹, then every H(q) = D(q)² lies in span(W_bi·W_bi), so the two-point data ω(ab), a, b ∈ W_bi,
-    determine ω on the whole H-family. MEMORY (estimated before running, complex128, γ-blocks 2×256²): plain odd window 2.4 GB
+    determine ω on the whole H-family. Memory (complex128, γ-blocks 2×256²): plain odd window 2.4 GB
     → complex ONB 1.2 GB (window freed) → J-images 1.2 GB → union ONB ≤ 2.4 GB; targets 0.56 GB; host peak ≈ 7–8 GB,
-    GPU < 6 GB. Run only under the 14 GB cgroup cap."""
+    GPU < 6 GB."""
     log = _log(RUNS / "g3s_span.log")
     prod = Product()
     cfg = configs(prod)
@@ -1339,10 +1347,10 @@ def g3s_span_check(device="cuda", chunk=64):
         json.dump({"residuals": res, "dim_plain_odd": None, "verdict": ok}, fh, indent=1, default=float)
 
 
-# ---------------------------------------------------------------------------------------------------- Run
+# ---------------------------------------------------------------------------------------------------- the G3-S run
 PRACTICE_SEED = 901                     # calibration teacher: independent of 101–103 (fixed in advance)
 G3S_REFINE = ((0.02, 6000), (2e-3, 2000), (2e-4, 2000))
-G3S_ITERS = (300, 700)                  # (n64, n128): plateau onsets on the practice teacher (g3s_calib.log)
+G3S_ITERS = (300, 700)                  # (n64, n128): plateau onsets on the practice teacher (g3s_calibrate)
 
 
 @torch.no_grad()
@@ -1372,7 +1380,7 @@ def config_coeffs(prod: Product, Obd):
 
 @torch.no_grad()
 def direct_moments(prod: Product, tau, device):
-    """CHECK ONLY (C1): Tr(τ B̃_k B̃_l) = Tr τ₊ B_k B_lᴴ + Tr τ₋ B_kᴴ B_l, read from τ itself."""
+    """Used only in check C1: Tr(τ B̃_k B̃_l) = Tr τ₊ B_k B_lᴴ + Tr τ₋ B_kᴴ B_l, read from τ itself."""
     B = torch.cat([prod.X0[None], prod.B]).to(device)
     Bf = B.reshape(len(B), -1).conj()
     t0, t1 = (t.to(device) for t in tau)
@@ -1417,7 +1425,7 @@ def h_err(prod: Product, Hb, Hs):
 
 def convex_step(prod: Product, mom, beta, device, iters, log, Hs=None, every=25, time_cap=None):
     """G3-S convex step from θ = 0, Θ = 0 (H = D₀²): L-BFGS (strong Wolfe, history 50), complex64 then complex128.
-    iters = (n64, n128). Hs (the teacher's H*) is used ONLY for the logged score, never by the optimiser."""
+    iters = (n64, n128). Hs (the teacher's H*) is used only for the logged score, not by the optimiser."""
     th, S = torch.zeros(prod.dim, dtype=R64), torch.zeros(prod.dim, prod.dim, dtype=R64)
     t_start, trace = time.time(), []
     for (ct, rt), n_it in zip(((torch.complex64, torch.float32), (torch.complex128, torch.float64)), iters):
@@ -1466,7 +1474,7 @@ def full_from_blocks(prod: Product, Hb):
 
 
 def refine_mod_const(prod: Product, q0, Hhat, device, schedule=G3S_REFINE):
-    """Factorisation refinement against Ĥ with the constant removed in closed form; Adam with the pre-registered lr decay."""
+    """Factorisation refinement against Ĥ with the constant removed in closed form; Adam with a fixed lr decay."""
     B, X0 = prod.B.to(device, torch.complex128), prod.X0.to(device, torch.complex128)
     Hs = [h.to(device, torch.complex128) for h in Hhat]
     Hn2 = sum(float(h.norm()) ** 2 for h in Hs)
@@ -1500,7 +1508,7 @@ def g3s_prepare(device, log):
 
 
 def g3s_teacher(prod, K, Obd, ObT, C, q_star, device, iters, log, seeds=(0, 1, 2), time_cap=None, keep=False):
-    """One teacher through the pre-registered pipeline: data → C1 → C2 → convex step → initialiser → refinement."""
+    """One teacher through the G3-S pipeline: data → C1 → C2 → convex step → initialiser → refinement."""
     T = teacher_data(prod, q_star)
     beta, Hs = T["beta"], T["H"]
     Om = window_two_point(Obd, ObT, T["tau"])
@@ -1549,7 +1557,7 @@ def g3s_teacher(prod, K, Obd, ObT, C, q_star, device, iters, log, seeds=(0, 1, 2
 
 
 def g3s_calibrate(device="cuda", n64=4000, n128=1000, cap=900.0):
-    """Pre-registered calibration on the practice teacher (chain 901) ONLY: convex step, budget-limited (15 GPU-minutes)."""
+    """Calibration on the practice teacher (chain 901) only: convex step, budget-limited (15 GPU-minutes)."""
     log = _log(RUNS / "g3s_calib.log")
     prod, cfg, Obd, ObT, C = g3s_prepare(device, log)
     T = teacher_data(prod, cfg[PRACTICE_SEED])
@@ -1565,7 +1573,7 @@ def g3s_calibrate(device="cuda", n64=4000, n128=1000, cap=900.0):
 
 
 def g3s_diagnose(device="cuda", teacher=102):
-    """POST-HOC (labelled; hypothesis recorded in the doc before running): why P4's residual vs Ĥ is 1.7–2× Ĥ's H err.
+    """Post-hoc: why P4's residual vs Ĥ is 1.7–2× Ĥ's H err.
     Re-runs one teacher with seed 0, keeps Ĥ and q̂, and decomposes the residual by normalisation and by convergence."""
     log = _log(RUNS / "g3s_diag.log")
     prod, cfg, Obd, ObT, C = g3s_prepare(device, log)
@@ -1602,7 +1610,7 @@ def g3s_diagnose(device="cuda", teacher=102):
 
 def g3s_run(device="cuda", tag="g3s_run"):
     """Scored run (teachers 101–103) with the budget fixed by calibration (G3S_ITERS). tag "g3s_run2" = the P4′
-    rerun (scoring fix pre-registered in the doc); it also saves Ĥ and q̂."""
+    rerun (corrected scoring, fixed before the rerun); it also saves Ĥ and q̂."""
     assert G3S_ITERS is not None, "G3S_ITERS is set only from the practice-teacher calibration (pre-registered)"
     log = _log(RUNS / f"{tag}.log")
     prod, cfg, Obd, ObT, C = g3s_prepare(device, log)

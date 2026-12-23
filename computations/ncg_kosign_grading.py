@@ -1,15 +1,16 @@
-"""KO signs against ONE grading, and the M2 gauge on the J-compatible span (2026-10-02).
+"""KO signs against one grading, and the local gauge of θ ↦ D² on the J-compatible span.
 
-Two review questions, both answered by linear algebra (no training):
+Two questions, both answered by linear algebra:
 
 1. DoubledKO.lean proves J Γ J = −Γ° where Γ = gammaGen = prodEnd(L_χ, −L_χ) (what D is odd against)
    and Γ° = prodEnd(R_χ, −R_χ). Those are different gradings, so the sign is proved against a
-   TRANSPORTED grading. Candidate fix: the mixed grading Γ_m = prodEnd(L_χ, −R_χ). By hand,
-   J Γ_m J = −Γ_m against itself. This script measures every relation, and the dimension of the
-   admissible Dirac space when oddness is imposed against Γ_m instead of Γ (grading enumeration, A2).
+   transported grading. The mixed grading Γ_m = prodEnd(L_χ, −R_χ) satisfies J Γ_m J = −Γ_m against
+   itself. This script computes every relation, and the dimension of the admissible Dirac space when
+   oddness is imposed against Γ_m instead of Γ.
 
-2. M2's local gauge at θ is {E admissible : {D, E} = 0}, the kernel of the derivative of θ ↦ D².
-   Measured on the 48-span (all admissible blocks) and on the 18-span (J-compatible, ε′ = +1).
+2. The local gauge at θ (for the recovery problem in `model/spectral/identify.py`) is
+   {E admissible : {D, E} = 0}, the kernel of the derivative of θ ↦ D².
+   Computed on the 48-span (all admissible blocks) and on the 18-span (J-compatible, ε′ = +1).
 
 Run, from the repository root:  .venv/bin/python computations/ncg_kosign_grading.py
 """
@@ -82,7 +83,7 @@ def gauge_dim(blocks, V, trials=3):
 
 
 def main():
-    E48 = admissible_space(lambda X: F.Gam @ X - X @ F.Gam)          # the shipped space (commutator)
+    E48 = admissible_space(lambda X: F.Gam @ X - X @ F.Gam)          # the space for gammaGen (commutator)
     Y = (Lam(_e00()) @ Rho(_e00())).astype(float)
     D_wit = dirac(Y)
     D_gen = dirac(np.tensordot(rng.standard_normal(len(E48)), E48, 1))

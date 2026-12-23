@@ -1,12 +1,10 @@
 """Signature of the trace form on the twisted-Dirac solution spaces.
 
-Closes the soft spot: "nonzero != indefinite". `ncg_grading_forced.py` showed the quadratic map
-x |-> x^2 is identically zero on the diag(g,g) space and not on diag(g,-g). NOT being null is
-weaker than being INDEFINITE -- indefinite needs BOTH signs. The claim "pseudo-unitarity is forced"
-rests on that, so it is computed here rather than assumed.
+The quadratic map x |-> x^2 is identically zero on the diag(g,g) space and not on diag(g,-g). Being nonzero is
+weaker than being indefinite, which needs both signs, so the signature is computed here.
 
 Form: G[i][j] = tr(e_i o e_j), the trace form of the composition of the operators, on the exact
-Q-basis of each solution space. Integer entries. Signature computed EXACTLY by symmetric
+Q-basis of each solution space. Integer entries. Signature computed exactly by symmetric
 (congruence) elimination over Q -- Sylvester's law -- never by floating-point eigenvalues, since a
 signature is a discontinuous function of the entries.
 """

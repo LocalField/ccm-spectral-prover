@@ -1,4 +1,4 @@
-"""The verdict path's negative controls: what must NOT come out as a verdict. Run from the repo root:
+"""The verdict path's negative controls: what must not come out as a verdict. Run from the repo root:
 `.venv/bin/python -m pytest harness/test_verdict.py -q` (each Lean run takes ~10 s)."""
 import json
 import shutil

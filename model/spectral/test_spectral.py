@@ -1,8 +1,8 @@
 """Lean ↔ Python correspondence tests. Each test is named for the Lean declaration it checks.
 
 The model runs on "ccm" = D(Y) ≅ ℝ¹⁰. The operator, Gibbs and
-recurrence tests run on both "ccm" and the old T-only "mixed" space; "mixed" and "shipped" are
-otherwise loaded only to guard earlier findings against regression.
+recurrence tests run on both "ccm" and the block space "mixed"; "mixed" and "shipped" are
+otherwise loaded only as regression checks.
 
 Run:  cd model && ../.venv/bin/python -m pytest spectral -q
 (the two *_matches_formalization tests recompute the exact bases: ~20 s and ~30 s.)
@@ -41,7 +41,7 @@ def model(request):
 
 @pytest.fixture(scope="module")
 def ccm_authority():
-    """computations/ncg_ccm_dirac_space (the authority for D(Y); slow import)."""
+    """computations/ncg_ccm_dirac_space (the source of D(Y); slow import)."""
     import contextlib
     import io
     sys.path.insert(0, str(admissible.COMPUTATIONS))
@@ -62,7 +62,7 @@ def _H(model, seed):
 # ---------------------------------------------------------------- the frozen basis
 
 def test_basis_matches_formalization(data):
-    """The cached basis is exactly what computations produces (authority runs that way)."""
+    """The cached basis is exactly what computations produces (the script is the source)."""
     fresh = admissible.build_from_formalization("mixed")
     assert np.array_equal(fresh["blocks"], data["blocks"])
     assert str(fresh["sha256"]) == str(data["sha256"])
@@ -70,15 +70,15 @@ def test_basis_matches_formalization(data):
 
 @pytest.mark.parametrize("grading, expected", [("shipped", (48, 5, 5, 38)), ("mixed", (76, 5, 5, 66))])
 def test_twisted_pairing_signature_N_S14(grading, expected):
-    """N-S14: tr(EᵢEⱼ) is (+5, −5, 0:38) on the shipped space. Under Γm the neutral (+5, −5) part
-    survives and only the radical grows, to 66 (measured 2026-10-03)."""
+    """tr(EᵢEⱼ) is (+5, −5, 0:38) on the shipped space. Under Γm the neutral (+5, −5) part
+    survives and only the radical grows, to 66."""
     w = np.linalg.eigvalsh(admissible.twisted_pairing(admissible.load(grading)["blocks"]).astype(float))
     assert (len(w), (w > 1e-8).sum(), (w < -1e-8).sum(), (abs(w) <= 1e-8).sum()) == expected
 
 
 def test_offDiagonalDirac_all_witness_in_span(data):
-    """The Lean witness majoranaLH_offDiag (formerly yukawaOffDiag; x ↦ e00·x·e00) lies in the admissible
-    span. ⚠ It is the ν_L↔ν̄_L term, a NON-SM witness excluded by the full CCM conditions."""
+    """The Lean operator majoranaLH_offDiag (x ↦ e00·x·e00) lies in the admissible
+    span. It is the ν_L↔ν̄_L term, excluded by the full CCM conditions."""
     sys.path.insert(0, str(admissible.COMPUTATIONS))
     from ncg_twist_codimension import Lam, Rho, cz
     e00 = cz(4)
@@ -87,8 +87,8 @@ def test_offDiagonalDirac_all_witness_in_span(data):
     E = data["blocks"].reshape(len(data["blocks"]), -1).astype(float).T
     coeff, *_ = np.linalg.lstsq(E, W, rcond=None)
     assert np.abs(E @ coeff - W).max() < 1e-10
-    # Vacuity witness: a left multiplication (the vacuous order-one candidate RealStructure.lean
-    # left behind) is NOT in the span, since the twisted condition meets span(L ∪ R) in 0.
+    # Vacuity witness: a left multiplication (which satisfies order one trivially, RealStructure.lean)
+    # is not in the span, since the twisted condition meets span(L ∪ R) in 0.
     left = Lam(e00).astype(float).ravel()
     coeff, *_ = np.linalg.lstsq(E, left, rcond=None)
     assert np.abs(E @ coeff - left).max() > 1e-3
@@ -139,9 +139,9 @@ def test_ccm_dimension_is_ten_in_yukawa_coordinates(ccm):
 
 
 def test_ccm_conditions_hold_on_DY(ccm, ccm_authority):
-    """Every CCM condition (authority: ncg_ccm_dirac_space.check_full) on random D(θ). Vacuity witness:
-    the old Lean witness majoranaLH_offDiag (ν_L ↔ ν̄_L) passes every condition EXCEPT CCM order-one
-    (ν_L and ν̄_L both carry λ under ℂ_F; Lean: not_isOrderOneCCM_majoranaLH), and a random old-space
+    """Every CCM condition (ncg_ccm_dirac_space.check_full) on random D(θ). Vacuity witness:
+    the Lean operator majoranaLH_offDiag (ν_L ↔ ν̄_L) passes every condition except CCM order-one
+    (ν_L and ν̄_L both carry λ under ℂ_F; Lean: not_isOrderOneCCM_majoranaLH), and a random "mixed"
     D fails."""
     m = triple.AdmissibleDirac(ccm)
     for seed in range(3):
@@ -188,8 +188,8 @@ def test_sector_projectors_match_formalization():
 
 
 def test_lhLeptonSector_broken_on_DY(ccm, data):
-    """The LH-lepton superselection sector is an artifact: no D(θ) on D(Y) commutes with P_LH
-    (the Yukawas couple ν_L ↔ ν_R, e_L ↔ e_R). Vacuity witness: on the old mixed space every basis D does."""
+    """The LH-lepton superselection sector belongs to the "mixed" block space: no D(θ) on D(Y) commutes with P_LH
+    (the Yukawas couple ν_L ↔ ν_R, e_L ↔ e_R). Vacuity witness: on "mixed" every basis D does."""
     P = admissible.lh_lepton_projector()
     m = triple.AdmissibleDirac(ccm)
     D = m(_theta(m, 0)).numpy()
@@ -198,8 +198,8 @@ def test_lhLeptonSector_broken_on_DY(ccm, data):
 
 
 def test_quark_sector_central_for_the_ccm_triple(ccm):
-    """Structural premise: P_q commutes with every D(Y) basis operator, π(A_F),
-    π°(A_F), swapJ, Γm. Vacuity witness: P_q is not a scalar and does NOT commute with the tree window,
+    """P_q commutes with every D(Y) basis operator, π(A_F),
+    π°(A_F), swapJ, Γm. Vacuity witness: P_q is not a scalar and does not commute with the "tree" window,
     nor is the LH-lepton projector central here."""
     P = admissible.quark_projector()
     G, J = admissible.grading_matrix(ccm), admissible.swapJ_matrix(ccm).astype(float)
@@ -211,8 +211,8 @@ def test_quark_sector_central_for_the_ccm_triple(ccm):
 
 
 def test_ccm_window_not_tree_window(ccm):
-    """π(A_F) and the tree CC double are different algebras: neither span contains the other, and
-    the tree window is not inside span(π ∪ π°)."""
+    """π(A_F) and the CC double of Doubling.lean are different algebras: neither span contains the other, and
+    the "tree" window is not inside span(π ∪ π°)."""
     rank = lambda S: np.linalg.matrix_rank(np.stack([x.astype(float).ravel() for x in S], 1))
     pi, bi, tree = (admissible.window_operators(ccm, k) for k in ("pi", "bimodule", "tree"))
     assert (rank(pi), rank(bi), rank(tree)) == (24, 47, 25)
@@ -221,7 +221,7 @@ def test_ccm_window_not_tree_window(ccm):
 
 
 def test_plain_swap_pairing_vanishes_on_DY(ccm, data):
-    """Measured 2026-10-03 (not pre-registered): ½ tr(J₀ D J₀ D′) ≡ 0 on D(Y), so the whole SM space
+    """½ tr(J₀ D J₀ D′) ≡ 0 on D(Y), so the whole space
     lies in the radical of the plain-swap form. On the block spaces the same formula is twisted_pairing."""
     assert np.abs(admissible.pairing(ccm)).max() == 0
     assert np.array_equal(admissible.plain_swap_pairing(admissible.dirac_basis(data)),
@@ -230,7 +230,7 @@ def test_plain_swap_pairing_vanishes_on_DY(ccm, data):
 
 def test_DY_gibbs_states_tracial_on_the_algebra(ccm):
     """Every D(Y) Gibbs state is tracial on π(A_F) = ℂ ⊕ ℍ ⊕ M₃(ℂ) (ℍ has only one
-    state; colour universality makes τ colour-symmetric), so the TRIVIAL dynamics H = 0 meets the
+    state; colour universality makes τ colour-symmetric), so the trivial dynamics H = 0 meets the
     windowed KMS certificate exactly (KMS for trivial dynamics = tracial). Vacuity witness: the Gibbs
     state of a random symmetric H (not colour-symmetric) fails at H = 0."""
     m = triple.AdmissibleDirac(ccm)
@@ -271,8 +271,8 @@ def test_one_form_window_structure(ccm, oneforms):
 
 
 def test_one_form_window_no_trace_trap(ccm, oneforms):
-    """τ* is NOT tracial on W₁, so H = 0 fails, and so does the π(A_F)-commuting H
-    that passed π(A_F) with ε = 6e-17. Vacuity: on π(A_F) alone H = 0 passes (F15)."""
+    """τ* is not tracial on W₁, so H = 0 fails, and so does the π(A_F)-commuting H
+    that passes π(A_F) with ε = 6e-17. Vacuity witness: on π(A_F) alone H = 0 passes."""
     from spectral import identify
     _, W1, m = oneforms
     Z = torch.zeros(64, 64, dtype=DTYPE)
@@ -313,7 +313,7 @@ THETA_SECOND_ROOT_101 = [-1.017941063706179e-15, 1.1058048024868936e-16, -0.3198
 
 
 def test_one_form_KMS_has_a_second_root(oneforms):
-    """Windowed KMS on W₁ does NOT identify globally. θ_s meets it (ε < 1e-12) yet differs from
+    """Windowed KMS on W₁ does not identify H globally. θ_s meets it (ε < 1e-12) yet differs from
     the teacher mod P_q by 65%; the free-energy gap (umegaki mod P_q) separates it. Vacuity witness:
     a random θ does not meet the certificate."""
     from spectral import identify
@@ -354,10 +354,10 @@ def pati_salam():
 
 
 def test_pati_salam_window_flips_both_blind_spots(ccm, oneforms, pati_salam):
-    """Structural and fast parts (Lean: bimodLPS_embedPS,
+    """The structural part (Lean: bimodLPS_embedPS,
     not_commute_majoranaT_bimodLPS). A_PS = ℍ_L ⊕ ℍ_R ⊕ M₄(ℂ) contains π_CCM (the reduction). The
     Majorana directions and P_q both fail to commute with it, so teacher 101's second root fails on W_PS
-    without T̂, and the trace trap stays closed. Vacuity witness: on π_CCM both commute (exactly 0)."""
+    without T̂, and H = 0 still fails. Vacuity witness: on π_CCM both commute (exactly 0)."""
     from spectral import identify
     D0, _, m = oneforms
     PS = pati_salam
@@ -389,9 +389,9 @@ def _colour_perm(colour):
 
 def test_plain_swap_form_complex_bilinear_and_not_colour_covariant(data, ccm):
     """(1) On the block space, B ↦ iB preserves it and reverses tr(BB′): the form is the real part
-    of a complex-bilinear one, so its (5,5) is automatic ("complex rank 5"). (2) It is NOT colour-covariant:
+    of a complex-bilinear one, so its (5,5) is automatic ("complex rank 5"). (2) It is not colour-covariant:
     a colour permutation preserves J, Γm, the block space and D(Y), but not J₀, so not the form. The radical
-    is therefore not a gauge-invariant subspace. Vacuity witness: J and the space ARE covariant."""
+    is therefore not a gauge-invariant subspace. Vacuity witness: J and the space are covariant."""
     E = data["blocks"].astype(float)
     Mi = np.kron(np.eye(16), np.array([[0., -1.], [1., 0.]]))
     flat = np.stack([e.ravel() for e in E], 1)
@@ -434,7 +434,7 @@ THETA_STUCK_101_PS = [0.7124018129559487, -0.6241995224453709, 0.220127078445842
 def test_matrix_eeb_certificate_on_W_PS(ccm, oneforms, pati_salam):
     """Teacher 101. (1) Orientation: β C(H*) ⪰ D_op(A‖B) at the teacher (Araki–Sewell, matrix form,
     an LMI because τ is data), violated at 0.8·H*. (2) It rejects every candidate found: the W₁ second root
-    and the W_PS stuck point. (3) But it does NOT certify uniqueness: the directions v ⊥ 1 with stationarity,
+    and the W_PS stuck point. (3) It does not certify uniqueness: the directions v ⊥ 1 with stationarity,
     C_K(v) = 0 and zero cross block form a 3-dim open set (energy shifts commuting with H*). Vacuity witness
     for (1): the opposite orientation D_op(B‖A) fails at the teacher."""
     from spectral import certificate as C, identify
@@ -466,8 +466,8 @@ def test_matrix_eeb_certificate_on_W_PS(ccm, oneforms, pati_salam):
 
 def test_continuation_path_is_the_recurrence_gibbs_path(ccm):
     """The data's β-path τ_s = τ^s/Tr τ^s, built from the data state alone, is gibbs(H*, sβ), and it
-    is the v1 recurrence's trajectory from L₀ = 0 driven by the data's own log (H := −log τ / β), so
-    s_t = 1 − (1−η)^t. Vacuity witness: the student-only anneal (τ fixed, twist at sβ) is NOT KMS at H*."""
+    is the trajectory of recurrence.py from L₀ = 0 driven by the data's own log (H := −log τ / β), so
+    s_t = 1 − (1−η)^t. Vacuity witness: the student-only anneal (τ fixed, twist at sβ) is not KMS at H*."""
     from spectral import identify
     m = triple.AdmissibleDirac(ccm)
     th, Hs, tau, _ = identify.teacher(m, 102, BETA)
@@ -497,7 +497,7 @@ def fz(ccm):
 
 def test_fuzzy_product_is_real_even_KO2_with_order_one(fz):
     """D = Σγ^μ⊗ad(L_μ)⊗1 + γ_B⊗1⊗D(θ) is self-adjoint, odd, KO (ε, ε′, ε″) = (−1, 1, −1), and satisfies
-    order-zero and order-one for A = M_N(ℂ) ⊗ A_F. Vacuity witness: with the non-SM ν_L↔ν̄_L operator in place of
+    order-zero and order-one for A = M_N(ℂ) ⊗ A_F. Vacuity witness: with the ν_L↔ν̄_L operator in place of
     D(θ), order-one fails."""
     fuzzy, P, gen, theta, Ls = fz
     D, U, G = P.dirac(Ls, theta), P.U, P.G
@@ -615,7 +615,7 @@ def test_chiral_action_after_fluctuation(fz):
 
 
 def test_product_record_defines_D_A(fz):
-    """Record format 2. A ProductConfig point is rewritten as exact ℚ(i) coordinates in the
+    """The record of the complex model (record.py). A ProductConfig point is rewritten as exact ℚ(i) coordinates in the
     fixed carrier_basis() basis (record.py), with L_μ separate (anti-Hermitian, traceless) and Tr_{H_F} A_μ = 0. The
     tuple defines D_A and reproduces the training D_A to rounding. The stored operator is the one of
     vac_DA_gauge_covariance. Uses its own generator, so the shared one is not advanced."""
@@ -753,7 +753,7 @@ def test_real_record_round_trip(ccm, tmp_path):
 
 
 def test_action_o4_symmetry_and_vacuum_factorisation(ccm):
-    """Amendment 2026-10-30, on the real form. (1) O(4): rotating the gauge multiplet x_μ ↦ Σ R_μν x_ν leaves
+    """On the real form: (1) O(4): rotating the gauge multiplet x_μ ↦ Σ R_μν x_ν leaves
     S = Tr D⁴ + g Tr D² unchanged for orthogonal R (det ±1, including ∇ ↦ −∇), and T_μν ↦ R T Rᵀ
     (`action_rot`, `action_neg`). Vacuity witness: R = 2·1 changes S (`rot_scale_witness`). (2) At A = H = 0,
     S = 32[Tr D_B⁴ + (g + 2 Tr D_F²/32) Tr D_B²] + 4N²(g Tr D_F² + Tr D_F⁴), D_B = Σ γ^μ ⊗ ad(L_μ) (`vac_action_factor`).
@@ -820,7 +820,7 @@ def test_product_action_gauge_invariant_order_one_and_witness(fz):
     _, P, gen, theta, _ = fz
     C = dynamics.ProductConfig(P, theta)
     nX, nH = C.dims
-    assert (nX, nH) == (236, 32)                     # 4 × 59 physical ∇ directions (G2c), Higgs 32
+    assert (nX, nH) == (236, 32)                     # 4 × 59 physical ∇ directions, Higgs 32
     x = 0.3 * torch.randn(4, nX // 4, generator=gen, dtype=DTYPE)
     y = 0.3 * torch.randn(nH, generator=gen, dtype=DTYPE)
     nab, Phi = C.fields(x, y)
@@ -876,7 +876,7 @@ def test_gammaMix_even_gammaGen_not(data, shipped):
 
 def test_gammaMixGen_mul_self_and_swapJ_gammaMixGen(data, shipped):
     """gammaMixGen_mul_self, swapJ_gammaMixGen: Γm² = 1 and JΓmJ = −Γm (ε″ = −1, same grading).
-    Vacuity witness: the shipped grading is mapped to neither +itself nor −itself."""
+    Vacuity witness: gammaGen is mapped to neither +itself nor −itself."""
     G, J = admissible.grading_matrix(data), admissible.swapJ_matrix(data)
     assert np.array_equal(G @ G, np.eye(64)) and np.array_equal(J @ J, np.eye(64))
     assert np.array_equal(J @ G @ J, -G)
@@ -885,7 +885,7 @@ def test_gammaMixGen_mul_self_and_swapJ_gammaMixGen(data, shipped):
 
 
 def test_isOddFor_gammaMixGen_majoranaLH(data):
-    """isOddFor_gammaMixGen_majoranaLH: the (non-SM) Lean witness D = mk4 0 Y Y 0 is odd for Γm."""
+    """isOddFor_gammaMixGen_majoranaLH: D = mk4 0 Y Y 0 (the ν_L↔ν̄_L term) is odd for Γm."""
     sys.path.insert(0, str(admissible.COMPUTATIONS))
     from ncg_twist_codimension import Lam, Rho, cz
     e00 = cz(4)
@@ -897,8 +897,8 @@ def test_isOddFor_gammaMixGen_majoranaLH(data):
 
 
 def test_admissible_span_J_invariant(data, shipped):
-    """Under Γm the admissible span splits exactly into J-even + J-odd (48 + 28 = 76); under the
-    shipped grading it does not (18 + 6 < 48), because J does not preserve gammaGen-oddness."""
+    """Under Γm the admissible span splits exactly into J-even + J-odd (48 + 28 = 76); under
+    gammaGen it does not (18 + 6 < 48), because J does not preserve gammaGen-oddness."""
     def split(d):
         E, C = d["blocks"].astype(float), d["conj"].astype(float)
         dims = []
@@ -941,7 +941,7 @@ def test_gibbs_isEpsKMSOn_zero(model):
     H = _H(model, 3)
     sigma, _ = triple.gibbs(H, BETA)
     assert float(triple.kms_defect(sigma, H, BETA, model.W)) < 1e-10
-    # Vacuity witness: the reversed twist (hamFlow at +iβ, not −iβ) is NOT met by the same state,
+    # Vacuity witness: the reversed twist (hamFlow at +iβ, not −iβ) is not met by the same state,
     # so the zero above certifies modularFlow_gibbs_eq_hamFlow's sign, not just any conjugation.
     assert float(triple.kms_defect(sigma, H, -BETA, model.W)) > 1e-3
 
@@ -993,8 +993,7 @@ def test_recurrence_explicit_modulus(model, trajectory):
 
 def test_recurrence_rates_exact_vs_asymptotic(trajectory):
     """Only the log-space contraction is exact. The gap (relative entropy, second order in
-    L − L*) reaches (1−η)² only asymptotically, and the KMS defect (first order) reaches (1−η).
-    Guards the claim that goes into any Lean statement: the modulus lives in log space."""
+    L − L*) reaches (1−η)² only asymptotically, and the KMS defect (first order) reaches (1−η)."""
     H, L0, traj = trajectory
     eye = torch.eye(H.shape[-1], dtype=DTYPE)
     dev, L = [], L0
@@ -1007,7 +1006,7 @@ def test_recurrence_rates_exact_vs_asymptotic(trajectory):
     kms_r = [b / a for a, b in zip(traj.kms, traj.kms[1:])]
     # exact at every step (1e-9: float64 cancellation once ‖L − L*‖ has shrunk by (1−η)^40)
     assert max(log_r) - min(log_r) < 1e-9 and abs(log_r[0] - (1 - ETA)) < 1e-12
-    assert max(gap_r) - min(gap_r) > 1e-2                            # the gap ratio is NOT constant
+    assert max(gap_r) - min(gap_r) > 1e-2                            # the gap ratio is not constant
     assert abs(gap_r[-1] - (1 - ETA) ** 2) < 1e-3                    # … it is (1−η)² only asymptotically
     assert abs(kms_r[-1] - (1 - ETA)) < 1e-3
 
@@ -1015,7 +1014,7 @@ def test_recurrence_rates_exact_vs_asymptotic(trajectory):
 def test_recurrence_fixed_point_is_gibbs(model):
     H = _H(model, 15)
     sigma, log_sigma = triple.gibbs(H, BETA)
-    # L is unnormalised, so the step moves log σ by a multiple of I; the STATE is fixed.
+    # L is unnormalised, so the step moves log σ by a multiple of I; the state is fixed.
     rho, _ = recurrence.normalized_state(recurrence.step(log_sigma, H, BETA, ETA))
     assert torch.allclose(rho, sigma, atol=1e-12)
 
@@ -1103,7 +1102,7 @@ def test_product_kms_linearisation_matches_finite_differences(g3):
 
 def test_product_gauge_tangent_in_configuration_space(g3):
     """[ξ, D_A] for ξ = X + JXJ⁻¹ (X anti-Hermitian in L(M_N) ⊗ π_F(A_F)) lies in the configuration tangent
-    (G1 #4 / G2a #3 at the level of the coordinates G3's P2 uses)."""
+    (in the coordinates that check P2 of product_identify.py uses)."""
     pid, prod, T, W, Wd, q_s = g3
     Tg, res = pid.gauge_tangent(prod, T["q"])
     assert res < 1e-10
@@ -1148,7 +1147,7 @@ def test_product_g3b_start_is_g3_draw_on_the_parity_plane(g3):
     assert float((Dr - G @ prod.dirac(q) @ torch.linalg.inv(G)).norm()) < 1e-12
 
 
-# ---------------------------------------------------------------- Run: pipeline pieces on small synthetic blocks
+# ---------------------------------------------------------------- the G3-S pipeline on small synthetic blocks
 class _MiniProd:
     """Stand-in for Product (h = 6, K = 3): the G3-S functions read only X0, B, dim, half and X(q)."""
 

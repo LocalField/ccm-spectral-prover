@@ -23,9 +23,9 @@ Verdict kinds so far:
                                (`RecordFrame.lean`); the encoder only copies rationals, and refuses a record whose
                                stored basis is not the frame that file was generated from.
     faith.gauge0               a candidate formalization (Lean text) is in the 𝒢₀ orbit of a reference theorem: it is
-                               definitionally equal to the reference's statement, certified by gauge fixing + `Iff.rfl`
-                               Not propositional equivalence, which `iff_of_true`
-                               makes vacuous for proved references. `inconclusive` is not "unfaithful".
+                               definitionally equal to the reference's statement, certified by gauge fixing + `Iff.rfl`.
+                               This is not propositional equivalence, which `iff_of_true` makes vacuous for proved
+                               references. `inconclusive` is not "unfaithful".
 
 Usage (from the repo root):
     .venv/bin/python -m harness.verdict membership --npz model/runs/real_scan/theta1/N2_g-11.00_ordered.npz

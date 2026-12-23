@@ -7,12 +7,9 @@ Its unique fixed point is gibbs H β, because that is F's unique argmin (KleinEq
 freeEnergy_eq_iff_gibbs). In L it is an affine contraction with K = 1 − η:
 L_t + βH = (1 − η)^t (L_0 + βH), an explicit modulus.
 
-What is NOT in Lean: the dynamics, and the monotone decrease of the free-energy gap along it (a
-Kubo–Mori variance argument, [∥]). Both are therefore asserted at every step, never assumed.
-The certificates that measure it ARE Lean-defined (triple.py).
-
-v2 swaps this for a detailed-balance generator whose rate is H's spectral gap, so that the
-convergence modulus depends on the learned D. Here the rate is η, independent of H.
+The dynamics, and the monotone decrease of the free-energy gap along it (a Kubo–Mori variance
+argument), are not proved in Lean. Both are therefore asserted at every step. The certificates that
+measure them mirror Lean definitions (triple.py). The rate is η, independent of H.
 
 Run the smoke trajectory:  cd model && ../.venv/bin/python -m spectral.recurrence
 """
@@ -114,7 +111,7 @@ def main() -> None:
     start = scaled_theta(model, torch.randn(model.dim, dtype=DTYPE), h_max)
     D, D0 = model(target), model(start)
     H, H0 = triple.hamiltonian(D), triple.hamiltonian(D0)
-    _, L0 = triple.gibbs(H0, beta)              # start at the Gibbs state of a DIFFERENT admissible D
+    _, L0 = triple.gibbs(H0, beta)              # start at the Gibbs state of a different admissible D
 
     rep = triple.exactness_report(D, model.Gamma)
     print("admissible D (target)")
