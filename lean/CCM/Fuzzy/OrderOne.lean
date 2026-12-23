@@ -1,23 +1,21 @@
 import CCM.Fuzzy.Model
 
 /-!
-# Order zero, order one and evenness of the fuzzy `(0,4) × F` model (link 5)
+# Order zero, order one and evenness of the fuzzy `(0,4) × F` model
 
 The algebra is `M_N(ℂ) ⊗ A_F`. It acts on `(V ⊗ M_N(ℂ)) ⊗ H_F` by `π(m, a) = (1 ⊗ (m ⊗ 1)) ⊗ π_F(a)` (left
 multiplication on `M_N`, `bimodLCCM` on `H_F`). The opposite action is `π°(n, b) = (1 ⊗ (1 ⊗ nᵀ)) ⊗ π°_F(b)`
 (right multiplication on `M_N`, `bimodRCCM` on `H_F`).
 
 The opposite action is **derived from `J`, not stipulated** (`fuzzy_J_opposite`): `J π(n*, b*) J⁻¹ = π°(n, b)`.
-On `H_F` this needs `π_F` to be a `*`-map (`piWeak_star`, `piColour_star`). Before this file, the tree stated
-`bimodRCCM b = J π(b*) J⁻¹` only in a docstring.
+On `H_F` this needs `π_F` to be a `*`-map (`piWeak_star`, `piColour_star`).
 
 * `fuzzy_orderZero`, `fuzzy_even`, `fuzzy_orderOne`: for every `N`, every anti-Hermitian `L_μ` and every CCM
   `D_F`, the product satisfies order zero, `[γ, π] = 0` and order one, for all `m, n ∈ M_N(ℂ)` and
   `a, b ∈ A_F`. The generic step is `prod_orderOne`: order one passes to `D_B ⊗ 1 + γ_B ⊗ D_F` from order zero
   and order one of the factors and evenness of the base.
 * Vacuity witness (`base_orderOne_needs_opposite`): with the **left** action in place of `π°`, order one
-  fails already at `N = 2`. So the statement separates left from right; it is not a fact true of every
-  pair of actions (`order_zero_general`'s failure mode).
+  fails already at `N = 2`. So the statement separates left from right; it is not true of every pair of actions.
 
 In this file, order zero of the finite factor is `mul_assoc`: left and right multiplications commute. That
 is all order zero says for a bimodule.
@@ -38,7 +36,7 @@ theorem kron_sub_right {ι κ μ ν : Type*} (A : Matrix ι κ ℂ) (B C : Matri
 section Generic
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- ★ **Order one passes to products.** If the base satisfies order zero and order one for `(a, b)` and
+/-- **Order one passes to products.** If the base satisfies order zero and order one for `(a, b)` and
 `γ_B` commutes with `a` and `b`, and the finite factor satisfies order zero and order one for `(p, q)`, then
 `D = D_B ⊗ 1 + γ_B ⊗ D_F` satisfies order one for `(a ⊗ p, b ⊗ q)`. -/
 theorem prod_orderOne {DB GB a b : Matrix ι ι ℂ} {DF p q : Matrix κ κ ℂ}
@@ -141,7 +139,7 @@ theorem piColour_star (b : AFinite) : piColour (star b) = (piColour b)ᴴ := by
   rw [piColour_apply, piColour_apply, Prod.snd_star, Prod.fst_star, Prod.snd_star]
   ext i j; fin_cases i <;> fin_cases j <;> simp [colourMat, conjTranspose_apply]
 
-/-- ★ **`π°_F(b) = J π_F(b*) J⁻¹`.** The CCM right action is the one `J` induces. -/
+/-- **`π°_F(b) = J π_F(b*) J⁻¹`.** The CCM right action is the one `J` induces. -/
 theorem swapJ_bimodLCCM_star (b : AFinite) : swapJ * bimodLCCM (star b) = bimodRCCM b * swapJ := by
   refine LinearMap.ext fun x => ?_
   simp only [Module.End.mul_apply, bimodLCCM, bimodRCCM, prodEnd_apply, swapJ_apply, L, R_op,
@@ -237,7 +235,7 @@ noncomputable def piPo (n : Matrix (Fin N) (Fin N) ℂ) (b : AFinite) := piBo n 
 variable (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ) {D : HFGen →ₗ[ℝ] HFGen}
   (h : IsCCMDirac D)
 
-/-- ★ **`π°(n, b) = J π(n*, b*) J⁻¹`** on the product. -/
+/-- **`π°(n, b) = J π(n*, b*) J⁻¹`** on the product. -/
 theorem fuzzy_J_opposite (n : Matrix (Fin N) (Fin N) ℂ) (b : AFinite) :
     (fuzzyData N L hL D h).U * conjM (piP nᴴ (star b)) = piPo n b * (fuzzyData N L hL D h).U := by
   show (CB ⊗ₖ Tm N ⊗ₖ UF) * conjM (piB nᴴ ⊗ₖ piF (star b)) = (piBo n ⊗ₖ piFo b) * (CB ⊗ₖ Tm N ⊗ₖ UF)
@@ -254,7 +252,7 @@ theorem fuzzy_even (m : Matrix (Fin N) (Fin N) ℂ) (a : AFinite) :
   show ((baseData N L hL).G ⊗ₖ GF) * (piB m ⊗ₖ piF a) = (piB m ⊗ₖ piF a) * ((baseData N L hL).G ⊗ₖ GF)
   rw [← mul_kronecker_mul, ← mul_kronecker_mul, base_even, fmat_even]
 
-/-- ★★★ **Order one for the fuzzy `(0,4) × F` model**, for every `N`, every anti-Hermitian `L_μ`, every CCM
+/-- **Order one for the fuzzy `(0,4) × F` model**, for every `N`, every anti-Hermitian `L_μ`, every CCM
 `D_F` (so every `θ ∈ ℝ¹⁰`), and all `m, n ∈ M_N(ℂ)`, `a, b ∈ A_F`. -/
 theorem fuzzy_orderOne (m n : Matrix (Fin N) (Fin N) ℂ) (a b : AFinite) :
     ((fuzzyData N L hL D h).D * piP m a - piP m a * (fuzzyData N L hL D h).D) * piPo n b =

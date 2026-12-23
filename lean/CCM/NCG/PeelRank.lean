@@ -1,31 +1,29 @@
 import CCM.NCG.KOSpectral
 import Mathlib.Algebra.Star.StarProjection
 
-/-! # Peeling: projections of `M_k(ℂ)` and `M_k(ℍ)` are classified by the real trace (stage Q)
+/-! # Peeling: projections of `M_k(ℂ)` and `M_k(ℍ)` are classified by the real trace
 
-Stage Q of `Formalization/References/k0_AF_generators_design.md` (agent-workspace; Brody's go 12-19). `ℍ` is
-Hamilton's quaternions `Quaternion ℝ` throughout (fence `blackboard-H`).
+`ℍ` is Hamilton's quaternions, `Quaternion ℝ`, throughout.
 
 **No spectral theorem.** For a projection `p ≠ 0`, some diagonal entry `p_ii = Σⱼ star(p_ji) p_ji` is a positive
 real scalar; `w = p eᵢ / √p_ii` has `wᴴ w = 1` and `p w = w`, so `e = w wᴴ` is a rank-one projection under `p`,
 `p − e` is a projection, and `reTr` drops by exactly 1. Induction gives `p = v vᴴ` with `vᴴ v = 1`. One generic
 proof over `PeelEntries D`, instantiated at `ℂ` and `Quaternion ℝ`.
 
-**Proved** `[LB]` (standard axioms):
+**Proved:**
 * `PeelEntries` (a tracial real part; `x* x` a real scalar, positive for `x ≠ 0`) with instances for `ℂ` and
   `Quaternion ℝ`; `reTr`, `reTr_mul_comm` (rectangular).
-* `proj_diag`, `peel_vector`; ★ `exists_isometry_aux` (any finite index type) and ★ `exists_isometry`
+* `proj_diag`, `peel_vector`; `exists_isometry_aux` (any finite index type) and `exists_isometry`
   (`Fin r` columns, `r = reTr p`).
-* ★ `mvnRect_iff_reTr`: for projections `p ∈ M_k(D)`, `q ∈ M_l(D)`, a `w ∈ M_{l×k}(D)` with `wᴴ w = p`,
+* `mvnRect_iff_reTr`: for projections `p ∈ M_k(D)`, `q ∈ M_l(D)`, a `w ∈ M_{l×k}(D)` with `wᴴ w = p`,
   `w wᴴ = q` exists **iff** `reTr p = reTr q`. Murray–von Neumann equivalence across levels, as in
   Rørdam–Larsen–Laustsen (`p ~₀ q`, rectangular `v`).
-* `[VW]` `quat_witness` (Q-W1): `q = ½[[1, j], [−j, 1]]` is a projection MvN-equivalent to `diag(1, 0)`,
+* `quat_witness`: `q = ½[[1, j], [−j, 1]]` is a projection MvN-equivalent to `diag(1, 0)`,
   `q ≠ diag(1, 0)`, and `q₀₁` has a `j` component, so the classification reaches projections that are not
-  complex. `not_mvn_quatE_one` (Q-W2): `diag(1, 0) ≁ 1` in `M₂(ℍ)`.
+  complex. `not_mvn_quatE_one`: `diag(1, 0) ≁ 1` in `M₂(ℍ)`.
 
-`[G]` **Not claimed.** That `reTr p` is the `finrank` of `range p` (true, implied by `exists_isometry`, not
-stated). The 12-19 `[G]` item "a quaternionic spectral theorem, found in no Lean library" asked the wrong
-question: absence of that theorem is not on the path.
+**Not stated:** that `reTr p` is the `finrank` of `range p` (it follows from
+`exists_isometry`).
 -/
 
 open Matrix
@@ -158,7 +156,7 @@ theorem peel_vector {m : Type*} [Fintype m] [DecidableEq m] {p : Matrix m m D}
     simp only [Matrix.mul_apply, Matrix.of_apply, ← mul_assoc, ← Finset.sum_mul]
     rw [show ∑ b, p a b * p b i = (p * p) a i from rfl, hpp]
 
-/-- ★ **Peeling.** Every projection is `v vᴴ` for an isometry `v` (`vᴴ v = 1`) whose number of columns is
+/-- **Peeling.** Every projection is `v vᴴ` for an isometry `v` (`vᴴ v = 1`) whose number of columns is
 `reTr p`. Induction on a natural bound for `reTr p`. -/
 theorem exists_isometry_aux (N : ℕ) : ∀ {m : Type} [Fintype m] [DecidableEq m] (p : Matrix m m D),
     IsStarProjection p → reTr p ≤ N →
@@ -257,7 +255,7 @@ section Peel3
 
 variable {D : Type*} [Ring D] [StarRing D] [Algebra ℝ D] [PeelEntries D]
 
-/-- ★ **Peeling**, at `Fin` levels: every projection `p ∈ M_k(D)` is `v vᴴ` with `vᴴ v = 1_r`, `r = reTr p`. -/
+/-- **Peeling**, at `Fin` levels: every projection `p ∈ M_k(D)` is `v vᴴ` with `vᴴ v = 1_r`, `r = reTr p`. -/
 theorem exists_isometry {k : ℕ} {p : Matrix (Fin k) (Fin k) D} (hp : IsStarProjection p) :
     ∃ r : ℕ, (r : ℝ) = reTr p ∧ ∃ v : Matrix (Fin k) (Fin r) D, vᴴ * v = 1 ∧ v * vᴴ = p := by
   obtain ⟨ι, _, _, hcard, v, hv1, hv2⟩ := exists_isometry_aux ⌈reTr p⌉₊ p hp (Nat.le_ceil _)
@@ -271,7 +269,7 @@ theorem exists_isometry {k : ℕ} {p : Matrix (Fin k) (Fin k) D} (hp : IsStarPro
     have := Matrix.submatrix_mul_equiv v vᴴ id e.symm id
     rw [this, hv2]; rfl
 
-/-- ★ Murray–von Neumann equivalence **across levels** is equality of the real trace. -/
+/-- Murray–von Neumann equivalence **across levels** is equality of the real trace. -/
 theorem mvnRect_iff_reTr {k l : ℕ} {p : Matrix (Fin k) (Fin k) D} {q : Matrix (Fin l) (Fin l) D}
     (hp : IsStarProjection p) (hq : IsStarProjection q) :
     (∃ w : Matrix (Fin l) (Fin k) D, wᴴ * w = p ∧ w * wᴴ = q) ↔ reTr p = reTr q := by
@@ -294,7 +292,7 @@ end Peel3
 
 /-! ### Witnesses (Hamilton's quaternions) -/
 
-/-- Q-W1's projection `q = ½[[1, j], [−j, 1]]` in `M₂(ℍ)`. -/
+/-- The projection `q = ½[[1, j], [−j, 1]]` in `M₂(ℍ)`. -/
 noncomputable def quatW : Matrix (Fin 2) (Fin 2) (Quaternion ℝ) :=
   !![⟨1/2, 0, 0, 0⟩, ⟨0, 0, 1/2, 0⟩; ⟨0, 0, -1/2, 0⟩, ⟨1/2, 0, 0, 0⟩]
 
@@ -321,7 +319,7 @@ theorem quatE_isStarProjection : IsStarProjection quatE := by
     refine Matrix.ext fun i j => ?_
     fin_cases i <;> fin_cases j <;> simp [quatE, Matrix.conjTranspose_apply]
 
-/-- `[VW]` **Q-W1.** A genuinely quaternionic rank-one projection: `quatW ≠ diag(1, 0)`, its off-diagonal
+/-- A genuinely quaternionic rank-one projection: `quatW ≠ diag(1, 0)`, its off-diagonal
 entry has a `j` component (so it is not in `ℂ ⊂ ℍ`), and it is MvN-equivalent to `diag(1, 0)`. -/
 theorem quat_witness :
     (∃ w : Matrix (Fin 2) (Fin 2) (Quaternion ℝ), wᴴ * w = quatE ∧ w * wᴴ = quatW) ∧
@@ -334,7 +332,7 @@ theorem quat_witness :
     simp [quatW, quatE, Quaternion.re_one] at this
   · simp [quatW]
 
-/-- `[VW]` **Q-W2.** `diag(1, 0) ≁ 1` in `M₂(ℍ)`: real traces `1` and `2`. -/
+/-- `diag(1, 0) ≁ 1` in `M₂(ℍ)`: real traces `1` and `2`. -/
 theorem not_mvn_quatE_one :
     ¬ ∃ w : Matrix (Fin 2) (Fin 2) (Quaternion ℝ), wᴴ * w = quatE ∧ w * wᴴ = 1 := by
   rw [mvnRect_iff_reTr quatE_isStarProjection

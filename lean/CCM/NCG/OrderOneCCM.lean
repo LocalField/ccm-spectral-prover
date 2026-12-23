@@ -1,10 +1,9 @@
 /-
 # `diracCCM` satisfies CCM's order-one condition, for all `a, b`
 
-Owed since `CCMDirac.lean` (2026-10-03): "`IsOrderOneCCM diracCCM` for all `a, b` (checked numerically, not
-proved here)". Proved here, through the split `D = S + T` (`diracCCM_eq_add`).
+The proof goes through the split `D = S + T` (`diracCCM_eq_add`).
 
-* `T` (the `ν_R` Majorana block) commutes with `π(a)` outright (`commute_majoranaT_bimodLCCM`, G2a), so it
+* `T` (the `ν_R` Majorana block) commutes with `π(a)` outright (`commute_majoranaT_bimodLCCM`), so it
   contributes nothing to `[D, π(a)]`.
 * `S` (the electron Yukawa) acts as `X ↦ (e₁₃ + e₃₁) X e₀₀` on particles and `Y ↦ e₀₀ Y (e₃₁ + e₁₃)` on
   antiparticles. The only fact needed is that the lepton slot `e₀₀` commutes with every colour matrix
@@ -12,7 +11,7 @@ proved here)". Proved here, through the split `D = S + T` (`diracCCM_eq_add`).
   through the trailing `e₀₀`. On antiparticles, `π(a)` is left multiplication by a colour matrix, which passes
   through the leading `e₀₀`, so `[S, π(a)]` is already zero there.
 
-`[VW]` The condition is not vacuous on this carrier: `not_isOrderOneCCM_majoranaLH` (`CCMDirac.lean`) exhibits
+The condition is not vacuous on this carrier: `not_isOrderOneCCM_majoranaLH` (`CCMDirac.lean`) exhibits
 an operator that fails it.
 -/
 import CCM.NCG.MajoranaInvisible
@@ -45,7 +44,7 @@ theorem isOrderOneCCM_yukawaS : IsOrderOneCCM yukawaS := by
       mul_assoc, e00_mul_colourMat_mul]
     abel
 
-/-- ★ **`IsOrderOneCCM diracCCM`**: `[[D, π(a)], π°(b)] = 0` for all `a, b ∈ A_F`. -/
+/-- **`IsOrderOneCCM diracCCM`**: `[[D, π(a)], π°(b)] = 0` for all `a, b ∈ A_F`. -/
 theorem isOrderOneCCM_diracCCM : IsOrderOneCCM diracCCM := by
   intro a b
   have hT := commute_majoranaT_bimodLCCM a

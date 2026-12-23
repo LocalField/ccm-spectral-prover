@@ -1,44 +1,25 @@
 import CCM.NCG.WeakColour
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
-/-! # Range dimensions of the weak and colour legs — retiring half of a `[∥]`
+/-! # Range dimensions of the weak and colour embeddings
 
-`RealStructure` §8 and `Doubling` §5 both recorded a **bundled** claim at `[∥]`:
+`finrank ℝ (range piWeak) = 6` and `finrank ℝ (range piColour) = 20`. A real structure on a pair of embeddings forces
+the two ranks to be equal (`finrank_range_eq_of_JRealStructure`, `JCoherence.lean`), so `(piWeak, piColour)` has none.
 
-* (i) the *implication* `JRealStructure ⟹ equal finrank`, which needs `J` invertible — and
-  `JRealStructure` supplies no clause relating `J` to `J_inv`, so this stays `[∥]`;
-* (ii) the *computation* `finrank ℝ (range piWeak) = 6` and `finrank ℝ (range piColour) = 20`,
-  which needs **no `J` at all**.
-
-⚠ **Correction 2026-12-15.** (i) is now proved, in `JCoherence.lean` (`finrank_range_eq_of_JRealStructure`).
-`JRealStructure` does relate `J` to `J_inv`, through its own clause at `b = 1`, and finite dimension makes the
-inverse two-sided.
-
-Holding (ii) at `[∥]` alongside (i) was holding back a provable arithmetic fact because it happened
-to be written in the same sentence as a gated implication. This file proves (ii). What it buys: the
-necessary condition becomes **informative** — it says *which* pairs could carry a real structure —
-rather than merely true. That was the whole reason for wanting the invariant form on record.
-
-`[G]` This does **not** prove (i), and proving (ii) does not shorten (i). The two were only ever
-adjacent, never dependent. Do not cite `finrank_range_piWeak` as evidence for the implication.
-
-**Method.** Rank-nullity is avoided entirely. Each leg factors through a *slice* of `AFinite` that
+**Method.** Each embedding factors through a *slice* of `AFinite` that
 fills the blind summand with zero — `piWeak` never reads colour (`piWeak_colour_blind`), `piColour`
-never reads the quaternion (`piColour_weak_blind`) — and on that slice the leg is **injective**, so
-`LinearMap.finrank_range_of_inj` gives the answer as the slice's own dimension. The blindness
-lemmas that made the order-one test configuration work are exactly what makes this computation
-short.
+never reads the quaternion (`piColour_weak_blind`) — and on that slice it is **injective**, so
+`LinearMap.finrank_range_of_inj` gives the answer as the slice's own dimension.
 
-`[G]` **Instance-path hazard, found here and worth knowing tree-wide.** Importing this NCG stack
+**Instance path.** Importing these files
 brings in `Mathlib.Algebra.Lie.OfAssociative` (for the bracket), and that **shadows the `Module ℝ ℂ`
 instance**: `#synth Module ℝ ℂ` returns `LieAlgebra.ofAssociativeAlgebra.toModule` here but
-`Module.complexToReal ℂ` in a bare Mathlib file. Consequences, both of which cost time:
+`Module.complexToReal ℂ` in a bare Mathlib file. As a result
 `Module.Finite ℝ ℂ` **fails to synthesize**, and `Complex.finrank_real_complex` **will not `rw`**
-into a goal that prints as `Module.finrank ℝ ℂ`. The instances *are* defeq — so the fix is to supply
+into a goal that prints as `Module.finrank ℝ ℂ`. The instances *are* defeq, so the fix is to supply
 `haveI : Module.Finite ℝ ℂ := Complex.instFiniteDimensionalReal` and to bridge each Mathlib finrank
-lemma through a `have ... : ... = n := <lemma>`, where definitional unification does the work `rw`
-refuses to. This is the same lesson as `prodEnd` in `Doubling.lean`: **when a rewrite rejects a
-pattern that prints identically to the goal, suspect the instance path, not the term.**
+lemma through a `have ... : ... = n := <lemma>`, where definitional unification does the work that `rw`
+does not.
 -/
 
 namespace Compatibility.NCG
@@ -94,7 +75,7 @@ theorem injective_piColour_slice : Function.Injective (piColour.toLinearMap ∘�
 
 /-! ## §4  The computation -/
 
-/-- ★ **`finrank ℝ (range piWeak) = 6`** — the weak leg sees `ℂ ⊕ ℍ`, real dimension `2 + 4`. -/
+/-- **`finrank ℝ (range piWeak) = 6`** — `piWeak` sees `ℂ ⊕ ℍ`, real dimension `2 + 4`. -/
 theorem finrank_range_piWeak :
     Module.finrank ℝ (LinearMap.range piWeak.toLinearMap) = 6 := by
   haveI : Module.Finite ℝ ℂ := Complex.instFiniteDimensionalReal
@@ -103,7 +84,7 @@ theorem finrank_range_piWeak :
   rw [range_piWeak_eq_range_slice, LinearMap.finrank_range_of_inj injective_piWeak_slice,
     Module.finrank_prod, h2, h4]
 
-/-- ★ **`finrank ℝ (range piColour) = 20`** — the colour leg sees `ℂ ⊕ M₃(ℂ)`, real dimension
+/-- **`finrank ℝ (range piColour) = 20`** — `piColour` sees `ℂ ⊕ M₃(ℂ)`, real dimension
 `2 + 18`. -/
 theorem finrank_range_piColour :
     Module.finrank ℝ (LinearMap.range piColour.toLinearMap) = 20 := by
@@ -116,15 +97,9 @@ theorem finrank_range_piColour :
   rw [range_piColour_eq_range_slice, LinearMap.finrank_range_of_inj injective_piColour_slice,
     Module.finrank_prod, h2, h18]
 
-/-- ★★ **The asymmetry, as a theorem rather than a reading.** The two legs of the order-one test
-configuration have images of *different* dimension. This is the invariant form of why
-`not_JRealStructure_piWeak_piColour` had to hold: a real structure conjugates one action into the
-other, and conjugation by an invertible map preserves dimension. `[G]` The implication direction
-still needs `J` invertible and remains `[∥]` — what is *now* a theorem is the arithmetic that makes
-the necessary condition informative.
-⚠ **2026-12-15:** the implication is now proved (`finrank_range_eq_of_JRealStructure`, `JCoherence.lean`),
-and with it this theorem refutes `(piWeak, piColour)` by dimension
-(`not_JRealStructure_piWeak_piColour_of_finrank`). -/
+/-- **The two embeddings have images of different dimension.** A real structure conjugates one action into the
+other, and conjugation by an invertible map preserves dimension, so `(piWeak, piColour)` has none
+(`not_JRealStructure_piWeak_piColour_of_finrank`, `JCoherence.lean`). -/
 theorem finrank_range_piWeak_ne_piColour :
     Module.finrank ℝ (LinearMap.range piWeak.toLinearMap)
       ≠ Module.finrank ℝ (LinearMap.range piColour.toLinearMap) := by

@@ -2,31 +2,19 @@ import CCM.NCG.OrderOne
 import CCM.NCG.WeakColour
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 
-/-! # Grading — `γ_F`, oddness of `D`, and `[γ_F, D²] = 0`  (N-S4, first slice)
+/-! # Grading — `γ_F`, oddness of `D`, and `[γ_F, D²] = 0`
 
-`γ_F` did not exist in this tree. Four files name it and all four mark it OPEN — `Spinor.lean:241`,
-`WeakColour.lean:54` and `:454`, `OrderOne.lean:69` and `:391`, each saying "no oddness w.r.t.
-`γ_F`… That is N-S4". `kb.ttl` has `Item_NCG_DiracOperator` at `formalStatus "not_attempted"`. This
-file supplies the grading and the one consequence that makes `D` a *generator* rather than an
-arbitrary operator.
+`OrderOne.lean` states `IsOrderOne` for an unconstrained `D : HFBlock →ₗ[ℝ] HFBlock`. This file adds the
+grading `γ_F` and the condition that `D` is odd for it. `Commute γ_F (D * D)` then makes `D²`
+block-diagonal with respect to chirality.
 
-**Why this is the gate.** `OrderOne.lean` states `IsOrderOne` for a completely unconstrained
-`D : HFBlock →ₗ[ℝ] HFBlock` (`:69` says so explicitly). Nothing yet distinguishes a Dirac operator
-from any linear map. Oddness w.r.t. `γ_F` is the first real constraint, and `Commute γ_F (D * D)` is
-what lets `D²` — the spectral-action / heat-kernel argument of the model side — be block-diagonal
-with respect to chirality.
-
-**Convention, inherited not invented** (`SpinorBimodule.lean` §1, and the `kb.ttl` convention
-profile for `Item_NCG_DiracOperator`): on `HFBlock = M₄(ℂ)` the **row** index is weak/chirality
+**Convention** (`SpinorBimodule.lean` §1): on `HFBlock = M₄(ℂ)` the **row** index is weak/chirality
 `(↑_L, ↓_L, ↑_R, ↓_R)` and the **column** index is lepton+colour `(ℓ, r, g, b)`. Left multiplication
 acts on rows. So the chirality grading is left multiplication by `diag(1, 1, −1, −1)` — it must act
 on the row index, never the column one.
 
-`[G]` **Non-vacuity is discharged in both directions (§4).** `IsOddWrtGammaF` is inhabited by a
-Yukawa-shaped `D` (off-diagonal in chirality, which is what actually couples `L` to `R`) *and*
-fails for the identity. Without the second, oddness would be another `order_zero_general` — true of
-everything and therefore carrying no content. This is the N-S1 lesson applied at the outset rather
-than retrofitted.
+**Non-vacuity, in both directions (§4).** `IsOddWrtGammaF` holds for a Yukawa-shaped `D`
+(off-diagonal in chirality, which is what couples `L` to `R`) and fails for the identity.
 -/
 
 namespace Compatibility.NCG
@@ -48,8 +36,7 @@ theorem chiralityMatrix_mul_self : chiralityMatrix * chiralityMatrix = 1 := by
     simp [Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply]
 
 /-- **`γ_F`** — the chirality grading on `H_F`, acting on the **row** (weak/chirality) index by
-left multiplication. Acting on the column index instead would grade colour, which is the
-index-positioning error the `kb.ttl` convention profile fences. -/
+left multiplication. Acting on the column index instead would grade colour. -/
 noncomputable def gammaF : HFBlock →ₗ[ℝ] HFBlock := L (R := ℝ) chiralityMatrix
 
 /-- **`γ_F² = 1`** — the grading is an involution, so `H_F = H⁺ ⊕ H⁻` really is a `ℤ/2`-grading. -/
@@ -64,8 +51,7 @@ theorem gammaF_mul_self : gammaF * gammaF = 1 := by
 `γ_F D + D γ_F = 0`.
 
 Stated as a vanishing anticommutator rather than `γ_F D = −D γ_F` so that it reads as the parallel
-of `IsOrderOne`'s vanishing double *commutator* — same shape, opposite sign, and no temptation to
-reach for `ringCommutator`, which is the wrong bracket here. -/
+of `IsOrderOne`'s vanishing double *commutator* — same shape, opposite sign. -/
 def IsOddWrtGammaF (D : HFBlock →ₗ[ℝ] HFBlock) : Prop :=
   gammaF * D + D * gammaF = 0
 
@@ -74,15 +60,11 @@ theorem isOddWrtGammaF_iff (D : HFBlock →ₗ[ℝ] HFBlock) :
     IsOddWrtGammaF D ↔ gammaF * D = -(D * gammaF) := by
   rw [IsOddWrtGammaF, add_eq_zero_iff_eq_neg]
 
-/-! ## §3  The payoff — `D²` is even -/
+/-! ## §3  `D²` is even -/
 
 /-- **`[γ_F, D²] = 0`.** An odd `D` has an *even* square, so `D²` preserves the chirality
-decomposition `H_F = H⁺ ⊕ H⁻`.
-
-This is the consequence that makes `D` a generator: the spectral-action / heat-kernel side reads
-`D²`, and it may only do so block-diagonally if the grading commutes with it. Two sign flips
-cancel — that is the whole content, and it is why oddness (not, say, self-adjointness) is the
-constraint that has to come first. -/
+decomposition `H_F = H⁺ ⊕ H⁻`. The two sign flips
+cancel. -/
 theorem commute_gammaF_sq (D : HFBlock →ₗ[ℝ] HFBlock) (h : IsOddWrtGammaF D) :
     Commute gammaF (D * D) := by
   have h' : gammaF * D = -(D * gammaF) := (isOddWrtGammaF_iff D).mp h
@@ -98,16 +80,12 @@ theorem commute_gammaF_sq (D : HFBlock →ₗ[ℝ] HFBlock) (h : IsOddWrtGammaF 
   rw [e1, e1, map_neg]
   exact neg_neg _
 
-/-- Consequently every even power is even; recorded because the heat-kernel expansion uses `D^{2k}`,
-not only `D²`. -/
+/-- Consequently every even power is even. -/
 theorem commute_gammaF_sq_pow (D : HFBlock →ₗ[ℝ] HFBlock) (h : IsOddWrtGammaF D) (k : ℕ) :
     Commute gammaF ((D * D) ^ k) :=
   (commute_gammaF_sq D h).pow_right k
 
-/-! ## §4  Non-vacuity, both directions `[G]`
-
-`IsOrderOne` earned its status only when `not_isOrderOne_witness` exhibited a failure; order-zero
-never did, and is vacuous. Oddness gets both witnesses here rather than later. -/
+/-! ## §4  Non-vacuity, both directions -/
 
 /-- A Yukawa-shaped block: the matrix unit coupling row `↑_L` to column index `2`. Off-diagonal in
 chirality, which is exactly what a Yukawa term is. -/
@@ -129,8 +107,7 @@ theorem isOddWrtGammaF_yukawa : IsOddWrtGammaF (L (R := ℝ) yukawaBlock) := by
     LinearMap.zero_apply, ← Matrix.mul_assoc, ← Matrix.add_mul]
   rw [chirality_anticommute_yukawa, Matrix.zero_mul]
 
-/-- **`IsOddWrtGammaF` is not free** — the identity is *not* odd. Without this the predicate would
-be `order_zero_general` with a chirality vocabulary. -/
+/-- **`IsOddWrtGammaF` is not free** — the identity is *not* odd. -/
 theorem not_isOddWrtGammaF_one : ¬ IsOddWrtGammaF (1 : HFBlock →ₗ[ℝ] HFBlock) := by
   intro h
   -- evaluating the anticommutator at `x = 1` gives `2γ = 0`, and `γ ≠ 0` at entry `(0,0)`
@@ -140,17 +117,12 @@ theorem not_isOddWrtGammaF_one : ¬ IsOddWrtGammaF (1 : HFBlock →ₗ[ℝ] HFBl
   have h00 := congrFun (congrFun h1 0) 0
   simp [chiralityMatrix] at h00
 
-/-! ### §4a  A *nondegenerate* witness — and why the first one is not enough `[G]`
+/-! ### §4a  A witness with `D² ≠ 0`
 
-⚠ **`yukawaBlock` is `E₀₂`, so `yukawaBlock² = 0` and hence `L(yukawaBlock)² = 0`.** That is fine
-for §4, whose only claim is that `IsOddWrtGammaF` is *inhabited*. It is **not** fine downstream:
-`FiniteDim_Model_Construction` §2 sources `H` from `D²`, so a witness with `D² = 0` gives `H = 0`
-⟹ tracial Gibbs state ⟹ `β` invisible ⟹ the objective constant in `β`. That is precisely the
-η-dial vacuity, re-entering through the back door of a witness.
-
-So the two witnesses are kept **separately and named for their jobs**: `yukawaBlock` shows the
-predicate is inhabited; `yukawaBlockSym` shows the *generator* is nondegenerate. Do not substitute
-one for the other. -/
+`yukawaBlock` is `E₀₂`, so `yukawaBlock² = 0` and hence `L(yukawaBlock)² = 0`. That is enough for §4,
+which only shows that `IsOddWrtGammaF` holds for something. Where a Hamiltonian is built from `D²`, a
+witness with `D² = 0` gives `H = 0` and the tracial Gibbs state, for every `β`. `yukawaBlockSym` is odd
+with `D² ≠ 0`. -/
 
 /-- A **nondegenerate** Yukawa block, `E₀₂ + E₂₀`. Hermitian, still off-diagonal in chirality (so
 still odd), and its square is `E₀₀ + E₂₂` — nonzero, and not a scalar. -/
@@ -169,8 +141,7 @@ theorem yukawaBlockSym_sq :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_succ]
 
-/-- **The point of the second witness: `D² ≠ 0`.** So `H = D²` is not forced to vanish, and the
-η-dial vacuity is not reintroduced. -/
+/-- **`D² ≠ 0`** for the second witness. -/
 theorem yukawaBlockSym_sq_ne_zero : yukawaBlockSym * yukawaBlockSym ≠ 0 := by
   rw [yukawaBlockSym_sq]
   intro hc
@@ -178,8 +149,7 @@ theorem yukawaBlockSym_sq_ne_zero : yukawaBlockSym * yukawaBlockSym ≠ 0 := by
   simp at this
 
 /-- And it is not a *scalar* either — entry `(1,1)` of the square is `0` while entry `(0,0)` is `1`.
-A scalar `D²` would make the Gibbs state maximally mixed on the block, which is the same failure in
-milder form. -/
+A scalar `D²` would make the Gibbs state maximally mixed on the block. -/
 theorem yukawaBlockSym_sq_not_scalar (c : ℂ) :
     yukawaBlockSym * yukawaBlockSym ≠ c • (1 : HFBlock) := by
   rw [yukawaBlockSym_sq]
@@ -197,34 +167,30 @@ theorem isOddWrtGammaF_yukawaSym : IsOddWrtGammaF (L (R := ℝ) yukawaBlockSym) 
     LinearMap.zero_apply, ← Matrix.mul_assoc, ← Matrix.add_mul]
   rw [chirality_anticommute_yukawaSym, Matrix.zero_mul]
 
-/-- `γ† = γ` for this block as well, so it is a legitimate self-adjoint Dirac candidate. -/
+/-- `yukawaBlockSym` is Hermitian, so it is a legitimate self-adjoint Dirac candidate. -/
 theorem yukawaBlockSym_isHermitian : _root_.Matrix.IsHermitian yukawaBlockSym := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [yukawaBlockSym, Matrix.conjTranspose_apply]
 
-/-! ## §5  Evenness — and the order-zero-shaped split it comes in
+/-! ## §5  Evenness
 
 A spectral triple is **even** when the grading commutes with the algebra action. On a *bimodule*
 that question splits in two, and the two halves are not the same kind of statement:
 
 | | statement | content |
 |---|---|---|
-| right action | `Commute γ_F (bimodR π' b)` | **none** — `γ_F` is a left multiplication, `bimodR` a right one, so this is associativity. Exactly the `order_zero_general` shape. |
-| left action | `Commute γ_F (bimodL π a)` | **real** — holds iff `γ` commutes with `π a` as matrices, i.e. iff the embedding is block-diagonal in chirality |
+| right action | `Commute γ_F (bimodR π' b)` | **none** — `γ_F` is a left multiplication, `bimodR` a right one, so this is associativity. |
+| left action | `Commute γ_F (bimodL π a)` | **real** — holds iff `γ` commutes with `π a` as matrices, i.e. iff the embedding is block-diagonal in chirality | -/
 
-Recording both, with the first explicitly marked as carrying nothing, is the same discipline that
-kept order-zero and order-one apart. -/
-
-/-- **The free half.** The grading commutes with the *right* action for **every** `π'` and every
-`b` — because `γ_F` acts on the left. This is `order_zero_general` again and it constrains nothing;
-it is stated only so that nobody mistakes it for the evenness condition. -/
+/-- **The right action.** The grading commutes with the *right* action for **every** `π'` and every
+`b` — because `γ_F` acts on the left. It constrains nothing. -/
 theorem commute_gammaF_bimodR (π' : AFinite →ₐ[ℝ] HFBlock) (b : AFinite) :
     Commute gammaF (bimodR π' b) :=
   LinearMap.ext fun x => by
     show chiralityMatrix * (x * π' b) = (chiralityMatrix * x) * π' b
     rw [Matrix.mul_assoc]
 
-/-! ### The half that carries content -/
+/-! ### The left action -/
 
 /-- `γ` commutes with every weak-index matrix: `weakMat` is block-diagonal with respect to the
 `{↑_L, ↓_L} / {↑_R, ↓_R}` split, and `γ` is a scalar on each block. Physically, the weak group does
@@ -246,12 +212,9 @@ theorem commute_gammaF_bimodL_piWeak (a : AFinite) :
     congr 1
     exact chirality_commute_weakMat _ _
 
-/-- **Evenness is not free `[G]`.** A left multiplication that *fails* to commute with `γ_F` — the
+/-- **Evenness is not free.** A left multiplication that *fails* to commute with `γ_F` — the
 Yukawa block, which anticommutes with it and is nonzero. So `commute_gammaF_bimodL_piWeak` says
-something about `π_weak`; it is not a theorem about all left actions.
-
-Without this the evenness statement would be `order_zero_general` with a chirality vocabulary, the
-same way `bimod_order_zero` is. -/
+something about `π_weak`; it is not a theorem about all left actions. -/
 theorem not_commute_gammaF_yukawa : ¬ Commute gammaF (L (R := ℝ) yukawaBlock) := by
   intro hc
   -- `γ Y = Y γ` from commuting, `γ Y = −Y γ` from oddness ⟹ `2 (Y γ) = 0` ⟹ `Y γ = 0`
@@ -266,13 +229,10 @@ theorem not_commute_gammaF_yukawa : ¬ Commute gammaF (L (R := ℝ) yukawaBlock)
 
 /-! ## §6  `γ_F` is self-adjoint (matrix level)
 
-`FiniteDim/ArakiFiniteDim.lean` proves `(L_X)† = L_{Xᴴ}` for the Frobenius inner product, with **no
-twist**. So operator self-adjointness of `γ_F` reduces to `chiralityMatrix` being Hermitian, which
-is what is proved here — deliberately *without* importing `FiniteDim`, to keep the NCG strand's
-dependency graph flat. -/
+For the Frobenius inner product `(L_X)† = L_{Xᴴ}`, so self-adjointness of `γ_F` as an operator reduces to
+`chiralityMatrix` being Hermitian, which is what is proved here. -/
 
-/-- `γ† = γ`. With `ArakiFiniteDim`'s `frobInner_leftMul` this upgrades to self-adjointness of
-`γ_F` as an operator, at the call site rather than here. -/
+/-- `γ† = γ`. -/
 theorem chiralityMatrix_isHermitian : _root_.Matrix.IsHermitian chiralityMatrix := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -291,10 +251,9 @@ legs**, which is what makes them independent constraints on `D` rather than two 
 The asymmetry has the same source as everything else in this file: `γ_F` acts on the left, so it
 can only see `d₁`.
 
-`[G]` **Do not read this as "the right leg is free".** It is free *of oddness*. Self-adjointness
+The right leg is free only *of oddness*. Self-adjointness
 constrains **both** legs — `RealStructure` §6 proves `L X` and `R_op Y` are each self-adjoint
-exactly when `X`, `Y` are Hermitian — so the two-sided form is where `d₂` first acquires any
-constraint at all. See `RealStructure` §6a. -/
+exactly when `X`, `Y` are Hermitian. See `RealStructure` §6a. -/
 
 /-- **The `γ_F`-anticommutator of a two-sided `D`, in closed form.** Exactly parallel to
 `orderOne_bracket_twoSided`, and proved the same way. -/
@@ -307,10 +266,8 @@ theorem gammaF_anticomm_twoSided (d₁ d₂ : HFBlock) :
   noncomm_ring
 
 /-- **Oddness for a two-sided `D`, in closed form.** It holds exactly when the *left* leg
-anticommutes with `γ`, or the operator is degenerate (`d₂ = 0`).
-
-Consumes `mulLeftRight_eq_zero_iff` — the same lemma `isOrderOne_twoSided_iff` consumes, which is
-why the two statements sit at the same level of sharpness. -/
+anticommutes with `γ`, or the operator is degenerate (`d₂ = 0`). The proof uses
+`mulLeftRight_eq_zero_iff`, as `isOrderOne_twoSided_iff` does. -/
 theorem isOddWrtGammaF_twoSided_iff (d₁ d₂ : HFBlock) :
     IsOddWrtGammaF (LinearMap.mulLeftRight ℝ (d₁, d₂)) ↔
       chiralityMatrix * d₁ + d₁ * chiralityMatrix = 0 ∨ d₂ = 0 := by
@@ -324,16 +281,14 @@ theorem isOddWrtGammaF_twoSided_of_left (d₁ d₂ : HFBlock)
   (isOddWrtGammaF_twoSided_iff d₁ d₂).mpr (Or.inl h)
 
 /-- **The sharp form: for a nondegenerate two-sided `D`, oddness is a condition on `d₁` alone.**
-This is the statement to quote when asking what oddness costs a Yukawa operator — it costs nothing
-on the colour leg. -/
+It does not constrain the colour leg. -/
 theorem left_anticommute_of_isOddWrtGammaF (d₁ d₂ : HFBlock) (hd₂ : d₂ ≠ 0)
     (h : IsOddWrtGammaF (LinearMap.mulLeftRight ℝ (d₁, d₂))) :
     chiralityMatrix * d₁ + d₁ * chiralityMatrix = 0 :=
   ((isOddWrtGammaF_twoSided_iff d₁ d₂).mp h).resolve_right hd₂
 
 /-- Consistency check against §4: `L Y = mulLeftRight (Y, 1)`, so `isOddWrtGammaF_yukawa` is the
-general theorem at `d₂ = 1`. Two independent routes to the same fact — the §4 proof goes through
-the operator directly, this one through the closed form. -/
+general theorem at `d₂ = 1`. -/
 theorem isOddWrtGammaF_yukawa' :
     IsOddWrtGammaF (LinearMap.mulLeftRight ℝ (yukawaBlock, 1)) :=
   isOddWrtGammaF_twoSided_of_left _ _ chirality_anticommute_yukawa

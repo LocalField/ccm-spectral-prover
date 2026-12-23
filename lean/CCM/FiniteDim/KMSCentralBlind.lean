@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 conjugation `a ↦ U a U⁻¹` and `U` is replaced by `U V`, where `V` commutes with every element of `W`,
 then nothing on the window changes. So the certificate is identical for both twists.
 
-**Why this matters (measured first, `FiniteDim_Model_Construction` §10a).** For a Gibbs twist,
+**Why this matters.** For a Gibbs twist,
 `U = e^{−βH}`. If `K` commutes with `H` then `e^{−β(H+K)} = e^{−βH} e^{−βK}` (Mathlib
 `NormedSpace.exp_add_of_commute`), so perturbing the Hamiltonian by `K` multiplies `U` by
 `V = e^{−βK}`. If `K` also commutes with the window, the windowed certificate **cannot detect the
@@ -16,9 +16,9 @@ the algebra it is central for. This is the standard non-uniqueness of KMS states
 a centre. It does not contradict `kms_unique`, which is stated over the full matrix algebra, where no
 nontrivial central charge exists.
 
-`[G]` The `e^{−β(H+K)}` factorisation is **not** formalised here. The tree's `hamPow` is defined
-spectrally (`ModularFlow.lean`), and bridging it to `NormedSpace.exp` is owed. This file proves the
-conjugation-level statement, which is the whole of the logical content once that bridge exists.
+The `e^{−β(H+K)}` factorisation is **not** formalised here. `hamPow` is defined
+spectrally (`ModularFlow.lean`), and no bridge to `NormedSpace.exp` is proved here. This file proves the
+conjugation-level statement.
 -/
 
 namespace Compatibility.FiniteDim
@@ -48,7 +48,7 @@ theorem conjTwist_mul_of_commute {U V a : Matrix n n ℂ} (hV : IsUnit V.det) (h
     _ = U * a * (V * V⁻¹) * U⁻¹ := by simp only [mul_assoc]
     _ = U * a * U⁻¹ := by rw [Matrix.mul_nonsing_inv V hV, mul_one]
 
-/-- ★ **Central blindness.** If `V` is invertible and commutes with every element of the window, the
+/-- **Central blindness.** If `V` is invertible and commutes with every element of the window, the
 windowed KMS certificate for `a ↦ (UV) a (UV)⁻¹` is the same as for `a ↦ U a U⁻¹`, at every `ε`. -/
 theorem isEpsKMSOn_conjTwist_mul_iff {φ : Matrix n n ℂ → ℂ} {W : Finset (Matrix n n ℂ)} {ε : ℝ}
     {U V : Matrix n n ℂ} (hV : IsUnit V.det) (hW : ∀ a ∈ W, Commute V a) :

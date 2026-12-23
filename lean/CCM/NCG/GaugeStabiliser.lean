@@ -1,47 +1,39 @@
 import CCM.NCG.GaugeAction
 
 /-!
-# The gauge stabiliser of `D(Y)` at group level (G4)
+# The gauge stabiliser of `D(Y)` at group level
 
-Pre-registration: ccm `prereg/stabilisers_and_symmetry.md` (12-19), built on Brody's go of 12-19. Part G4.
+Write `ι(z) := ⟨Re z, Im z, 0, 0⟩ ∈ ℍ`, the embedding `ℂ ↪ ℍ` (`quatM2 (ι z) = diag(z, z̄)`), and
+`GaugeStab Y := {u ∈ U(A_F) : Ad(u)·D(Y) = D(Y)·Ad(u)}`. `HasDirac Y` (`ElectricCharge.lean`) says that some Dirac
+coupling is nonzero.
 
-## Predictions (verbatim from the pre-registration §1, G4)
+* `mem_gaugeStab_iff`: if `HasDirac Y`, then `u = (λ, q, m) ∈ GaugeStab Y ↔ q = ι(λ)`. So `m ∈ U(3)` is unconstrained:
+  colour is unbroken. One nonzero coupling suffices. With `Y_ν` or `Y_u` it forces `(quatM2 q)₀₀ = λ` and
+  `(quatM2 q)₁₀ = 0`; with `Y_e` or `Y_d`, `(quatM2 q)₁₁ = λ̄` and `(quatM2 q)₀₁ = 0`. Either pair, together with the
+  quaternion form of `quatM2 q`, gives `q = ι(λ)`.
+* `gaugeStab_majorana`: `GaugeStab (0, 0, 0, 0, R) = ⊤` for every `R`. The Majorana term alone breaks nothing,
+  because every `Ad(u)` fixes `ν_R` and `ν̄_R`.
+* `gaugeStabEquiv`: if `HasDirac Y`, then `GaugeStab Y ≃* U(1) × U(3)`, `u ↦ (λ, m)`.
+* `psi`: `ψ : U(1) × SU(3) → U(A_F)`, `ψ(w, g) := φ(w, ι(w³), g)`. Then
+  * `range_psi`: `range ψ = GaugeStab Y ⊓ range φ` (for `HasDirac Y`);
+  * `kerPsiEquiv`: `ker ψ ≅ μ₃`;
+  * `kerAdPsiEquiv`: `ker(Ad ∘ ψ) ≅ ℤ/6`, and `ker_AdH_phi_le`: `ker(Ad ∘ φ)` lies inside the image of `ψ`'s domain,
+    `(w, g) ↦ (w, ι(w³), g)`.
 
-Write `ι(z) := ⟨Re z, Im z, 0, 0⟩ ∈ ℍ`, the embedding `ℂ ↪ ℍ` (`quatM2 (ι z) = diag(z, z̄)`).
-`GaugeStab Y := {u ∈ U(A_F) : Ad(u)·D(Y) = D(Y)·Ad(u)}`. `HasDirac Y` is `ElectricCharge.lean`'s.
-
-- **P10.** If `HasDirac Y`, then `u = (λ, q, m) ∈ GaugeStab Y ↔ q = ι(λ)`.
-  - `m ∈ U(3)` is unconstrained: colour is unbroken.
-  - One nonzero coupling suffices. With `Y_ν` or `Y_u` it forces `(quatM2 q)₀₀ = λ` and `(quatM2 q)₁₀ = 0`; with `Y_e` or
-    `Y_d`, `(quatM2 q)₁₁ = λ̄` and `(quatM2 q)₀₁ = 0`. Either pair, together with the quaternion form of `quatM2 q`,
-    gives `q = ι(λ)`.
-  - *Refuted by* a constraint on `m`, or a `q ≠ ι(λ)` in the stabiliser.
-- **P11 (G-W6, vacuity).** `GaugeStab (0, 0, 0, 0, R) = ⊤` for every `R`: the Majorana term alone breaks nothing,
-  because every `Ad(u)` fixes `ν_R` and `ν̄_R`. This is the group form of Q-W2.
-- **P12.** If `HasDirac Y`, then `GaugeStab Y ≃* U(1) × U(3)`, `u ↦ (λ, m)`. This is CCM Rem 2.19's `C_F = {(λ, λ, 0)}`
-  made into a theorem: `D` commutes with `u` exactly when `u`'s `ℂ` and `ℍ` parts agree.
-- **P13.** Let `ψ : U(1) × SU(3) → U(A_F)`, `ψ(w, g) := φ(w, ι(w³), g)`. Then:
-  - (a) `range ψ = GaugeStab Y ⊓ range φ` (for `HasDirac Y`);
-  - (b) `ker ψ = ker φ ≅ μ₃`;
-  - (c) `ker(Ad ∘ ψ) ≅ ℤ/6`, and `ker(Ad ∘ φ)` lies inside the image of `ψ`'s domain, `(w, g) ↦ (w, ι(w³), g)`.
-
-  So the unbroken group acting on `H_F` is `(U(1) × SU(3))/ℤ₆` in this parametrization, and the Standard Model's `ℤ₆` sits
-  entirely inside photon × colour.
-  - *Refuted by* `ker(Ad ∘ ψ) ≇ ℤ/6`, or by an element of `ker(Ad ∘ φ)` outside it.
-  - Also: `GaugeStab Y ⊓ SUAF = {u : q = ι(λ), (λ det m)⁴ = 1}`.
-- **P14 (the photon at group level).** `Ad(ψ(w, 1))` scales particle entry `(i, j)` by `w^{qExp i j}`, with
+  So the unbroken group acting on `H_F` is `(U(1) × SU(3))/ℤ₆` in this parametrization, and the Standard Model's `ℤ₆`
+  lies inside photon × colour.
+* `AdH_psi_entry` (the photon at group level): `Ad(ψ(w, 1))` scales particle entry `(i, j)` by `w^{qExp i j}`, with
   `qExp = 6·elCharge ∈ ℤ`: rows `↑` get `(0, 4, 4, 4)`, rows `↓` get `(−6, −2, −2, −2)`, in both chiralities.
-  Antiparticles get the inverse. This is the group form of Q1; `w^{6Q}` is integral because `6Q ∈ ℤ`.
-- **G-W7.** For `HasDirac Y`, the hypercharge element `φ(w, 1, 1)` with `w³ ∉ ℝ` is not in `GaugeStab Y` (the group
-  form of Q-W3), and neither is the `SU(2)` element `φ(1, j, 1)`.
-- **G-W8 (the two stabilisers are not nested).**
-  - `Ad(ψ(1, g))`, with `g ∈ SU(3)` not diagonal, lies in `GaugeStab Y` for every `Y` but is **not** a triple symmetry:
-    it fails to commute with `π°(0, 0, E₁₁)`.
-  - The lepton sign `nodePhase (−1, 1, −1, −1, 1, 1)` is a triple symmetry fixing **every** `D(Y)`, and is **not**
-    `Ad(u)` for any `u`, because every `Ad(u)` fixes `ν_R`.
+* `hypercharge_not_gaugeStab`, `su2j_not_gaugeStab`: for `HasDirac Y`, the hypercharge element `φ(w, 1, 1)` with
+  `w³ ∉ ℝ` is not in `GaugeStab Y`, and neither is the `SU(2)` element `φ(1, j, 1)`.
+* **The gauge stabiliser and the triple's symmetries are not nested.**
+  * `gaugeStab_not_tripleSym`: `Ad(ψ(1, g))`, with `g ∈ SU(3)` not diagonal, lies in `GaugeStab Y` for every `Y` but is
+    **not** a triple symmetry: it fails to commute with `π°(0, 0, E₁₁)`.
+  * `leptonSign_not_Ad`: the lepton sign `nodePhase (−1, 1, −1, −1, 1, 1)` is a triple symmetry fixing **every** `D(Y)`,
+    and is **not** `Ad(u)` for any `u`, because every `Ad(u)` fixes `ν_R`.
 
-**Source.** CCM 2006 Rem 2.19: `D` commutes with `C_F = {(λ, λ, 0)}` "to ensure that the photon will remain massless".
-P12 is that remark at group level, with `ℍ`'s copy of `λ` written `ι(λ)`.
+**Source.** Chamseddine–Connes–Marcolli, hep-th/0610241, Rem 2.19: `D` commutes with `C_F = {(λ, λ, 0)}` "to ensure that
+the photon will remain massless". `gaugeStabEquiv` is that remark at group level, with `ℍ`'s copy of `λ` written `ι(λ)`.
 -/
 
 namespace Compatibility.NCG
@@ -158,7 +150,7 @@ theorem AdH_iotaC_apply (u : UAF) (hq : (u : AFinite).2.1 = iotaC (u : AFinite).
   simp only [bimodLCCM, bimodRCCM, prodEnd_apply, L, R_op, LinearMap.mulLeft_apply, LinearMap.mulRight_apply, h1, h2,
     piColour_apply, Prod.fst_star, Prod.snd_star]
 
-/-- ★ **P10 (⇐), for every `Y`.** `q = ι(λ)` puts `u` in `GaugeStab Y`. -/
+/-- **Sufficiency, for every `Y`.** `q = ι(λ)` puts `u` in `GaugeStab Y`. -/
 theorem mem_gaugeStab_of (Y : Yukawa) (u : UAF) (hq : (u : AFinite).2.1 = iotaC (u : AFinite).1) :
     u ∈ GaugeStab Y := by
   rw [mem_gaugeStab]
@@ -203,7 +195,7 @@ theorem AdH_single_fst (v : UAF) (c : ℂ) (i j a b : Fin 4) :
     Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul]
   rw [conj_single_apply]
 
-/-- ★ **P10.** With a nonzero Dirac coupling, `u ∈ GaugeStab Y ↔ q = ι(λ)`. -/
+/-- With a nonzero Dirac coupling, `u ∈ GaugeStab Y ↔ q = ι(λ)`. -/
 theorem mem_gaugeStab_iff {Y : Yukawa} (hY : HasDirac Y) (u : UAF) :
     u ∈ GaugeStab Y ↔ (u : AFinite).2.1 = iotaC (u : AFinite).1 := by
   refine ⟨fun hu => ?_, mem_gaugeStab_of Y u⟩
@@ -368,7 +360,7 @@ theorem AdH_snd_02 (u : UAF) (p : HFGen) : ((AdH u : Module.End ℝ HFGen) p).2 
   simp [Matrix.mul_apply, Fin.sum_univ_four, weakMat, colourMat]
   linear_combination p.2 0 2 * hl
 
-/-- ★ **P11 (G-W6).** With the Majorana term alone, every gauge transformation commutes with `D`. -/
+/-- With the Majorana term alone, every gauge transformation commutes with `D`. -/
 theorem gaugeStab_majorana (R : ℂ) : GaugeStab ⟨0, 0, 0, 0, R⟩ = ⊤ := by
   rw [eq_top_iff]
   intro u _
@@ -418,7 +410,7 @@ noncomputable def stabElem (w : Circle) (g : Matrix.unitaryGroup (Fin 3) ℂ) : 
     exact ⟨Prod.ext hw (Prod.ext (Unitary.star_mul_self_of_mem hq) (Unitary.star_mul_self_of_mem g.2)),
       Prod.ext hw' (Prod.ext (Unitary.mul_star_self_of_mem hq) (Unitary.mul_star_self_of_mem g.2))⟩⟩
 
-/-- ★ **P12.** With a nonzero Dirac coupling, `GaugeStab Y ≃* U(1) × U(3)`, `u ↦ (λ, m)`: CCM Rem 2.19's
+/-- With a nonzero Dirac coupling, `GaugeStab Y ≃* U(1) × U(3)`, `u ↦ (λ, m)`: CCM Rem 2.19's
 `C_F = {(λ, λ, 0)}` at group level. -/
 noncomputable def gaugeStabEquiv {Y : Yukawa} (hY : HasDirac Y) :
     GaugeStab Y ≃* Circle × Matrix.unitaryGroup (Fin 3) ℂ :=
@@ -467,7 +459,7 @@ theorem psi_coe (x : Circle × Matrix.specialUnitaryGroup (Fin 3) ℂ) :
       ((x.1 : ℂ) ^ 3, iotaC ((x.1 : ℂ) ^ 3), star (x.1 : ℂ) • (x.2 : Matrix (Fin 3) (Fin 3) ℂ)) := by
   simp [psi, phiVal, iotaU, Circle.coe_pow]
 
-/-- ★ **P13(a).** `range ψ = GaugeStab Y ⊓ range φ`. -/
+/-- `range ψ = GaugeStab Y ⊓ range φ`. -/
 theorem range_psi {Y : Yukawa} (hY : HasDirac Y) : psi.range = GaugeStab Y ⊓ phi.range := by
   ext u
   rw [Subgroup.mem_inf, MonoidHom.mem_range, MonoidHom.mem_range]
@@ -493,7 +485,7 @@ theorem mem_ker_psi (x : Circle × Matrix.specialUnitaryGroup (Fin 3) ℂ) :
     refine ⟨?_, h3, hg⟩
     simp [iotaU, Circle.coe_pow, h3, iotaC_one]
 
-/-- ★ **P13(b).** `ker ψ ≅ μ₃`. -/
+/-- `ker ψ ≅ μ₃`. -/
 noncomputable def kerPsiEquiv : psi.ker ≃* rootsOfUnity 3 ℂ :=
   MulEquiv.ofBijective
     ((Circle.toUnits.comp ((MonoidHom.fst _ _).comp psi.ker.subtype)).codRestrict (rootsOfUnity 3 ℂ)
@@ -528,7 +520,7 @@ theorem mem_ker_AdH_psi (x : Circle × Matrix.specialUnitaryGroup (Fin 3) ℂ) :
     simp only [iotaU, MonoidHom.coe_mk, OneHom.coe_mk, Circle.coe_pow]
     rcases h3 with h | h <;> rw [h] <;> ext <;> simp [iotaC] <;> rfl
 
-/-- ★ **P13(c).** `ker(Ad ∘ ψ) ≅ μ₆ ≅ ℤ/6`. -/
+/-- `ker(Ad ∘ ψ) ≅ μ₆ ≅ ℤ/6`. -/
 noncomputable def kerAdPsiEquiv : (AdH.comp psi).ker ≃* rootsOfUnity 6 ℂ :=
   MulEquiv.ofBijective
     ((Circle.toUnits.comp ((MonoidHom.fst _ _).comp (AdH.comp psi).ker.subtype)).codRestrict (rootsOfUnity 6 ℂ)
@@ -552,7 +544,7 @@ noncomputable def kerAdPsiEquiv : (AdH.comp psi).ker ≃* rootsOfUnity 6 ℂ :=
       apply Subtype.ext; apply Units.ext
       simp⟩
 
-/-- ★ **P13(c).** `ker(Ad ∘ φ)` lies in `ψ`'s image of `U(1) × SU(3)`: its `SU(2)` coordinate is `ι(w³)`. -/
+/-- `ker(Ad ∘ φ)` lies in `ψ`'s image of `U(1) × SU(3)`: its `SU(2)` coordinate is `ι(w³)`. -/
 theorem ker_AdH_phi_le : ∀ x ∈ (AdH.comp phi).ker, (x.2.1 : Quaternion ℝ) = iotaC ((x.1 : ℂ) ^ 3) := by
   intro x hx
   obtain ⟨h6, hq, -⟩ := (mem_ker_AdH_phi x).1 hx
@@ -588,7 +580,7 @@ theorem psi_exp (w : Circle) (i j : Fin 4) :
   have h0 : (w : ℂ) ≠ 0 := Circle.coe_ne_zero w
   fin_cases i <;> fin_cases j <;> simp [qExp, _root_.zpow_neg, inv_pow] <;> field_simp <;> ring
 
-/-- ★ **P14.** `Ad(ψ(w, 1))` scales particle entry `(i, j)` by `w^{6Q}`. -/
+/-- `Ad(ψ(w, 1))` scales particle entry `(i, j)` by `w^{6Q}`. -/
 theorem AdH_psi_entry (w : Circle) (i j : Fin 4) :
     (AdH (psi (w, 1)) : Module.End ℝ HFGen) (entry i j) = ((w : ℂ) ^ qExp i j) • entry i j := by
   rw [AdH_apply]
@@ -604,7 +596,7 @@ theorem AdH_psi_entry (w : Circle) (i j : Fin 4) :
 
 /-! ## A8. Witnesses -/
 
-/-- `[VW]` **G-W7.** The hypercharge element `φ(w, 1, 1)` with `w³ ∉ ℝ` is broken. -/
+/-- The hypercharge element `φ(w, 1, 1)` with `w³ ∉ ℝ` is broken. -/
 theorem hypercharge_not_gaugeStab {Y : Yukawa} (hY : HasDirac Y) (w : Circle) (hw : ((w : ℂ) ^ 3).im ≠ 0) :
     phi (w, 1, 1) ∉ GaugeStab Y := by
   rw [mem_gaugeStab_iff hY, phi_coe]
@@ -619,7 +611,7 @@ theorem jQuat_mem_unitary : jQuat ∈ unitary (Quaternion ℝ) := by
   · rw [Quaternion.star_mul_self]; ext <;> simp [jQuat, Quaternion.normSq_def'] <;> rfl
   · rw [Quaternion.self_mul_star]; ext <;> simp [jQuat, Quaternion.normSq_def'] <;> rfl
 
-/-- `[VW]` **G-W7.** The `SU(2)` element `φ(1, j, 1)` is broken. -/
+/-- The `SU(2)` element `φ(1, j, 1)` is broken. -/
 theorem su2j_not_gaugeStab {Y : Yukawa} (hY : HasDirac Y) : phi (1, ⟨jQuat, jQuat_mem_unitary⟩, 1) ∉ GaugeStab Y := by
   rw [mem_gaugeStab_iff hY, phi_coe]
   intro h
@@ -636,7 +628,7 @@ theorem gRot_mem : gRot ∈ Matrix.specialUnitaryGroup (Fin 3) ℂ := by
       simp [gRot, Matrix.mul_apply, Fin.sum_univ_three, Matrix.star_apply, Matrix.one_apply]
   · simp [gRot, Matrix.det_fin_three]
 
-/-- `[VW]` **G-W8 (i).** `Ad(ψ(1, g))` with `g` not diagonal stabilises every `D(Y)` but is not a triple symmetry: it
+/-- `Ad(ψ(1, g))` with `g` not diagonal stabilises every `D(Y)` but is not a triple symmetry: it
 does not commute with `π°(0, 0, E₁₁)`. -/
 theorem gaugeStab_not_tripleSym :
     ∃ g, ∀ Y, psi (1, g) ∈ GaugeStab Y ∧ ¬ IsTripleSym (AdH (psi (1, g)) : Module.End ℝ HFGen) := by
@@ -649,7 +641,7 @@ theorem gaugeStab_not_tripleSym :
 /-- The lepton sign. -/
 noncomputable def leptonSign : Fin 6 → ℂ := ![-1, 1, -1, -1, 1, 1]
 
-/-- `[VW]` **G-W8 (ii).** The lepton sign fixes every `D(Y)` and is not a gauge transformation: every `Ad(u)` fixes
+/-- The lepton sign fixes every `D(Y)` and is not a gauge transformation: every `Ad(u)` fixes
 `ν_R`, while the lepton sign negates it. -/
 theorem leptonSign_not_Ad :
     (∀ Y, rotY leptonSign Y = Y) ∧ ∀ u : UAF, (AdH u : Module.End ℝ HFGen) ≠ nodePhase leptonSign := by

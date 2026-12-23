@@ -1,13 +1,8 @@
 /-
 # The Klein mirror on the finite triple
 
-§11 G3 (2026-10-14/15) found that the product's spurious "anti-teacher" basin sits near `D♭ = Ω D* Ω`, with
-`Ω = γ_B ⊗ U_L`. Numerically `Ω` commutes with the algebra, with `J` and with `γ` (to ~1e-16), so the teacher's
-Klein orbit consists of **unitarily equivalent** real spectral triples. This file proves the finite (`F`) half of
-that structure in the CCM vocabulary. The fuzzy factor `γ_B` is Python-only.
-
 `U_L` (`mirrorUL`) is `−1` on the left-handed particles and antiparticles: `(X, Y) ↦ (−χX, −Yχ)`, with `χ` the
-chirality matrix. It is minus the `(L, +R)` grading of the A2 enumeration. Proved here:
+chirality matrix. Proved here:
 
 * `mirrorUL_eq_bimod` — **`U_L` is a gauge transformation**: `U_L = π(v)·π°(v)` with `v = (1, −1, 1) ∈ A_F`, the
   central `−1` of `SU(2)_L`, through CCM's own left and right actions.
@@ -16,8 +11,8 @@ chirality matrix. It is minus the `(L, +R)` grading of the A2 enumeration. Prove
 * `anticommute_mirrorUL_yukawaS` — it **flips** the Yukawa block.
 * `commute_mirrorUL_majoranaT` — it **fixes** the Majorana block.
 * `mirrorUL_conj_diracCCM` — so `U_L D U_L = T − S`: the full Klein mirror `D ↦ −D + 2T` on `F`. The only thing
-  that separates `D` from its mirror is the Majorana block, the modulus fluctuations cannot move
-  (`commute_majoranaT_bimodLCCM`, G2a).
+  that separates `D` from its mirror is the Majorana block, which inner fluctuations cannot move
+  (`commute_majoranaT_bimodLCCM`).
 -/
 import CCM.NCG.MajoranaInvisible
 import CCM.NCG.DoubledKO
@@ -67,7 +62,7 @@ theorem piColour_vL : piColour vL = 1 := by
   rw [piColour_apply, vL]
   exact colourMat_one_one
 
-/-- ★ **`U_L = π(v)·π°(v)`**: a gauge transformation, built from CCM's left action (weak on particles,
+/-- **`U_L = π(v)·π°(v)`**: a gauge transformation, built from CCM's left action (weak on particles,
 colour on antiparticles) and right action (colour on particles, weak on antiparticles). -/
 theorem mirrorUL_eq_bimod : mirrorUL = bimodLCCM vL * bimodRCCM vL := by
   refine LinearMap.ext fun p => ?_
@@ -104,7 +99,7 @@ theorem commute_mirrorUL_gammaMixGen : Commute mirrorUL gammaMixGen := by
 
 /-! ## `U_L` flips the Yukawa block and fixes the Majorana block -/
 
-/-- ★ **`U_L S = −S U_L`**: the Yukawa block is odd under the mirror. -/
+/-- **`U_L S = −S U_L`**: the Yukawa block is odd under the mirror. -/
 theorem anticommute_mirrorUL_yukawaS : mirrorUL * yukawaS = -(yukawaS * mirrorUL) := by
   refine LinearMap.ext fun p => ?_
   simp only [Module.End.mul_apply, LinearMap.neg_apply, mirrorUL_apply, yukawaS, mk4_apply, yukawaE, yukawaEBar,
@@ -117,7 +112,7 @@ theorem anticommute_mirrorUL_yukawaS : mirrorUL * yukawaS = -(yukawaS * mirrorUL
       chi_e31, chi_e13]
     abel
 
-/-- ★ **`U_L T = T U_L`**: the Majorana block is even under the mirror (`ν_R`, `ν̄_R` are right-handed). -/
+/-- **`U_L T = T U_L`**: the Majorana block is even under the mirror (`ν_R`, `ν̄_R` are right-handed). -/
 theorem commute_mirrorUL_majoranaT : Commute mirrorUL majoranaT := by
   refine LinearMap.ext fun p => ?_
   simp only [Module.End.mul_apply, mirrorUL_apply, majoranaT, mk4_apply, majoranaR, majoranaRAdj,
@@ -126,7 +121,7 @@ theorem commute_mirrorUL_majoranaT : Commute mirrorUL majoranaT := by
   · simp only [neg_mul, mul_neg, mul_assoc, chi_e20_mul, chi_e20]
   · simp only [neg_mul, mul_neg, mul_assoc, e02_chi, e02_chi_mul]
 
-/-- ★★ **The Klein mirror on `F`**: `U_L D U_L = T − S`, i.e. `D ↦ −D + 2T`. The mirror fixes every structure
+/-- **The Klein mirror on `F`**: `U_L D U_L = T − S`, i.e. `D ↦ −D + 2T`. The mirror fixes every structure
 (`π`, `J`, `γ`) and moves `D` only through its Majorana block. -/
 theorem mirrorUL_conj_diracCCM : mirrorUL * diracCCM * mirrorUL = majoranaT - yukawaS := by
   have hU : ∀ p : HFGen, mirrorUL (mirrorUL p) = p := fun p => by
@@ -143,7 +138,7 @@ theorem mirrorUL_conj_diracCCM : mirrorUL * diracCCM * mirrorUL = majoranaT - yu
 
 /-! ## Vacuity witnesses -/
 
-/-- `[VW]` The mirror is not the identity: it is `−1` on a left-handed electron state. -/
+/-- The mirror is not the identity: it is `−1` on a left-handed electron state. -/
 theorem mirrorUL_ne_one : mirrorUL ≠ 1 := by
   intro h
   have h1 := congrArg (fun f : HFGen →ₗ[ℝ] HFGen => (f (e00, 0)).1 0 0) h
@@ -152,7 +147,7 @@ theorem mirrorUL_ne_one : mirrorUL ≠ 1 := by
   simp [Matrix.mul_apply, Fin.sum_univ_four] at h1
   norm_num at h1
 
-/-- `[VW]` The Majorana block is not odd under the mirror: if it were, `U_L` would anticommute with all of `D`,
+/-- The Majorana block is not odd under the mirror: if it were, `U_L` would anticommute with all of `D`,
 and the mirror would be an exact symmetry of `D²` with no separating term. -/
 theorem majoranaT_ne_zero : majoranaT ≠ 0 := by
   intro h

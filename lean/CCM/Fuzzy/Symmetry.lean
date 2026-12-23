@@ -1,7 +1,7 @@
 import CCM.Fuzzy.Action
 
 /-!
-# Two symmetries of the spectral action (link 5; pre-registration amendment 2026-10-30)
+# Two symmetries of the spectral action
 
 §1, O(4). By `trace_four_sectors`, `Tr D⁴` and `Tr D²` of `D = Σ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ` depend on `∇` only through
 `Σ_μ ∇_μ²`, the curvatures and the Higgs-kinetic terms. All three are invariant under `∇_μ ↦ Σ_ν R_μν ∇_ν` for any `R`
@@ -21,8 +21,8 @@ not invariant, only its traces: O(4) is a symmetry of the ensemble, not of a con
     S_g(D) = d_F (Tr D_B⁴ + (g + 2 Tr F²/d_F) Tr D_B²) + d_B (g Tr F² + Tr F⁴)           (`action_factor`).
 
 On this slice θ enters the base ensemble only through `Tr D_F²`. Rescaling `D_B = d_F^{-1/4} D̃` turns the bracket into
-the commutator-only (0,4) ensemble at `g′ = √d_F·g + 2 Tr D_F²/√d_F`; the rescaling is a statement about the measure and
-stays in the docs. `vac_action_factor` is the model's case (`d_F = 32`, `d_B = 4N²`).
+the commutator-only (0,4) ensemble at `g′ = √d_F·g + 2 Tr D_F²/√d_F`; the rescaling is a statement about the measure and is
+not formalised here. `vac_action_factor` is the model's case (`d_F = 32`, `d_B = 4N²`).
 -/
 
 open Matrix Compatibility.NCG
@@ -110,7 +110,7 @@ theorem hkin_sum_rot (hR : Rᵀ * R = 1) :
     ∑ μ, trace (hkin (rot R nab) Φ μ * hkin (rot R nab) Φ μ) = ∑ μ, trace (hkin nab Φ μ * hkin nab Φ μ) := by
   simp only [← trace_sum, hkin_rot]; rw [sum_mul_self_orth R hR]
 
-/-- ★ **`Tr D⁴` is O(4)-invariant.** -/
+/-- **`Tr D⁴` is O(4)-invariant.** -/
 theorem trace_four_rot (hR : Rᵀ * R = 1) :
     trace (cliffD (rot R nab) Φ * cliffD (rot R nab) Φ * (cliffD (rot R nab) Φ * cliffD (rot R nab) Φ)) =
       trace (cliffD nab Φ * cliffD nab Φ * (cliffD nab Φ * cliffD nab Φ)) := by
@@ -120,7 +120,7 @@ theorem trace_two_rot (hR : Rᵀ * R = 1) :
     trace (cliffD (rot R nab) Φ * cliffD (rot R nab) Φ) = trace (cliffD nab Φ * cliffD nab Φ) := by
   rw [trace_cliffD_sq, trace_cliffD_sq, lap_rot hR]
 
-/-- ★★ **The spectral action is O(4)-invariant**: `S_g(D[R∇, Φ]) = S_g(D[∇, Φ])` for every `Rᵀ R = 1`. -/
+/-- **The spectral action is O(4)-invariant**: `S_g(D[R∇, Φ]) = S_g(D[∇, Φ])` for every `Rᵀ R = 1`. -/
 theorem action_rot (hR : Rᵀ * R = 1) (g : ℂ) :
     specAction g (cliffD (rot R nab) Φ) = specAction g (cliffD nab Φ) := by
   rw [specAction, specAction, trace_four_rot hR, trace_two_rot hR]
@@ -220,7 +220,7 @@ theorem trace_four_factor :
   rw [trace_four_base, trace_two_base]
   simp only [ymSum]; ring
 
-/-- ★★ **The vacuum slice is the base ensemble at a shifted coupling.**
+/-- **The vacuum slice is the base ensemble at a shifted coupling.**
 `S_g(D) = d_F (Tr D_B⁴ + (g + 2 Tr F²/d_F) Tr D_B²) + d_B (g Tr F² + Tr F⁴)`. -/
 theorem action_factor [Nonempty κF] (g : ℂ) :
     specAction g (cliffD (fun μ => B μ ⊗ₖ (1 : Matrix κF κF ℂ)) ((1 : Matrix κB κB ℂ) ⊗ₖ F)) =

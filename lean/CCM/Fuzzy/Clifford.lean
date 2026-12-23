@@ -2,7 +2,7 @@ import CCM.Fuzzy.Generic
 import CCM.Fuzzy.OrderOne
 
 /-!
-# The fuzzy `(0,4) × F` model in Clifford form, `V ⊗ (M_N ⊗ H_F)` (link 5)
+# The fuzzy `(0,4) × F` model in Clifford form, `V ⊗ (M_N ⊗ H_F)`
 
 `model/spectral/fuzzy.py` writes every Dirac operator of the model as `D = Σ_μ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ` with `∇_μ`, `Φ`
 operators on the fiber `M_N(ℂ) ⊗ H_F` (`dirac_fluct`). This file is that form.
@@ -54,7 +54,7 @@ structure Fiber.Fields (F : Fiber κ) (nab : Fin 4 → Matrix κ κ ℂ) (Φ : M
 
 theorem CB_unit' : CB * CBᴴ = 1 := mul_eq_one_comm.mp CB_unit
 
-/-- ★ **Every admissible field configuration is an even real datum of KO-dimension 2.** -/
+/-- **Every admissible field configuration is an even real datum of KO-dimension 2.** -/
 noncomputable def cliffordData (F : Fiber κ) (nab : Fin 4 → Matrix κ κ ℂ) (Φ : Matrix κ κ ℂ) (h : F.Fields nab Φ) :
     RealEvenData (Fin 4 × κ) where
   D := cliffD nab Φ
@@ -181,7 +181,7 @@ theorem vacFields (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ
     rw [conjM_kronecker, conjM_one, ← mul_kronecker_mul, ← mul_kronecker_mul, UF_conj_fmatD h, Matrix.mul_one,
       Matrix.one_mul]
 
-/-- ★ **The vacuum of the fuzzy `(0,4) × F` model in Clifford form**, KO-dimension 2. -/
+/-- **The vacuum of the fuzzy `(0,4) × F` model in Clifford form**, KO-dimension 2. -/
 noncomputable def vacData (N : ℕ) (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ)
     (D : HFGen →ₗ[ℝ] HFGen) (h : IsCCMDirac D) : RealEvenData (Fin 4 × ((Fin N × Fin N) × Fin 32)) :=
   cliffordData (fiberMF N) (vacNab L) (vacPhi N D) (vacFields L hL h)
@@ -259,7 +259,7 @@ theorem vac_even (m : Matrix (Fin N) (Fin N) ℂ) (a : AFinite) : Commute (vacDa
   simp only [piC, pM, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
   rw [fmat_even]
 
-/-- ★ **Order one for the vacuum in Clifford form.** -/
+/-- **Order one for the vacuum in Clifford form.** -/
 theorem vac_orderOne (m n : Matrix (Fin N) (Fin N) ℂ) (a b : AFinite) :
     Commute ((vacData N L hL D h).D * piC m a - piC m a * (vacData N L hL D h).D) (piCo n b) :=
   cliffD_orderOne (fun μ => vacNab_orderOne L μ m n a b) (vacPhi_orderOne h m n a b)
@@ -314,7 +314,7 @@ theorem UhD_chiral_entry (nab : Fin 4 → Matrix ((Fin (N + 1) × Fin (N + 1)) �
   simp only [← mul_kronecker_mul, Matrix.mul_one, Matrix.add_apply, Matrix.sum_apply, kroneckerMap_apply,
     CBh_gam_03, zero_mul, Finset.sum_const_zero, zero_add, CBh_gamB_03, one_mul, hT, hU]
 
-/-- ★ **The chiral form is nonzero on `H⁺`.** For any admissible gauge fields and the vacuum Higgs `1 ⊗ D_F`, two
+/-- **The chiral form is nonzero on `H⁺`.** For any admissible gauge fields and the vacuum Higgs `1 ⊗ D_F`, two
 basis vectors of `H⁺` pair to `D_F`'s `ν` coupling under `⟨Jξ, Dη⟩`. -/
 theorem chiral_witness (nab : Fin 4 → Matrix ((Fin (N + 1) × Fin (N + 1)) × Fin 32) ((Fin (N + 1) × Fin (N + 1)) × Fin 32) ℂ)
     {D : HFGen →ₗ[ℝ] HFGen} (hF : (fiberMF (N + 1)).Fields nab (vacPhi (N + 1) D)) :

@@ -4,17 +4,15 @@ import CCM.NCG.Stabiliser
 /-!
 # Electric charge per particle on `F`, one generation
 
-Design: agent-workspace `Formalization/References/gauge_group_electric_charge_design.md` §Q (12-19), built on Brody's
-go of 12-19.
-
-**Predictions (written before this file).**
-* **Q1.** The generator `X_Q = (i/2, ½·i_ℍ, −(i/6)·1₃)` (the unimodular `U(1)` direction plus `T₃` along the quaternion
+* **Q1, the charge table.** The generator `X_Q = (i/2, ½·i_ℍ, −(i/6)·1₃)` (the unimodular `U(1)` direction plus `T₃`
+  along the quaternion
   `i`) acts diagonally on all 32 basis entries. The particle entries get `0, 2/3, −1, −1/3` (rows `↑L, ↓L, ↑R, ↓R` at the
   lepton column: `ν, e`; at the colour columns: `u, d`), and antiparticles get the negatives. `Q = T₃ + Y/2` with the
-  hypercharges of `Hypercharge.lean`: CCM 2006 Rem 3.10 on the carrier.
-* **Q2.** For `Y` with a nonzero Dirac coupling, the `X ∈ 𝔰𝔲(A_F)` with `[ad X, D(Y)] = 0` are exactly `ℝ·X_Q ⊕ 𝔰𝔲(3)`:
+  hypercharges of `Hypercharge.lean`: Remark 3.10 of Chamseddine–Connes–Marcolli on the carrier.
+* **Q2, the unbroken directions.** For `Y` with a nonzero Dirac coupling, the `X ∈ 𝔰𝔲(A_F)` with `[ad X, D(Y)] = 0`
+  are exactly `ℝ·X_Q ⊕ 𝔰𝔲(3)`:
   the Dirac Yukawas, which play the Higgs vev, leave the photon and colour unbroken. With the Majorana term alone, every
-  direction commutes (Q-W2). Hypercharge alone is broken (Q-W3).
+  direction commutes (`unbroken_majorana_only`). Hypercharge alone is broken (`hypercharge_broken`).
 
 Convention: `adGen X = π(X) − π°(X)`, the derivative of the gauge action `u ↦ π(u) π°(u*)`. Charges are read as
 `adGen X_Q · e = (i·Q)·e`.
@@ -42,7 +40,7 @@ noncomputable def elCharge (i j : Fin 4) : ℝ :=
 /-- `T₃` on the rows. -/
 noncomputable def t3 : Fin 4 → ℝ := ![1 / 2, -1 / 2, 0, 0]
 
-/-- ★ **`Q = T₃ + Y/2`**, a lemma about the hypercharges `hyp` of `Hypercharge.lean`, not a definition. -/
+/-- **`Q = T₃ + Y/2`**, a lemma about the hypercharges `hyp` of `Hypercharge.lean`, not a definition. -/
 theorem elCharge_eq (i j : Fin 4) : elCharge i j = t3 i + hyp (node i j) / 2 := by
   fin_cases i <;> fin_cases j <;> simp [elCharge, t3, hyp, node] <;> norm_num
 
@@ -76,20 +74,20 @@ theorem adGen_qGen_apply (c : ℝ) (p : HFGen) :
     simp only [Prod.fst_sub, Prod.snd_sub, Matrix.sub_apply, diagonal_mul, mul_diagonal, Matrix.of_apply] <;>
     fin_cases i <;> fin_cases j <;> simp [qch, elCharge] <;> ring
 
-/-- ★ **Q1, the charge table.** -/
+/-- **The charge table.** -/
 theorem adGen_qGen_entry (c : ℝ) (i j : Fin 4) :
     adGen (qGen c) (entry i j) = (((c * elCharge i j : ℝ) : ℂ) * Complex.I) • entry i j := by
   rw [adGen_qGen_apply]
   refine Prod.ext ?_ ?_ <;> ext a b <;> simp [entry, qch, single_apply] <;> split_ifs <;> simp_all
 
-/-- ★ Antiparticles carry the opposite charge. -/
+/-- Antiparticles carry the opposite charge. -/
 theorem adGen_qGen_entryBar (c : ℝ) (i j : Fin 4) :
     adGen (qGen c) (swapJ (entry i j)) = (-(((c * elCharge i j : ℝ) : ℂ) * Complex.I)) • swapJ (entry i j) := by
   rw [adGen_qGen_apply]
   refine Prod.ext ?_ ?_ <;> ext a b <;> simp [entry, qch, single_apply, conjTranspose_apply] <;>
     split_ifs <;> simp_all
 
-/-- ★ **Charge is conserved by every `D(Y)`**: each edge joins entries of equal charge. -/
+/-- **Charge is conserved by every `D(Y)`**: each edge joins entries of equal charge. -/
 theorem commute_adGen_qGen_diracY (c : ℝ) (Y : Yukawa) :
     adGen (qGen c) * diracY Y = diracY Y * adGen (qGen c) := by
   refine LinearMap.ext fun p => ?_
@@ -100,13 +98,13 @@ theorem commute_adGen_qGen_diracY (c : ℝ) (Y : Yukawa) :
   refine Prod.ext ?_ ?_ <;> ext a b <;> fin_cases a <;> fin_cases b <;>
     simp [single_apply, qch, elCharge] <;> ring
 
-/-- `[VW]` **Q-W1.** "Charge per entry" needs the `i`-axis of `ℍ`: the `j`-direction is not diagonal on entries. -/
+/-- "Charge per entry" needs the `i`-axis of `ℍ`: the `j`-direction is not diagonal on entries. -/
 theorem t3_j_not_diagonal : adGen aJ wNuL = (-1 : ℂ) • wEL := by
   have h0 : bimodRCCM aJ wNuL = 0 := by
     refine Prod.ext ?_ ?_ <;> simp [aJ, bimodRCCM, R_op, wNuL, colourMat_zero]
   simp only [adGen, LinearMap.sub_apply, h0, sub_zero, bimodL_aJ_wNuL]
 
-/-! ## Q2. The unbroken directions: `Q` is derived -/
+/-! ## Q2. The unbroken directions -/
 
 /-- `𝔰𝔲(A_F)`: anti-Hermitian and traceless on `H_F` (`traceH`, CCM Def 2.13 infinitesimally). -/
 def IsSuAF (X : AFinite) : Prop := star X = -X ∧ traceH X = 0
@@ -262,7 +260,7 @@ theorem quat_of_commute {X : AFinite} {Y : Yukawa} (hY : HasDirac Y)
     rw [sub_eq_zero] at h1
     exact h1
 
-/-- ★★ **The unbroken directions of `𝔰𝔲(A_F)` at `D(Y)` are the photon and colour.** -/
+/-- **The unbroken directions of `𝔰𝔲(A_F)` at `D(Y)` are the photon and colour.** -/
 theorem unbroken_iff {X : AFinite} (hX : IsSuAF X) {Y : Yukawa} (hY : HasDirac Y) :
     adGen X * diracY Y = diracY Y * adGen X ↔
       ∃ c : ℝ, ∃ s : Matrix (Fin 3) (Fin 3) ℂ, star s = -s ∧ s.trace = 0 ∧ X = qGen c + (0, 0, s) := by
@@ -363,8 +361,8 @@ theorem adGen_snd_02 (X : AFinite) (p : HFGen) : (adGen X p).2 0 2 = 0 := by
   simp [adGen, bimodLCCM, bimodRCCM, L, R_op, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_four,
     weakMat, colourMat]; ring
 
-/-- `[VW]` **Q-W2.** With no Dirac coupling, every direction of `A_F` commutes with `D`: the Majorana term alone breaks
-nothing, because `π` and `π°` act on both `ν_R` and `ν̄_R` by the same `λ`. (Stronger than designed: no `𝔰𝔲`
+/-- With no Dirac coupling, every direction of `A_F` commutes with `D`: the Majorana term alone breaks
+nothing, because `π` and `π°` act on both `ν_R` and `ν̄_R` by the same `λ`. (No `𝔰𝔲`
 hypothesis is needed.) -/
 theorem unbroken_majorana_only (X : AFinite) (R : ℂ) :
     adGen X * diracY ⟨0, 0, 0, 0, R⟩ = diracY ⟨0, 0, 0, 0, R⟩ * adGen X := by
@@ -372,7 +370,7 @@ theorem unbroken_majorana_only (X : AFinite) (R : ℂ) :
   simp only [Module.End.mul_apply, diracY_majorana_apply, map_add, adGen_smul, adGen_vNuR, adGen_wNuRbar,
     smul_zero, add_zero, adGen_fst_20, adGen_snd_02, mul_zero, zero_smul]
 
-/-- `[VW]` **Q-W3.** Hypercharge alone is broken by any Dirac coupling. -/
+/-- Hypercharge alone is broken by any Dirac coupling. -/
 theorem hypercharge_broken {α : ℝ} (hα : α ≠ 0) {Y : Yukawa} (hY : HasDirac Y) :
     adGen (u1Gen α (-α / 3)) * diracY Y ≠ diracY Y * adGen (u1Gen α (-α / 3)) := by
   intro h

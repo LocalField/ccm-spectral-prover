@@ -6,42 +6,35 @@ import CCM.NCG.GaugeStabiliser
 import CCM.NCG.Orientability
 
 /-!
-# Every symmetry of the triple is a node phase (S)
-
-Pre-registration: ccm `prereg/stabilisers_and_symmetry.md` (12-19), built on Brody's go of 12-19. Part S.
+# Every symmetry of the triple is a node phase
 
 "Symmetry" is `IsTripleSym` exactly as in `Moduli.lean`: `ℂ`-linear, isometric for `frobPairGen`, bijective, and commuting
 with `π(a)`, `π°(b)` (all `a, b ∈ A_F`), the grading `Γm` and the real structure `J`.
 
-## Predictions (verbatim from the pre-registration §1, S)
-
-- **N1 (completeness).** `IsTripleSym U ↔ ∃ u, IsUnitPhase u ∧ U = nodePhase u`. The direction (⇐) is
+* `isTripleSym_iff`: `IsTripleSym U ↔ ∃ u, IsUnitPhase u ∧ U = nodePhase u`. The direction (⇐) is
   `isTripleSym_nodePhase`.
-  - *Refuted by* any symmetry outside the torus, for example one that mixes two entries of a node non-scalarly, or that
-    mixes `ν_R` with `ν̄_R`.
-- **N2.** `nodePhase` is injective on unit phases, so the symmetry group is `≃* (Fin 6 → Circle)`, a 6-torus. This matches
-  the computed commutant (complex dim 12, real dim 12 with `J`, Lie algebra dim 6).
-- **N3 (the full stabiliser).** For every `Y`: `IsTripleSym U ∧ U·D(Y) = D(Y)·U ↔ ∃ u, IsUnitPhase u ∧ U = nodePhase u ∧ rotY u Y = Y`.
-  For generic `Y` (`IsGeneric`) this subgroup is `≃* U(1) × ℤ/2`, via `u = (s, w, s, s, w, w) ↦ (w, s)`, which is the
-  group form of `rotY_eq_self_iff`. It agrees with the computed Smith form `diag(1, 1, 1, 1, 2)`.
-- **N4 (vacuity: `Γm` is load-bearing, and only at `ν_R`).** The `ν_R` swap (`x₂₀ ↔ y₀₂`, identity elsewhere) is
+* `nodePhase_injective`, `tripleSymEquiv`: `nodePhase` is injective, so the symmetry group is
+  `≃* (Fin 6 → Circle)`, a 6-torus.
+* `tripleStab_iff`, `tripleStabEquiv`: a symmetry fixes `D(Y)` iff it is a node phase with `rotY u Y = Y`. For generic
+  `Y` (`IsGeneric`) this subgroup is `≃* U(1) × ℤ/2`, via `u = (s, w, s, s, w, w) ↦ (w, s)`, the group form of
+  `rotY_eq_self_iff`.
+* `nuRSwap_witness` (`Γm` is needed): the `ν_R` swap (`x₂₀ ↔ y₀₂`, identity elsewhere) is
   `ℂ`-linear, isometric and bijective, and commutes with `π`, `π°` and `J`. It does **not** commute with `Γm`, and it is
   not a node phase. `ν_R` and `ν̄_R` share one bimodule type (`Orientability.lean`); every other pair of nodes is told
   apart by `π` and `π°` alone.
-- **N5 (vacuity: `π` is load-bearing).** `isoSwap` (`Moduli.lean` §6) satisfies every condition except commuting with
-  `π`, and by N1 it is not a node phase. Nothing new is needed beyond citing `moduli_need_algebra`.
+* `isoSwap_not_nodePhase` (`π` is needed): `isoSwap` (`Moduli.lean` §6) satisfies every condition except commuting with
+  `π`, and it is not a node phase.
 
-**Route (deviation from §2, reported).** The particle lines use rank-one projections built from `π`, `π°` and, only at
-`(2, 0)` (`ν_R`), `Γm`. The antiparticle lines are not projected: they follow from `J` (`lineA`, via `U(J e) = J(U e)`
-and the antilinearity of `J`). So `projA`, `projA_eq` and `comm_projA` of the pre-registration's §2.2 are not needed, and
-`Γm` enters exactly one projection. `diracY_injective` already exists (`Classification`) and is reused, not restated.
+**Method.** The particle lines use rank-one projections built from `π`, `π°` and, only at
+`(2, 0)` (`ν_R`), `Γm`. The antiparticle lines follow from `J` (`lineA`, via `U(J e) = J(U e)`
+and the antilinearity of `J`).
 -/
 
 namespace Compatibility.NCG
 
 open Matrix
 
-/-! ## B1. The basis -/
+/-! ## §1  The basis -/
 
 noncomputable def entryBar (a b : Fin 4) : HFGen := (0, single a b 1)
 
@@ -52,7 +45,7 @@ theorem sum_entries (p : HFGen) :
     simp [entry, entryBar, Prod.fst_sum, Prod.snd_sum, Matrix.sum_apply, single_apply, Finset.sum_ite_eq',
       Finset.sum_ite_eq, ite_and]
 
-/-! ## B2–B3. Rank-one projections on the particle entries -/
+/-! ## §2  Rank-one projections on the particle entries -/
 
 /-- The colour-column projection `π°(0, 0, E_kk)`. -/
 noncomputable def prRc (k : Fin 3) (p : HFGen) : HFGen := bimodRCCM (0, 0, single k k 1) p
@@ -107,7 +100,7 @@ theorem projP_eq (i j : Fin 4) (p : HFGen) : projP i j p = p.1 i j • entry i j
         simp [hi]
       · simp [hj]
 
-/-! ## Transfer images (no symmetry hypothesis) -/
+/-! ## §3  Transfer images (no symmetry hypothesis) -/
 
 theorem swapJ_entry (i j : Fin 4) : swapJ (entry i j) = entryBar j i := by
   refine Prod.ext ?_ ?_ <;> ext a b <;> simp [entry, entryBar, conjTranspose_apply, single_apply, and_comm]
@@ -161,7 +154,7 @@ theorem comm_projP (i j : Fin 4) (p : HFGen) : U (projP i j p) = projP i j (U p)
   · rw [comm_prGm hU.cLinear hU.commGamma, comm_prRlep hU.cLinear hU.commR, comm_prL2 hU.cLinear hU.commL]
   · rw [comm_colP hU, comm_rowP hU]
 
-/-! ## B4, B6. Lines -/
+/-! ## §4  Lines -/
 
 theorem lineP (i j : Fin 4) : U (entry i j) = (U (entry i j)).1 i j • entry i j :=
   line_of (comm_projP hU i j) (projP_eq i j) (by simp [entry])
@@ -178,7 +171,7 @@ theorem lineA (i j : Fin 4) : U (entryBar j i) = star ((U (entry i j)).1 i j) �
 theorem coeff_norm (i j : Fin 4) : ‖(U (entry i j)).1 i j‖ = 1 :=
   norm_one_of_line (fun p => hU.isometry p p) (lineP hU i j) (frobPairGen_single1 i j)
 
-/-! ## B5. Coefficients are constant on nodes -/
+/-! ## §5  Coefficients are constant on nodes -/
 
 /-- The doublet transfer: `π(j)` maps `↑L` to `−↓L`, so the two rows share a coefficient. -/
 theorem coeff_doublet (j : Fin 4) : (U (entry 1 j)).1 1 j = (U (entry 0 j)).1 0 j := by
@@ -220,9 +213,9 @@ theorem coeff_eq_node (i j : Fin 4) : (U (entry i j)).1 i j = coeffU U (node i j
 
 end Comm
 
-/-! ## B7. N1 -/
+/-! ## §6  Every symmetry is a node phase -/
 
-/-- ★★ **N1.** Every symmetry of the triple is a node phase. -/
+/-- Every symmetry of the triple is a node phase. -/
 theorem isTripleSym_iff (U : HFGen →ₗ[ℝ] HFGen) : IsTripleSym U ↔ ∃ u, IsUnitPhase u ∧ U = nodePhase u := by
   refine ⟨fun hU => ⟨coeffU U, fun k => ?_, ?_⟩, fun ⟨u, hu, h⟩ => h ▸ isTripleSym_nodePhase hu⟩
   · have hn := coeff_norm hU (repRow k) (repCol k)
@@ -248,7 +241,7 @@ theorem isUnitPhase_coeffU {U : HFGen →ₗ[ℝ] HFGen} (hU : IsTripleSym U) : 
   simp only [coeffU] at hn ⊢
   rw [hn]; simp
 
-/-! ## B8. N2: the symmetry group is a 6-torus -/
+/-! ## §7  The symmetry group is a 6-torus -/
 
 theorem nodePhase_entry (u : Fin 6 → ℂ) (i j : Fin 4) : nodePhase u (entry i j) = u (node i j) • entry i j := by
   refine Prod.ext ?_ ?_ <;> ext a b <;> simp [entry, hadamard_apply, phaseMat, single_apply] <;>
@@ -261,7 +254,7 @@ theorem eq_nodePhase_coeffU {U : HFGen →ₗ[ℝ] HFGen} (hU : IsTripleSym U) :
   obtain ⟨u, hu, rfl⟩ := (isTripleSym_iff U).1 hU
   rw [coeffU_nodePhase]
 
-/-- ★ **N2.** `nodePhase` is injective. -/
+/-- `nodePhase` is injective. -/
 theorem nodePhase_injective {u v : Fin 6 → ℂ} (h : nodePhase u = nodePhase v) : u = v := by
   rw [← coeffU_nodePhase u, ← coeffU_nodePhase v, h]
 
@@ -318,7 +311,7 @@ noncomputable def tripleSymHom : TripleSymGroup →* (Fin 6 → Circle) where
     simp only [Subgroup.coe_mul, Units.val_mul, circOf_coe, Pi.mul_apply, Circle.coe_mul]
     rw [coeffU_mul U.2 V.2]; rfl
 
-/-- ★ **N2.** The symmetry group of the triple is a 6-torus. -/
+/-- The symmetry group of the triple is a 6-torus. -/
 noncomputable def tripleSymEquiv : TripleSymGroup ≃* (Fin 6 → Circle) :=
   MulEquiv.ofBijective tripleSymHom ⟨by
     intro U V h
@@ -336,9 +329,9 @@ noncomputable def tripleSymEquiv : TripleSymGroup ≃* (Fin 6 → Circle) :=
     show coeffU (nodePhase fun k => (g k : ℂ)) k = (g k : ℂ)
     rw [coeffU_nodePhase]⟩
 
-/-! ## B9. N3: the full stabiliser -/
+/-! ## §8  The full stabiliser -/
 
-/-- ★ **N3.** A symmetry fixes `D(Y)` iff it is a node phase fixing `Y`. -/
+/-- A symmetry fixes `D(Y)` iff it is a node phase fixing `Y`. -/
 theorem tripleStab_iff (Y : Yukawa) (U : HFGen →ₗ[ℝ] HFGen) :
     IsTripleSym U ∧ U * diracY Y = diracY Y * U ↔ ∃ u, IsUnitPhase u ∧ U = nodePhase u ∧ rotY u Y = Y := by
   constructor
@@ -404,7 +397,7 @@ noncomputable def tripleStabHom {Y : Yukawa} (hY : IsGeneric Y) : TripleStab Y �
     rw [coeffU_mul (U : TripleSymGroup).2 (V : TripleSymGroup).2, Pi.mul_apply]
     exact signOf_mul (stab_coeffs hY U).1 (stab_coeffs hY V).1
 
-/-- ★ **N3.** For generic `Y`, the stabiliser of `D(Y)` among the symmetries is `U(1) × ℤ/2`. -/
+/-- For generic `Y`, the stabiliser of `D(Y)` among the symmetries is `U(1) × ℤ/2`. -/
 noncomputable def tripleStabEquiv {Y : Yukawa} (hY : IsGeneric Y) : TripleStab Y ≃* Circle × ℤˣ :=
   MulEquiv.ofBijective (tripleStabHom hY) ⟨by
     intro U V h
@@ -455,7 +448,7 @@ noncomputable def tripleStabEquiv {Y : Yukawa} (hY : IsGeneric Y) : TripleStab Y
       rw [coeffU_nodePhase]
       rcases Int.units_eq_one_or ε with h | h <;> simp [u, s, h, signOf] <;> norm_num⟩
 
-/-! ## B10. N4: `Γm` is load-bearing, and only at `ν_R` -/
+/-! ## §9  `Γm` is needed, and only at `ν_R` -/
 
 /-- The `ν_R` swap: `x₂₀ ↔ y₀₂`, identity elsewhere. -/
 noncomputable def nuRSwap : HFGen →ₗ[ℝ] HFGen where
@@ -486,7 +479,7 @@ theorem bimodR_entries (b : AFinite) (p : HFGen) :
     (bimodRCCM b p).1 2 0 = b.1 * p.1 2 0 ∧ (bimodRCCM b p).2 0 2 = b.1 * p.2 0 2 := by
   constructor <;> simp [bimodRCCM, R_op, weakMat, colourMat, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
-/-- `[VW]` ★ **N4.** The `ν_R` swap satisfies every condition but `Γm`, and it is not a node phase. -/
+/-- The `ν_R` swap satisfies every condition but `Γm`, and it is not a node phase. -/
 theorem nuRSwap_witness :
     IsCLinearGen nuRSwap ∧ (∀ p q, frobPairGen (nuRSwap p) (nuRSwap q) = frobPairGen p q) ∧
     Function.Bijective nuRSwap ∧ (∀ a, nuRSwap * bimodLCCM a = bimodLCCM a * nuRSwap) ∧
@@ -532,7 +525,7 @@ theorem nuRSwap_witness :
     have e := congrArg (fun p : HFGen => p.2 0 2) k
     simp [vNuR, wNuRbar, hadamard_apply, single_apply] at e
 
-/-- **N5** (by citation): `isoSwap` satisfies every condition except commuting with `π` (`moduli_need_algebra`), so it
+/-- `isoSwap` satisfies every condition except commuting with `π` (`moduli_need_algebra`), so it
 is not a node phase: every node phase commutes with `π`. -/
 theorem isoSwap_not_nodePhase : ∀ u, isoSwap ≠ nodePhase u := by
   intro u h

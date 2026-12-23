@@ -1,21 +1,18 @@
 import CCM.FiniteDim.Gibbs
 
-/-! # MatrixLog — the logarithm of a positive definite density (Layer U, session S2)
-
-Design: `Formalization/Concept_Maps/FiniteDim_TomitaUmegaki_Map.md` §2, rev 3.
+/-! # MatrixLog — the logarithm of a positive definite density
 
 `matLog` is the continuous functional calculus applied to `Real.log`. It is well behaved exactly
 because a `PosDef` matrix has strictly positive eigenvalues (`PosDef.eigenvalues_pos`), so `log`
 is continuous on the spectrum — the one hypothesis every lemma here threads.
 
-Convention note (deviation from the map's §2 sketch, following S1): `matLog` is built with the
+Convention: `matLog` is built with the
 **generic** `cfc`, not `IsHermitian.cfc`, so that `cfc_comp` / `cfc_smul` / `cfc_sub` apply
 directly; `Gibbs.trace_cfc` is the bridge back to eigenvalue sums when a trace is needed.
 
-The marquee here is `matLog_gibbs`: `log ρ_β = −β·H − (log Z)·1`, i.e. the Gibbs state's
+The main result is `matLog_gibbs`: `log ρ_β = −β·H − (log Z)·1`, i.e. the Gibbs state's
 logarithm is *affine in the Hamiltonian*. That single identity is what turns the Umegaki
-divergence into the free-energy identity of `Umegaki.lean`, and it is the finite-dimensional
-shadow of "the modular Hamiltonian is the Hamiltonian".
+divergence into the free-energy identity of `Umegaki.lean`.
 -/
 
 namespace Compatibility.FiniteDim
@@ -62,7 +59,7 @@ theorem continuousOn_log_spectrum {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) :
     ContinuousOn Real.log (spectrum ℝ ρ) :=
   Real.continuousOn_log.mono (spectrum_subset_compl_zero hρ)
 
-/-! ## The marquee: the Gibbs logarithm is affine in `H` -/
+/-! ## The Gibbs logarithm is affine in `H` -/
 
 /-- **`log ρ_β = −β·H − (log Z)·1`.** The Gibbs state's logarithm is affine in the Hamiltonian —
 the finite-dimensional statement that the modular Hamiltonian *is* the Hamiltonian, up to the

@@ -3,42 +3,32 @@ import CCM.Fuzzy.OrderOne
 
 /-! # `K₀` classes at level 1: the KO-6 pairing is a Murray–von Neumann invariant
 
-Follows `KOPairing.lean`, whose `[G]` list left two `K₀` items open: that `pairing` is well defined on `K₀`
-classes, and that `e₁, e₂, f₃` generate `K₀(A_F)`. This file establishes the first at level 1, with what
-exists at our pin (Brody 12-19: "for what exists, to get something established"; a pin update is a
-possible later goal).
+The pairing of `KOPairing.lean` depends only on the Murray–von Neumann (MvN) classes of its arguments. This file proves
+it for projections of `A_F` itself (level 1). The Lean library Tau Ceti also defines Murray–von Neumann equivalence and
+the projection monoid `V(R)`; it is not imported here.
 
-**What exists elsewhere, not imported** (`memory/reference_operator_k_theory_lean_2026-12-19.md`): Tau Ceti
-has Murray–von Neumann equivalence and the projection monoid `V(R)` for any star ring, with
-`ProjectionMonoid.lift` for MvN-invariant functions, at Lean v4.37. Mathlib has no operator `K`-theory at
-our pin or on master. The definition below follows the same projection picture, written at v4.29.1.
-
-**Proved** `[LB]` (standard axioms):
+**Proved:**
 * `MvN p q`: `p = v* v`, `q = v v*`, in any star ring.
 * `wF a = tr(χ π_weak(a))` and `cF a = tr(π_colour(a))` are traces on `A_F` (`wF_mul_comm`, `cF_mul_comm`;
   `wF` because `χ` commutes with `π_weak`, which is the evenness of `A_F` for `Γm`), hence MvN-invariant
   (`wF_mvn`, `cF_mvn`).
 * `pairing_eq_wc`: `⟨e, f⟩ = w(e) c̄(f) − c(e) w̄(f)`.
-* ★ `pairing_mvn_left`, `pairing_mvn_right`: the pairing is invariant under MvN equivalence in either slot.
-  `[VW]` `mvn_witness`: `f₃ ≠ f₃'` are MvN-equivalent, so the invariance identifies distinct projections.
+* `pairing_mvn_left`, `pairing_mvn_right`: the pairing is invariant under MvN equivalence in either slot.
+  `mvn_witness`: `f₃ ≠ f₃'` are MvN-equivalent, so the invariance identifies distinct projections.
 * `wF_eq`, `cF_eq`: `w(a) = 2 Re q − 2 Re λ`, `c(a) = λ + tr m` for `a = (λ, q, m)`.
-* ★ `pairing_selfAdjoint`: on self-adjoint `e, f` the pairing is `Σᵢⱼ kvec e i · pairMat i j · conj (kvec f j)`
+* `pairing_selfAdjoint`: on self-adjoint `e, f` the pairing is `Σᵢⱼ kvec e i · pairMat i j · conj (kvec f j)`
   with `kvec a = (λ, Re q, tr m)`. So `pairMat` (`pairing_gen`) is the pairing on every projection of
   `A_F`, not only its values on the generators.
 * `proj_parts`: a projection's `ℂ` and `ℍ` parts are `0` or `1` (both division rings), and its colour part
   is idempotent. So on projections `kvec = (0 or 1, 0 or 1, tr p₃)`, the `K₀` coordinates.
 
-`[G]` **Not claimed.**
-* Level 1 only: projections of `A_F` itself and MvN within `A_F`. `K₀` needs matrices over `A_F`
-  (stabilisation) and the Grothendieck group; neither is here.
-* That `e₁, e₂, f₃` generate `K₀(A_F)` remains CCM's Prop 2.29 `[∥]`. The missing steps are (i) for `M₃(ℂ)`,
-  equal trace ⇒ MvN-equivalent (**done 12-19**: `mvn_of_trace_eq`, `mvn_iff_coords` in `KOSpectral.lean`),
-  and (ii) `V(M_n(ℍ)) ≃ ℕ` by `ℍ`-rank. **Both done 12-19:** (ii) by rank-one peeling with no spectral theorem
-  (`PeelRank.lean`), stabilisation and the Grothendieck group in `ProjMonoid.lean`, and `K₀(A_F) ≃+ ℤ³` with basis
-  `[e₁], [e₂], [f₃]` in `K0AF.lean` (`coordsK0Equiv`, `K0basis_apply`), where the pairing also descends to `K₀`
-  (`pairingK0_level1`, `jointly_nondegenerate_K0`).
-* `K₀(A_F)` here is that of a **real** algebra (`KO₀`, `ℤ³`). Tau Ceti's and PaperLib's `K₀` are complex,
-  and the complexification has `K₀ = ℤ⁵`.
+**Scope.** Level 1 only: projections of `A_F` itself and MvN within `A_F`. The rest is in other files:
+* equal coordinates imply MvN-equivalent, at level 1: `mvn_iff_coords` (`KOSpectral.lean`);
+* the classification over `ℍ` by rank-one peeling: `PeelRank.lean`;
+* stabilisation and the Grothendieck group: `ProjMonoid.lean`;
+* `K₀(A_F) ≃+ ℤ³` with basis `[e₁], [e₂], [f₃]`, and the pairing on `K₀`: `K0AF.lean`.
+
+`K₀(A_F)` here is that of a **real** algebra (`KO₀`, `ℤ³`). The complexification has `K₀ = ℤ⁵`.
 -/
 
 open Matrix
@@ -81,7 +71,7 @@ theorem pairing_eq_wc (e f : AFinite) : pairing e f = wF e * star (cF f) - cF e 
       Matrix.mul_neg, Matrix.trace_neg]
   rw [this]; ring
 
-/-- ★ The pairing is invariant under Murray–von Neumann equivalence, in either slot. -/
+/-- The pairing is invariant under Murray–von Neumann equivalence, in either slot. -/
 theorem pairing_mvn_left {p q : AFinite} (h : MvN p q) (f : AFinite) : pairing p f = pairing q f := by
   rw [pairing_eq_wc, pairing_eq_wc, wF_mvn h, cF_mvn h]
 
@@ -111,7 +101,7 @@ theorem cF_eq (a : AFinite) : cF a = a.1 + (a.2.2).trace := by
   simp [cF, Matrix.trace, Matrix.diag, colourMat, Fin.sum_univ_four, Fin.sum_univ_three]
   ring
 
-/-- ★ On every self-adjoint element of `A_F` the pairing is the form `pairMat` on the coordinates
+/-- On every self-adjoint element of `A_F` the pairing is the form `pairMat` on the coordinates
 `kvec`: the generator matrix of `pairing_gen` is the whole pairing, not just its values on `e₁, e₂, f₃`. -/
 theorem pairing_selfAdjoint (e f : AFinite) (he : star e = e) (hf : star f = f) :
     pairing e f = ∑ i, ∑ j, kvec e i * (pairMat i j : ℂ) * star (kvec f j) := by
@@ -134,7 +124,7 @@ theorem proj_parts {p : AFinite} (hp : IsIdempotentElem p) :
 /-- A second minimal colour idempotent. -/
 noncomputable def f3' : AFinite := (0, 0, Matrix.single 1 1 1)
 
-/-- `[VW]` MvN invariance is not vacuous: `f₃ ≠ f₃'`, yet they are MvN-equivalent through
+/-- MvN invariance is not vacuous: `f₃ ≠ f₃'`, yet they are MvN-equivalent through
 `v = (0, 0, E₁₀)`, so `pairing_mvn_left` identifies their pairings. -/
 theorem mvn_witness : MvN f3 f3' ∧ f3 ≠ f3' := by
   refine ⟨⟨(0, 0, Matrix.single 1 0 1), ?_, ?_⟩, ?_⟩

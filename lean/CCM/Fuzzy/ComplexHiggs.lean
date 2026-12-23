@@ -2,10 +2,10 @@ import CCM.Fuzzy.ComplexCarrier
 import CCM.Fuzzy.RealHiggs
 
 /-!
-# The complex model's Higgs carrier has real dimension `8N²` (CLAIMS: measured → proved)
+# The complex model's Higgs carrier has real dimension `8N²`
 
 The complex model's Higgs carrier is `higgsAlg N D = span_ℂ {x[Φ⁰, y] : x, y ∈ fiberAlg N}` (`Gauge.lean`), and the
-Higgs fields are its Hermitian elements. Its real dimension was measured at 8 (N = 1) and 32 (N = 2).
+Higgs fields are its Hermitian elements.
 
 * §1 `oneFormSpan_eq_range`: the complex span of the finite one-forms `π_F(a)[D(Y), π_F(b)]` is
   `{Ω(P₁, P₂) : P₁, P₂ ∈ M₂(ℂ)}` (`oneForm_F`, `RealHiggs.lean`: `P₁, P₂` are quaternions, which span `M₂(ℂ)` over ℂ).
@@ -14,7 +14,7 @@ Higgs fields are its Hermitian elements. Its real dimension was measured at 8 (N
   determine each other; over ℂ the rows of `P₁` (and the columns of `P₂`) are independent, so each side needs its own
   Yukawa. `finrank_oneFormSpan`: 8.
 * §2 `higgsAlg_eq_range`: `higgsAlg N (D(Y)) ≅ M_N(oneFormSpan Y)`, so `dim_ℂ = 8N²`.
-* §3 `finrank_herm_of_star_closed`; ★ `finrank_hermHiggs`: the Hermitian Higgs carrier has real dimension `8N²`.
+* §3 `finrank_herm_of_star_closed`; `finrank_hermHiggs`: the Hermitian Higgs carrier has real dimension `8N²`.
 -/
 
 open Matrix Compatibility.NCG Module
@@ -145,7 +145,7 @@ theorem fmat_omegaF_quark (P₁ P₂ : Matrix (Fin 2) (Fin 2) ℂ) (Y : Yukawa) 
   simp [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, e00, ePc]
   fin_cases j <;> simp
 
-/-- ★ `Ω` is injective when an up-type and a down-type Yukawa are nonzero. -/
+/-- `Ω` is injective when an up-type and a down-type Yukawa are nonzero. -/
 theorem omegaC_injective (Y : Yukawa) (hU : Y.nu ≠ 0 ∨ Y.u ≠ 0) (hD : Y.e ≠ 0 ∨ Y.d ≠ 0) :
     Function.Injective (omegaC Y) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -175,7 +175,7 @@ theorem omegaC_injective (Y : Yukawa) (hU : Y.nu ≠ 0 ∨ Y.u ≠ 0) (hD : Y.e 
     · exact colU i
     · exact colD i
 
-/-- ★ **The complex span of the finite one-forms has dimension 8** (an up-type and a down-type Yukawa nonzero). -/
+/-- **The complex span of the finite one-forms has dimension 8** (an up-type and a down-type Yukawa nonzero). -/
 theorem finrank_oneFormSpan (Y : Yukawa) (hU : Y.nu ≠ 0 ∨ Y.u ≠ 0) (hD : Y.e ≠ 0 ∨ Y.d ≠ 0) :
     finrank ℂ (oneFormSpan Y) = 8 := by
   rw [oneFormSpan_eq_range, LinearMap.finrank_range_of_inj (omegaC_injective Y hU hD)]
@@ -356,8 +356,8 @@ noncomputable def hermHiggs (N : ℕ) (Y : Yukawa) :
     Submodule ℝ (Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) :=
   (higgsAlg N (diracY Y)).restrictScalars ℝ ⊓ selfAdjoint.submodule ℝ _
 
-/-- ★★ **The complex model's Higgs carrier has real dimension `8N²`** when an up-type Yukawa (`Y_ν` or `Y_u`) and a
-down-type Yukawa (`Y_e` or `Y_d`) are nonzero (measured 8 at N = 1 and 32 at N = 2). -/
+/-- **The complex model's Higgs carrier has real dimension `8N²`** when an up-type Yukawa (`Y_ν` or `Y_u`) and a
+down-type Yukawa (`Y_e` or `Y_d`) are nonzero. -/
 theorem finrank_hermHiggs (N : ℕ) (Y : Yukawa) (hU : Y.nu ≠ 0 ∨ Y.u ≠ 0) (hD : Y.e ≠ 0 ∨ Y.d ≠ 0) :
     finrank ℝ (hermHiggs N Y) = 8 * N * N := by
   rw [hermHiggs, finrank_herm_of_star_closed _ (fun x hx => higgsAlg_star Y hx), finrank_higgsAlg Y hU hD]

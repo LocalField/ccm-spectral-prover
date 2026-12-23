@@ -2,7 +2,7 @@ import CCM.NCG.Classification.KernelCert
 import CCM.NCG.ModelBasis
 
 /-!
-# The CCM classification: the condition set is exactly the trainable family (link 3)
+# The CCM classification: the condition set is exactly the trainable family
 
 `isCCMDirac_iff`: a real-linear operator on `HFGen` satisfies the CCM condition set (self-adjoint,
 `ℂ`-linear, odd for `Γm`, `JD = DJ`, `[D, π(ℂ_F)] = 0`, order-one) **if and only if** it is `diracY Y` for
@@ -57,7 +57,7 @@ theorem IsCCMDirac.eq_of_reps {D D' : HFGen →ₗ[ℝ] HFGen} (h : IsCCMDirac D
   sub_eq_zero.mp <| ccm_kernel _ (h.sub h') (by rw [dc_sub, h1, sub_self]) (by rw [dc_sub, h2, sub_self])
     (by rw [dc_sub, h3, sub_self]) (by rw [dc_sub, h4, sub_self]) (by rw [dc_sub, h5, sub_self])
 
-/-- ★★★ **Classification.** The CCM condition set is exactly the family `diracY`. -/
+/-- **Classification.** The CCM condition set is exactly the family `diracY`. -/
 theorem isCCMDirac_iff (D : HFGen →ₗ[ℝ] HFGen) : IsCCMDirac D ↔ ∃ Y : Yukawa, D = diracY Y := by
   constructor
   · intro h
@@ -93,7 +93,7 @@ theorem modelOp_eq_diracY (θ : Fin 10 → ℝ) : modelOp θ = diracY (yukawaOfT
     simp only [key, dc_diracY_nu, dc_diracY_e, dc_diracY_u, dc_diracY_d, dc_diracY_R] <;>
     simp [yukawaOfTheta, Fin.sum_univ_succ, Pi.single_apply, Complex.ext_iff]
 
-/-- ★★★ **The condition set is exactly what the model can train to.** -/
+/-- **The condition set is exactly what the model can train to.** -/
 theorem isCCMDirac_iff_modelOp (D : HFGen →ₗ[ℝ] HFGen) : IsCCMDirac D ↔ ∃ θ : Fin 10 → ℝ, D = modelOp θ := by
   rw [isCCMDirac_iff]
   constructor

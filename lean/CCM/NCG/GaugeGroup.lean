@@ -4,46 +4,25 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# The group level of `F`, one generation: `SU(A_F)` and CCM's exact sequence at `N = 1`
+# The gauge group of `F`, one generation: `SU(A_F)` and CCM's exact sequence at `N = 1`
 
-Pre-registration: agent-workspace `Formalization/References/gauge_group_G_preregistration.md` (12-19), built on Brody's
-go of 12-19. This file is S1–S3 (P1–P4, G-W1, G-W2); `GaugeAction.lean` is S4–S6.
+The gauge action on `H_F` is in `GaugeAction.lean`.
 
-**Sources** (as read 12-19, design §0). CCM 2006 (hep-th/0610241) Def 2.13: `SU(A_F) = {u ∈ U(A_F) : det(u) = 1}`, with
+**Source.** Chamseddine–Connes–Marcolli (CCM), hep-th/0610241. Def 2.13: `SU(A_F) = {u ∈ U(A_F) : det(u) = 1}`, with
 `det` of the action on `H_F`. Prop 2.16(1): up to a finite abelian group, `SU(A_F) ∼ U(1) × SU(2) × SU(3)`. (2.28)–(2.29):
 the map `(λ, m) ↦ (λ³, λ⁻¹m)` with kernel `μ₃`, and the last map `λ det m` onto `μ₁₂`. Rem 2.17: `μ₃` comes from the centre
 of colour and `μ₁₂` from three generations. **At `N = 1` the last term is `μ₄`**: CCM's `det(u) = (λ det m)^{4N}`.
 
-## Predictions (verbatim from the pre-registration §1)
+**Results.** For `u = (λ, q, m)` unitary:
 
-## 1. Predictions
-
-The builder copies this list verbatim into the header of the first §G file. A refuting outcome is any kernel, cokernel or
-value other than the one stated.
-
-- **P1.** For `u = (λ, q, m)` unitary, `det_{H_F} π(u) = (λ·det m)⁴`. *Refuted by* any other exponent, or a dependence on
-  `q`.
-- **P2.** `φ(w, q, g) = (w³, q, w̄·g)` is a group homomorphism `U(1) × SU(2) × SU(3) → U(A_F)` with kernel
-  `{(w, 1, w·1₃) : w³ = 1} ≅ μ₃` (CCM (2.28)).
-- **P3.** `range φ = SU(A_F) ∩ ker χ`, where `χ(u) = λ·det m`.
-- **P4.** `χ` maps `SU(A_F)` **onto `μ₄`**. This is the one-generation form of CCM's `μ₁₂`; their `12 = 4N` with
-  `N = 3`. Exactness then reads `1 → μ₃ → U(1) × SU(2) × SU(3) → SU(A_F) → μ₄ → 1`.
-  - *Refuted by* a cokernel `μ₁₂`, `μ₂` or trivial.
-  - **G-W1:** `(e^{iπ/6}, 1, 1)` satisfies CCM's `N = 3` condition (`(λ det m)¹² = 1`) but is not in `SU(A_F)`.
-  - **G-W2:** `(i, 1, 1) ∈ SU(A_F)` and `χ` has order 4 on it.
-- **P5.** `Ad(u) = π(u)π°(u*)`, as a homomorphism `U(A_F) → GL_ℝ(H_F)`, has kernel exactly `{1, −1}`.
-- **P6.** `ker(Ad ∘ φ) = {(w, w³, w⁴·1₃) : w⁶ = 1} ≅ ℤ/6`. **G-W3:** `w = e^{iπ/3}` gives
-  `(e^{iπ/3}, −1, e^{4πi/3}·1₃)`, which lies in this kernel and not in `ker φ`.
-  - *Refuted by* `ℤ/3`, `ℤ/2`, `ℤ/12` or a non-cyclic kernel.
-- **P7.** `Ad(φ(w, 1, 1))` scales particle entry `(i, j)` by `w^{yExp(node i j)}`, where
-  `yExp = (−3, 1, 0, −6, 4, −2) = 3·hyp`. That is `w^{3Y}` (`Q = T₃ + Y/2`), which is Baez–Huerta's `α^{6Y}` in their
-  normalization `Q = T₃ + Y`. `SU(2)` acts by `quatM2 q` on the particle rows `↑L, ↓L` only, and by `(quatM2 q)ᴴ` on the
-  matching antiparticle columns. `SU(3)` acts on the particle colour columns by `x ↦ x·colourMat 1 gᴴ`, so the colour
-  vector transforms by `ḡ`.
-- **P8 (G-W4).** With `ζ = e^{iπ/7}` (`ζ¹² ≠ 1`), `Ad(1, 1, ζ·1₃) ∉ Ad(SU(A_F))`: unimodularity removes the phase on the
-  quark lines.
-- **P9 (G-W5).** `Ad(i, 1, 1) ∈ Ad(SU(A_F))` but `∉ Ad(range φ)`, so the finite quotient contains elements outside the
-  Standard Model group.
+* `detH_unitary`: `det_{H_F} π(u) = (λ·det m)⁴`.
+* `phi`: `φ(w, q, g) = (w³, q, w̄·g)` is a group homomorphism `U(1) × SU(2) × SU(3) → U(A_F)`, with kernel
+  `{(w, 1, w·1₃) : w³ = 1} ≅ μ₃` (`mem_ker_phi`, `kerPhiEquiv`; CCM (2.28)).
+* `range_phi`: `range φ = SU(A_F) ∩ ker χ`, where `χ(u) = λ·det m`.
+* `chiSU_surjective`: `χ` maps `SU(A_F)` **onto `μ₄`**, the one-generation form of CCM's `μ₁₂` (`12 = 4N` with `N = 3`).
+  So `1 → μ₃ → U(1) × SU(2) × SU(3) → SU(A_F) → μ₄ → 1` is exact.
+* Witnesses: `(e^{iπ/6}, 1, 1)` satisfies CCM's `N = 3` condition `(λ det m)¹² = 1` but is not in `SU(A_F)`
+  (`not_mem_SUAF_twelfth`); `(i, 1, 1) ∈ SU(A_F)` and `χ` has order 4 on it (`orderOf_chiF_I`).
 -/
 
 namespace Compatibility.NCG
@@ -63,8 +42,8 @@ noncomputable def colsEquiv (n : Type*) [Fintype n] [DecidableEq n] : Matrix n n
   left_inv X := by ext i j; simp
   right_inv f := by ext j i; simp
 
-/-- **`det(X ↦ AX) = (det A)ⁿ`** on `Mₙ(ℂ)`: left multiplication acts column by column. Not at the pin
-(`LinearMap.det_mulLeft` is the scalar case only). -/
+/-- **`det(X ↦ AX) = (det A)ⁿ`** on `Mₙ(ℂ)`: left multiplication acts column by column. Mathlib's
+`LinearMap.det_mulLeft` is the scalar case only. -/
 theorem det_mulLeft_matrix {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
     LinearMap.det (LinearMap.mulLeft ℂ A : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) = A.det ^ Fintype.card n := by
   have h : ((colsEquiv n : Matrix n n ℂ →ₗ[ℂ] (n → n → ℂ)) ∘ₗ LinearMap.mulLeft ℂ A ∘ₗ
@@ -114,7 +93,7 @@ theorem unitary_parts (u : UAF) :
   rw [Quaternion.star_mul_self] at hq
   simpa using congrArg (fun z : Quaternion ℝ => z.re) hq
 
-/-- ★ **P1.** `det_{H_F} π(u) = (λ · det m)⁴` for every unitary `u = (λ, q, m)`. -/
+/-- `det_{H_F} π(u) = (λ · det m)⁴` for every unitary `u = (λ, q, m)`. -/
 theorem detH_unitary (u : UAF) : detH u = ((u : AFinite).1 * (u : AFinite).2.2.det) ^ 4 := by
   obtain ⟨hl, hq, -⟩ := unitary_parts u
   rw [detH_eq, det_weakMat, det_quatM2, hq, det_colourMat, mul_comm _ (star _), hl]
@@ -159,7 +138,7 @@ noncomputable def detHHom : UAF →* ℂˣ where
 
 @[simp] theorem detHHom_val (u : UAF) : (detHHom u : ℂ) = detH u := rfl
 
-/-- **`SU(A_F)`**, CCM Def 2.13 verbatim at one generation: `{u | det_{H_F} π(u) = 1}`. -/
+/-- **`SU(A_F)`**, CCM Def 2.13 at one generation: `{u | det_{H_F} π(u) = 1}`. -/
 noncomputable def SUAF : Subgroup UAF := detHHom.ker
 
 theorem mem_SUAF_iff (u : UAF) : u ∈ SUAF ↔ (chiF u) ^ 4 = 1 := by
@@ -188,7 +167,7 @@ noncomputable def lamUnit (z : ℂ) (hz : star z * z = 1) : UAF :=
 @[simp] theorem chiF_lamUnit (z : ℂ) (hz : star z * z = 1) : (chiF (lamUnit z hz) : ℂ) = z := by
   simp [chiF_val]
 
-/-- ★ **P4.** `χ` maps `SU(A_F)` onto `μ₄`. -/
+/-- `χ` maps `SU(A_F)` onto `μ₄`. -/
 theorem chiSU_surjective : Function.Surjective chiSU := by
   rintro ⟨ζ, hζ⟩
   have h4 : (ζ : ℂ) ^ 4 = 1 := (mem_rootsOfUnity' 4 ζ).1 hζ
@@ -199,7 +178,7 @@ theorem chiSU_surjective : Function.Surjective chiSU := by
   ext
   simp [chiSU]
 
-/-- `[VW]` **G-W1.** `(e^{iπ/6}, 1, 1)` satisfies CCM's three-generation condition `(λ det m)¹² = 1` but is not in
+/-- `(e^{iπ/6}, 1, 1)` satisfies CCM's three-generation condition `(λ det m)¹² = 1` but is not in
 `SU(A_F)` at one generation: the cokernel is `μ₄`, not `μ₁₂`. -/
 theorem not_mem_SUAF_twelfth : ∃ u : UAF, (chiF u) ^ 12 = 1 ∧ u ∉ SUAF := by
   set w : Circle := Circle.exp (Real.pi / 6)
@@ -223,7 +202,7 @@ theorem not_mem_SUAF_twelfth : ∃ u : UAF, (chiF u) ^ 12 = 1 ∧ u ∉ SUAF := 
     have hn' : (n : ℤ) * 3 = 1 := by exact_mod_cast this
     omega
 
-/-- `[VW]` **G-W2.** `(i, 1, 1) ∈ SU(A_F)` and `χ` has order 4 on it. -/
+/-- `(i, 1, 1) ∈ SU(A_F)` and `χ` has order 4 on it. -/
 theorem orderOf_chiF_I : ∃ u ∈ SUAF, orderOf (chiF u) = 4 := by
   have hI : star Complex.I * Complex.I = 1 := by simp [Complex.conj_I]
   refine ⟨lamUnit Complex.I hI, ?_, ?_⟩
@@ -291,7 +270,7 @@ noncomputable def phi : SMGroup →* UAF where
 
 @[simp] theorem phi_coe (x : SMGroup) : ((phi x : UAF) : AFinite) = phiVal x := rfl
 
-/-- ★ **P2, the kernel of `φ`.** -/
+/-- **The kernel of `φ`.** -/
 theorem mem_ker_phi (x : SMGroup) :
     x ∈ phi.ker ↔ (x.2.1 : Quaternion ℝ) = 1 ∧ (x.1 : ℂ) ^ 3 = 1 ∧
       (x.2.2 : Matrix (Fin 3) (Fin 3) ℂ) = (x.1 : ℂ) • 1 := by
@@ -333,7 +312,7 @@ noncomputable def kerPhiHom : phi.ker →* rootsOfUnity 3 ℂ :=
   (Circle.toUnits.comp ((MonoidHom.fst _ _).comp phi.ker.subtype)).codRestrict (rootsOfUnity 3 ℂ)
     (fun x => (mem_rootsOfUnity' 3 _).2 (by simpa using ((mem_ker_phi x.1).1 x.2).2.1))
 
-/-- ★ **P2.** `ker φ ≅ μ₃` (CCM (2.28): the centre of colour, Rem 2.17). -/
+/-- `ker φ ≅ μ₃` (CCM (2.28): the centre of colour, Rem 2.17). -/
 noncomputable def kerPhiEquiv : phi.ker ≃* rootsOfUnity 3 ℂ :=
   MulEquiv.ofBijective kerPhiHom ⟨by
     rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
@@ -359,7 +338,7 @@ noncomputable def kerPhiEquiv : phi.ker ≃* rootsOfUnity 3 ℂ :=
     apply Subtype.ext; apply Units.ext
     simp [kerPhiHom, x, hw]⟩
 
-/-- ★ **P3.** `range φ = SU(A_F) ∩ ker χ`. -/
+/-- `range φ = SU(A_F) ∩ ker χ`. -/
 theorem range_phi : phi.range = SUAF ⊓ chiF.ker := by
   ext u
   simp only [MonoidHom.mem_range, Subgroup.mem_inf, MonoidHom.mem_ker]

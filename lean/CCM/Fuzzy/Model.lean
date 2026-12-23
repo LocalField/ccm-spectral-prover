@@ -2,7 +2,7 @@ import CCM.Fuzzy.Base
 import CCM.NCG.Classification.Main
 
 /-!
-# The fuzzy `(0,4) × F` model is an even real spectral datum of KO-dimension 2 (link 5)
+# The fuzzy `(0,4) × F` model is an even real spectral datum of KO-dimension 2
 
 `fData`: the finite factor of any CCM Dirac operator, as a `32 × 32` complex datum: `D_F = fmat D`
 (`fmat D v u = dc D u v`), `G_F = diag(grade)`, `J_F = U_F · conj` with `U_F` the permutation of `Jx`; KO-6
@@ -70,7 +70,7 @@ theorem UF_conj_fmat {S T : HFGen →ₗ[ℝ] HFGen} (hJ : swapJ * S = T * swapJ
   rw [Jx_Jx] at this
   exact this.symm
 
-/-- ★ **The finite factor of any CCM operator is an even real datum of KO-dimension 6.** -/
+/-- **The finite factor of any CCM operator is an even real datum of KO-dimension 6.** -/
 noncomputable def fData (D : HFGen →ₗ[ℝ] HFGen) (h : IsCCMDirac D) : RealEvenData (Fin 32) where
   D := fmat D
   G := GF
@@ -119,7 +119,7 @@ theorem GF_fmat_anticomm : GF * fmat D + fmat D * GF = 0 := (fData D h).odd
 theorem UF_conj_fmatD : UF * conjM (fmat D) = fmat D * UF := UF_conj_fmat h.realStructure
 end
 
-/-- ★★ **The fuzzy `(0,4) × F` model**, for every `N`, every anti-Hermitian `L_μ` and every CCM `D_F`:
+/-- **The fuzzy `(0,4) × F` model**, for every `N`, every anti-Hermitian `L_μ` and every CCM `D_F`:
 an even real datum of KO-dimension 2. -/
 noncomputable def fuzzyData (N : ℕ) (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ)
     (D : HFGen →ₗ[ℝ] HFGen) (h : IsCCMDirac D) : RealEvenData ((Fin 4 × (Fin N × Fin N)) × Fin 32) :=
@@ -136,7 +136,7 @@ theorem fuzzyData_signs (N : ℕ) (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL
     (fuzzyData N L hL D h).ε = -1 ∧ (fuzzyData N L hL D h).ε' = 1 ∧ (fuzzyData N L hL D h).ε'' = -1 := by
   simp [fuzzyData, RealEvenData.prod, baseData, fData]
 
-/-- ★★★ **Every point of the trainable fuzzy `(0,4) × F` model** — any `N`, any anti-Hermitian `L_μ`, any
+/-- **Every point of the trainable fuzzy `(0,4) × F` model** — any `N`, any anti-Hermitian `L_μ`, any
 `θ ∈ ℝ¹⁰` — is an even real spectral datum of KO-dimension 2. -/
 noncomputable def fuzzyModel (N : ℕ) (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ)
     (θ : Fin 10 → ℝ) : RealEvenData ((Fin 4 × (Fin N × Fin N)) × Fin 32) :=

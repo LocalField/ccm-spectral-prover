@@ -1,9 +1,9 @@
 import CCM.NCG.DiracFamily
 
 /-!
-# The authority's real coordinates, operators from sparse data, and the CCM subspace
+# Real coordinates, operators from sparse data, and the CCM subspace
 
-Harness link 1 (`harness/README.md`). The model stores its basis as 64×64 integer matrices in the real
+The model stores its basis as 64×64 integer matrices in the real
 coordinates of `computations/` (`admissible_basis_ccm.npz`). This file fixes those coordinates in Lean,
 turns sparse `(row, column, value)` data into an operator on `HFGen` (`opOfTriples`), and proves that
 `IsCCMDirac` is closed under real linear combinations (`IsCCMDirac.sum`). The generated file
@@ -152,7 +152,7 @@ theorem IsCCMDirac.sum {ι : Type*} (s : Finset ι) (c : ι → ℝ) (D : ι →
     exact ((h i (Finset.mem_insert_self i s)).smul (c i)).add
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-/-! ## §3  Bridge to the existing KO structures -/
+/-! ## §3  The KO structures -/
 
 /-- Every CCM Dirac operator carries the KO-6 sign data of `CCMDirac.lean` against `Γm`. -/
 theorem IsCCMDirac.isKOSigns {D : HFGen →ₗ[ℝ] HFGen} (h : IsCCMDirac D) :

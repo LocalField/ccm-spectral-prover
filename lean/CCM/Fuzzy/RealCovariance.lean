@@ -1,7 +1,7 @@
 import CCM.Fuzzy.RealForm
 
 /-!
-# Gauge and Higgs covariance of the real form (link 5)
+# Gauge and Higgs covariance of the real form
 
 The complex model's `vac_gauge_covariance` and `vac_higgs_covariance` only say that the transformed fields stay in
 the **complex** carrier. The real form needs its own statements. Both come from the generic theorems
@@ -72,7 +72,7 @@ theorem realAlg_le {x : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) ×
   | add x y _ _ hx hy => exact Submodule.add_mem _ hx hy
   | smul r x _ hx => exact Submodule.smul_of_tower_mem _ r hx
 
-/-- ★ **The real carrier `M_N(ℝ) ⊗ π_F(A_F)` as a `*`-subalgebra.** -/
+/-- **The real carrier `M_N(ℝ) ⊗ π_F(A_F)` as a `*`-subalgebra.** -/
 noncomputable def realAlgStar (N : ℕ) :
     StarSubalgebra ℝ (Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) where
   carrier := realAlg N
@@ -83,7 +83,7 @@ noncomputable def realAlgStar (N : ℕ) :
   algebraMap_mem' r := by rw [Algebra.algebraMap_eq_smul_one]; exact (realAlg N).smul_mem r realAlg_one
   star_mem' hx := by rw [star_eq_conjTranspose]; exact realAlg_conjTranspose hx
 
-/-- ★ **Real `L` gives real commutators**: `[ad(L_μ) ⊗ 1, L(n) ⊗ π_F(b)] = L([L_μ, n]) ⊗ π_F(b)` with `[L_μ, n]` real. -/
+/-- **Real `L` gives real commutators**: `[ad(L_μ) ⊗ 1, L(n) ⊗ π_F(b)] = L([L_μ, n]) ⊗ π_F(b)` with `[L_μ, n]` real. -/
 theorem vacNab_comm_rc (Lr : Fin 4 → Matrix (Fin N) (Fin N) ℝ) (μ : Fin 4) (n : Matrix (Fin N) (Fin N) ℝ)
     (b : AFinite) :
     vacNab (realL Lr) μ * pM (rc n) b - pM (rc n) b * vacNab (realL Lr) μ = pM (rc (Lr μ * n - n * Lr μ)) b := by
@@ -114,7 +114,7 @@ section Real
 variable (Lr : Fin 4 → Matrix (Fin N) (Fin N) ℝ) (hLr : ∀ μ, (Lr μ)ᵀ = -Lr μ)
 
 include hLr in
-/-- ★★ **Gauge covariance of the real form.** For a unitary `u` of the real carrier and `A` in it,
+/-- **Gauge covariance of the real form.** For a unitary `u` of the real carrier and `A` in it,
 `A′ = uAu* + u[∇⁰_μ, u*]` is again in the **real** carrier, anti-Hermitian when `A` is. -/
 theorem real_gauge_covariance (μ : Fin 4) {u A : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ}
     (hu : u ∈ realAlg N) (hU : u * uᴴ = 1) (hA : A ∈ realAlg N) :
@@ -127,7 +127,7 @@ theorem real_gauge_covariance (μ : Fin 4) {u A : Matrix ((Fin N × Fin N) × Fi
 /-- The real Higgs carrier `span_ℝ {x[Φ⁰, y] : x, y ∈ M_N(ℝ) ⊗ π_F(A_F)}`. -/
 noncomputable def higgsReal (N : ℕ) (D : HFGen →ₗ[ℝ] HFGen) := higgsSpan (realAlgStar N) D
 
-/-- ★★ **Higgs covariance of the real form.** `H′ = uHu* + u[Φ⁰, u*]` stays in the real Higgs carrier. -/
+/-- **Higgs covariance of the real form.** `H′ = uHu* + u[Φ⁰, u*]` stays in the real Higgs carrier. -/
 theorem real_higgs_covariance {D : HFGen →ₗ[ℝ] HFGen} (h : IsCCMDirac D)
     {u H : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hu : u ∈ realAlg N) (hU : u * uᴴ = 1)
     (hH : H ∈ higgsReal N D) :
@@ -137,7 +137,7 @@ theorem real_higgs_covariance {D : HFGen →ₗ[ℝ] HFGen} (h : IsCCMDirac D)
   higgs_covariance_sub h (realAlgStar N) (fun _ hx => realAlg_le hx) hu hU hH
 
 include hLr in
-/-- ★★★ **Gauge covariance of the whole real-form `D_A`.** -/
+/-- **Gauge covariance of the whole real-form `D_A`.** -/
 theorem real_DA_gauge_covariance {D : HFGen →ₗ[ℝ] HFGen} (h : IsCCMDirac D)
     {u : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hu : u ∈ realAlg N) (hU : u * uᴴ = 1)
     (A : Fin 4 → Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) (hA : ∀ μ, A μ ∈ realAlg N)

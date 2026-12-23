@@ -2,25 +2,21 @@ import CCM.NCG.PeelRank
 import Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup
 import Mathlib.Data.Matrix.Block
 
-/-! # The projection monoid `V(A)` and `K₀(A)` for a star ring (stage P)
+/-! # The projection monoid `V(A)` and `K₀(A)` for a star ring
 
-Stage P of `Formalization/References/k0_AF_generators_design.md` (agent-workspace; Brody's go 12-19).
-
-**Definitions, after Rørdam–Larsen–Laustsen** (*An Introduction to K-Theory for C\*-Algebras*, Ch. 2–3,
-chapter level): projections over `A` at finite levels; `p ~₀ q` through a rectangular `v` with `p = v* v`,
+**Definitions, after Rørdam–Larsen–Laustsen** (*An Introduction to K-Theory for C\*-Algebras*, Ch. 2–3): projections
+over `A` at finite levels; `p ~₀ q` through a rectangular `v` with `p = v* v`,
 `q = v v*`; `D(A)` with `⊕`; `K₀(A)` its Grothendieck group.
-* `Proj A`: a projection `p ∈ M_ι(A)` at a finite level `ι`. **Deviation from the design sketch:** the level is
+* `Proj A`: a projection `p ∈ M_ι(A)` at a finite level `ι`. The level is
   an arbitrary finite type, not `Fin k`, so `⊕` is `fromBlocks` over `ι₁ ⊕ ι₂` with no `finSumFinEquiv`
-  reindexing. The objects are the same up to the canonical reindex; the change removes the plumbing the
-  design named as the main friction.
+  reindexing. The objects are the same up to reindexing.
 * `Proj.Rel` (rectangular MvN), an equivalence (`refl`, `symm`, `trans`); `VMon A := Quotient`.
 * `Proj.sum` (`fromBlocks P 0 0 Q`), `Proj.Rel.sum` (well defined); `Proj.Rel.of_eq_submatrix` (reindexing
   along an equivalence keeps the class), which gives associativity, the zero laws and commutativity.
-* `AddCommMonoid (VMon A)`; `K0 A := Algebra.GrothendieckAddGroup (VMon A)` (at the pin).
+* `AddCommMonoid (VMon A)`; `K0 A := Algebra.GrothendieckAddGroup (VMon A)`.
 * `Proj.ofElem` (level one) and `ofElem_rel_iff`: at level one the relation is `KOClasses.MvN`.
 
-Standard axioms or fewer, no `sorry`. Cancellativity of `VMon` is not proved in general; stage A proves
-`V(A_F) ≃+ ℕ³`.
+Cancellativity of `VMon` is not proved in general; `K0AF.lean` proves `V(A_F) ≃+ ℕ³`.
 -/
 
 open Matrix

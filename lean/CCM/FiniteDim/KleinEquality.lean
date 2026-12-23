@@ -1,41 +1,30 @@
 import CCM.FiniteDim.KleinInequality
 
-/-! # KleinEquality — the equality case of Klein's inequality (Layer U, session S3b)
+/-! # KleinEquality — the equality case of Klein's inequality
 
-Design: `Formalization/Concept_Maps/FiniteDim_TomitaUmegaki_Map.md` §2 U1, discharging the `[D]`
-deferral recorded there (:444) and in `Prover_Job_Board` (:102, "Equality case `[D]` as planned").
-
-**What this file is for.** `freeEnergy_le_of_state` (S3) proves the Gibbs variational principle
-`F_β ≤ E(ρ) − T·S_vN(ρ)` for every state — a proved *lower bound*, attained at `ρ_β`. It does
-not say `ρ_β` is the *only* state attaining it, and its docstring defers that: "uniqueness of the
-minimizer is the equality case of Klein, deferred with it." An objective whose minimiser is not
-pinned does not pin anything downstream, so the deferral is discharged here:
+`freeEnergy_le_of_state` (`KleinInequality.lean`) proves the Gibbs variational principle
+`F_β ≤ E(ρ) − T·S_vN(ρ)` for every state — a *lower bound*, attained at `ρ_β`. This file proves that
+`ρ_β` is the *only* state attaining it:
 
 * `umegaki_eq_zero_iff` — `S(ρ‖σ) = 0 ↔ ρ = σ` for states;
 * `freeEnergy_eq_iff_gibbs` — the free-energy functional attains `F_β` **exactly** at `gibbs hH β`.
 
-**The route, and why it is shorter than S3's docstring predicted.** S3 guessed the equality case
-would need "the equality case of `log x ≤ x − 1` propagated back through the double sum and the
-kernel, which is a strictly harder argument than the inequality." Propagating back through the
-*kernel* is the part that is avoided. Two ingredients:
+**The route.** Two ingredients:
 
-1. **Strictify the scalar step only.** S3 used `Real.log_le_sub_one_of_pos`; the strict form
-   `Real.log_lt_sub_one_of_pos (hx1 : 0 < x) (hx2 : x ≠ 1) : log x < x − 1` is upstream at the
-   pin (`Mathlib/Analysis/SpecialFunctions/Log/Basic.lean:247`) — keyed `lt` rather than `le`,
-   which is the only reason it reads as absent. So `S(ρ‖σ) = 0` forces, entrywise,
-   `Dᵢⱼ = 0 ∨ pᵢ = qⱼ` (`umegaki_eq_kernel_sum` + `Finset.sum_eq_zero_iff_of_nonneg`).
+1. **Strictify the scalar step only.** `KleinInequality.lean` uses `Real.log_le_sub_one_of_pos`; the
+   strict form is `Real.log_lt_sub_one_of_pos (hx1 : 0 < x) (hx2 : x ≠ 1) : log x < x − 1`. So
+   `S(ρ‖σ) = 0` forces, entrywise, `Dᵢⱼ = 0 ∨ pᵢ = qⱼ` (`umegaki_eq_kernel_sum` +
+   `Finset.sum_eq_zero_iff_of_nonneg`).
 
-2. **Cash that out in the Hilbert–Schmidt norm, not in the eigenbasis.** The same two-eigenbasis
-   expansion S3 already built (`trace_cfc_mul_cfc`) gives
-   `Tr((ρ−σ)²) = ∑ᵢⱼ Dᵢⱼ (pᵢ − qⱼ)²` (`trace_sub_sq_eq_kernel_sum`) — the *same* kernel, the
-   *same* marginals. Every term of that sum is killed by (1), so `Tr((ρ−σ)ᴴ(ρ−σ)) = 0` and
-   `Matrix.trace_conjTranspose_mul_self_eq_zero_iff` finishes. No spectral-theorem surgery, no
-   degenerate-eigenvalue case split: the degeneracy that makes the eigenbasis argument awkward is
-   invisible to the Frobenius norm.
+2. **Use that in the Hilbert–Schmidt norm, not in the eigenbasis.** The two-eigenbasis
+   expansion `trace_cfc_mul_cfc` gives `Tr((ρ−σ)²) = ∑ᵢⱼ Dᵢⱼ (pᵢ − qⱼ)²`
+   (`trace_sub_sq_eq_kernel_sum`) — the *same* kernel, the *same* marginals. Every term of that sum
+   is killed by (1), so `Tr((ρ−σ)ᴴ(ρ−σ)) = 0` and `Matrix.trace_conjTranspose_mul_self_eq_zero_iff`
+   finishes. There is no case split on degenerate eigenvalues: the degeneracy that makes the
+   eigenbasis argument awkward is invisible to the Frobenius norm.
 
-`[G]` Non-vacuity: the hypotheses are the same ones `umegaki_gibbs_nonneg` already exhibits
-in-tree, and `freeEnergy_eq_iff_gibbs`'s forward direction is witnessed by `gibbs_free_energy_eq`
-(the Gibbs state does attain the bound), so neither statement is satisfiable by an empty class.
+Non-vacuity: the hypotheses are the ones `umegaki_gibbs_nonneg` exhibits, and
+`freeEnergy_eq_at_gibbs` shows that the Gibbs state attains the bound.
 -/
 
 namespace Compatibility.FiniteDim
@@ -45,10 +34,9 @@ open scoped ComplexOrder MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-! ## 1. The scalar core, strictified
+/-! ## 1. The strict scalar inequality
 
-S3's `sub_le_mul_log_sub_log` with `≤` replaced by `<` off the diagonal. This is the whole of the
-new analysis in this file; everything after it is bookkeeping already built in S3. -/
+`sub_le_mul_log_sub_log` with `≤` replaced by `<` off the diagonal. -/
 
 /-- **Strict scalar Gibbs inequality**: `p − q < p(log p − log q)` whenever `p ≠ q`. The strict
 companion of `sub_le_mul_log_sub_log`, from `Real.log_lt_sub_one_of_pos` at `x = q/p`. -/
@@ -65,7 +53,7 @@ theorem sub_lt_mul_log_sub_log {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hne : p �
   linarith
 
 /-- The **Gibbs discrepancy** `φ(p,q) = p(log p − log q) − (p − q)` is nonnegative, and vanishes
-exactly on the diagonal. The `0 ≤` half is S3's `sub_le_mul_log_sub_log`; the `= 0 → p = q` half
+exactly on the diagonal. The `0 ≤` half is `sub_le_mul_log_sub_log`; the `= 0 → p = q` half
 is the strict lemma above. -/
 theorem gibbsDiscrepancy_eq_zero_iff {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
     p * (Real.log p - Real.log q) - (p - q) = 0 ↔ p = q := by
@@ -85,11 +73,10 @@ theorem gibbsDiscrepancy_nonneg {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
 
 /-! ## 2. Two spectral bookkeeping lemmas
 
-Both are re-expressions of objects S3 already built: the eigenvalue marginal, and the divergence
+The eigenvalue marginal, and the divergence
 as a kernel-weighted sum of discrepancies. -/
 
-/-- A state's eigenvalues sum to one. (Extracted from the body of `umegaki_nonneg`, where it was
-proved inline twice.) -/
+/-- A state's eigenvalues sum to one. -/
 theorem sum_eigenvalues_eq_one {ρ : Matrix n n ℂ} (hρ : ρ.IsHermitian) (hρtr : ρ.trace = 1) :
     ∑ i, hρ.eigenvalues i = 1 := by
   have h := hρ.trace_eq_sum_eigenvalues (𝕜 := ℂ)
@@ -101,8 +88,7 @@ theorem sum_eigenvalues_eq_one {ρ : Matrix n n ℂ} (hρ : ρ.IsHermitian) (hρ
 /-- **The divergence as a kernel-weighted sum of discrepancies**:
 `S(ρ‖σ) = ∑ᵢⱼ Dᵢⱼ · φ(pᵢ, qⱼ)`.
 
-This is S3's `umegaki_nonneg` proof with the inequality removed — the *identity* that its `hle`
-step bounded. Isolating it is what makes the equality case mechanical: the summand is a product
+This is the identity behind the proof of `umegaki_nonneg`. It makes the equality case mechanical: the summand is a product
 of two nonnegative factors, so `S = 0` forces each product to vanish. -/
 theorem umegaki_eq_kernel_sum {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ.PosDef)
     (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) :
@@ -249,13 +235,8 @@ theorem umegaki_eq_zero_iff {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ
 /-- **The Gibbs state is the unique minimiser of the free energy.**
 
 `freeEnergy_le_of_state` gives `F_β ≤ E(ρ) − T·S_vN(ρ)` for every state; this says equality holds
-*exactly* at `ρ = ρ_β`. That upgrades the variational principle from a proved lower bound to a
-proved **argmin**, which is what any downstream use of "minimise the free energy" needs in order
-to pin a state rather than merely bound a number.
-
-Discharges the `[D]` on `freeEnergy_le_of_state` ("uniqueness of the minimizer is the equality
-case of Klein, deferred with it") and the ledger rows at `Prover_Job_Board:102` /
-`FiniteDim_TomitaUmegaki_Map:444`. -/
+*exactly* at `ρ = ρ_β`. That upgrades the variational principle from a lower bound to an
+**argmin**: minimising the free energy determines the state, not only the value. -/
 theorem freeEnergy_eq_iff_gibbs [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) {β : ℝ}
     (hβ : 0 < β) {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (hρtr : ρ.trace = 1) :
     energy ρ H - (1 / β) * vnEntropy ρ = freeEnergy hH β ↔ ρ = gibbs hH β := by
@@ -269,9 +250,8 @@ theorem freeEnergy_eq_iff_gibbs [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHerm
     field_simp at h ⊢
     linarith
 
-/-- **Non-vacuity `[G]`.** The minimiser exists: `gibbs hH β` itself attains the bound. Without
-this, `freeEnergy_eq_iff_gibbs` would be an iff between two conditions that might both be empty —
-the `order_zero_general` failure mode. `gibbs_free_energy_eq` (S2) supplies the witness. -/
+/-- **Non-vacuity.** The minimiser exists: `gibbs hH β` itself attains the bound
+(`gibbs_free_energy_eq`), so the two sides of `freeEnergy_eq_iff_gibbs` are not both empty. -/
 theorem freeEnergy_eq_at_gibbs [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) {β : ℝ}
     (hβ : 0 < β) :
     energy (gibbs hH β) H - (1 / β) * vnEntropy (gibbs hH β) = freeEnergy hH β :=

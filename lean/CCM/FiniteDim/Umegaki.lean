@@ -1,32 +1,23 @@
 import CCM.FiniteDim.MatrixLog
 
-/-! # Umegaki — relative entropy at finite dimension (Layer U, session S2)
-
-Design: `Formalization/Concept_Maps/FiniteDim_TomitaUmegaki_Map.md` §2, rev 3.
+/-! # Umegaki — relative entropy at finite dimension
 
 At finite dimension Araki's relative entropy collapses to Umegaki's formula
 `S(ρ‖σ) = Tr ρ (log ρ − log σ)` — a trace of matrices, no relative modular operator, no
-unbounded `log Δ`. This file defines it, discharges the realness hygiene that makes the `.re`
-honest, and proves the **free-energy identity**
+unbounded `log Δ`. This file defines it, shows that the trace is real (so that taking `.re` loses
+nothing), and proves the **free-energy identity**
 
-`S(ρ‖ρ_β) = β·(E(ρ) − F_β) − S_vN(ρ)`,
+`S(ρ‖ρ_β) = β·(E(ρ) − F_β) − S_vN(ρ)`:
 
-which is the statement the `FiniteSpectral` → thermodynamic-limit story quotes: the divergence
-from equilibrium *is* the free-energy excess. Its whole content is `MatrixLog.matLog_gibbs`
-(`log ρ_β` affine in `H`); everything else is trace linearity.
+the divergence from equilibrium *is* the free-energy excess. Its whole content is
+`MatrixLog.matLog_gibbs` (`log ρ_β` affine in `H`); everything else is trace linearity.
 
-Convention (as in `MatrixLog`, deviating from the map's §2 sketch): `umegaki` takes bare
-matrices, with `PosDef`/`IsHermitian`/trace hypotheses threaded through the *theorems* rather
-than baked into the definition — the S1 style (`trace_kms` takes `IsUnit ρ.det`, not a bundled
-state). This keeps `umegaki ρ σ` a plain `ℝ`-valued function, so it can appear in inequalities
-without transporting proofs.
+Convention (as in `MatrixLog`): `umegaki` takes bare matrices, with `PosDef`/`IsHermitian`/trace
+hypotheses threaded through the *theorems* rather than baked into the definition. This keeps
+`umegaki ρ σ` a plain `ℝ`-valued function, so it can appear in inequalities without transporting
+proofs.
 
-Not proved *here*: **unitary covariance** `S(UρU*‖UσU*) = S(ρ‖σ)` — see
-`Compatibility.FiniteDim.Covariance`, where it is proved. It was briefly logged as a named
-`[∥]` obstacle on the grounds that Mathlib v4.29 lacks naturality of the calculus along a
-star-algebra map; that was a **search failure, not a gap** — `StarAlgHomClass.map_cfc` is in
-`Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unique`, in the general
-(continuous star hom, `spectrum ⊆` transport) form. `umegaki_nonneg` (Klein) is S3.
+Nonnegativity (Klein's inequality) is in `KleinInequality.lean`.
 -/
 
 namespace Compatibility.FiniteDim
@@ -36,11 +27,10 @@ open scoped ComplexOrder MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-! ## Realness hygiene `[G]`
+/-! ## The trace is real
 
-`umegaki` takes a real part. That is only honest if the imaginary part vanishes — otherwise
-`.re` silently discards content. It does vanish: the trace of a product of two Hermitian
-matrices is real. -/
+`umegaki` takes a real part. That loses nothing, because the imaginary part vanishes: the trace of a
+product of two Hermitian matrices is real. -/
 
 omit [DecidableEq n] in
 /-- The trace of a product of Hermitian matrices is real. -/
@@ -59,8 +49,8 @@ theorem trace_mul_eq_ofReal {A B : Matrix n n ℂ} (hA : A.IsHermitian) (hB : B.
 
 /-! ## The Umegaki divergence and its thermodynamic companions -/
 
-/-- **Umegaki relative entropy** `S(ρ‖σ) = Tr ρ(log ρ − log σ)`. The real part is a definition,
-not a hope: see `umegaki_eq_trace`. -/
+/-- **Umegaki relative entropy** `S(ρ‖σ) = Tr ρ(log ρ − log σ)`. The real part loses nothing:
+see `umegaki_eq_trace`. -/
 noncomputable def umegaki (ρ σ : Matrix n n ℂ) : ℝ :=
   ((ρ * (matLog ρ - matLog σ)).trace).re
 
@@ -70,8 +60,7 @@ noncomputable def vnEntropy (ρ : Matrix n n ℂ) : ℝ := -((ρ * matLog ρ).tr
 /-- **Mean energy** `E(ρ) = Tr ρH`. -/
 noncomputable def energy (ρ H : Matrix n n ℂ) : ℝ := ((ρ * H).trace).re
 
-/-- **Free energy** `F_β = −(1/β)·log Z(β)` — the quantity whose `β → ∞` limit is the
-ground energy, and (at the Lehmer instance of §8) whose limit is `log M(lehmerPoly)`. -/
+/-- **Free energy** `F_β = −(1/β)·log Z(β)`. -/
 noncomputable def freeEnergy {H : Matrix n n ℂ} (hH : H.IsHermitian) (β : ℝ) : ℝ :=
   -(1 / β) * Real.log (Z hH β)
 
@@ -87,9 +76,8 @@ theorem umegaki_eq_trace {ρ σ : Matrix n n ℂ} (hρ : ρ.IsHermitian) :
 
 /-- **`S(ρ‖ρ_β) = β·(E(ρ) − F_β) − S_vN(ρ)`.**
 
-The divergence of a state from equilibrium is exactly its free-energy excess. This is the
-finite-dimensional, fully constructed version of the statement the thermodynamic-limit story
-quotes: `Z` (hence `F_β`) is the `Gibbs.lean` partition function, `E` and `S_vN` are traces
+The divergence of a state from equilibrium is exactly its free-energy excess. Here `Z` (hence `F_β`) is the
+`Gibbs.lean` partition function, `E` and `S_vN` are traces
 against the same `ρ`, and the only input is that `log ρ_β` is affine in `H`
 (`MatrixLog.matLog_gibbs`).
 

@@ -3,21 +3,21 @@ import CCM.NCG.Krajewski
 /-!
 # Unimodularity and hypercharge on the Krajewski nodes of `F`, one generation
 
-**Prediction (written before this file).** In the `U(1)` direction `X = (iα, 0, iβ·1₃)` of `𝔲(A_F)`, the complex trace
+In the `U(1)` direction `X = (iα, 0, iβ·1₃)` of `𝔲(A_F)`, the complex trace
 of `π(X)` on `H_F` is `4i(α + 3β)`, so unimodularity forces `β = −α/3`. The adjoint generator `π(X) − π°(X)` (the
 derivative of `u ↦ π(u) J π(u) J⁻¹ = π(u) π°(u*)`, with `X* = −X`) then acts on the six particle nodes by
 `iα · (−1, 1/3, 0, −2, 4/3, −2/3)`: the Standard Model hypercharges `Y` (normalisation `Q = T₃ + Y/2`) of lepton-L,
-quark-L, `ν_R`, `e_R`, `u_R`, `d_R`. Antiparticle nodes carry the negatives. Refuting test: any other ratio.
+quark-L, `ν_R`, `e_R`, `u_R`, `d_R`. Antiparticle nodes carry the negatives.
 
 * `traceH_eq`: the complex trace of `π(a)` on `H_F` is `4 tr π_weak(a) + 4 tr π_colour(a)`.
-* ★ `unimodular_iff`: `tr_{H_F} π(X) = 0 ↔ β = −α/3`.
-* ★ `adGen_nodeP`, `adGen_nodePbar`: on the unimodular direction, node `k` has charge `α · hyp k`, antiparticle
+* `unimodular_iff`: `tr_{H_F} π(X) = 0 ↔ β = −α/3`.
+* `adGen_nodeP`, `adGen_nodePbar`: on the unimodular direction, node `k` has charge `α · hyp k`, antiparticle
   `−α · hyp k`, with `hyp = (−1, 1/3, 0, −2, 4/3, −2/3)`.
 * `charges_prop_hyp_iff` (vacuity witness): the node charges at `(α, β)` are proportional to `hyp`
   iff `β = −α/3`. Without unimodularity they are not the Standard Model's: at `β = 0`, quark-L has charge `0`.
 
 Scope: the Lie-algebra `U(1)` direction only. The `SU(2)` and `SU(3)` parts are traceless and do not enter. The
-group-level statement, `SU(A_F)` ≅ `U(1) × SU(2) × SU(3)` modulo a finite group, is not built here.
+group-level statement is in `GaugeGroup.lean`.
 -/
 
 namespace Compatibility.NCG
@@ -44,7 +44,7 @@ theorem traceH_eq (a : AFinite) : traceH a = 4 * (piWeak a).trace + 4 * (piColou
     Matrix.trace_one, Fintype.card_fin]
   push_cast; ring
 
-/-- ★ **Unimodularity fixes the `U(1)` direction**: `tr_{H_F} π(X) = 0` iff `β = −α/3`. -/
+/-- **Unimodularity fixes the `U(1)` direction**: `tr_{H_F} π(X) = 0` iff `β = −α/3`. -/
 theorem unimodular_iff (α β : ℝ) : traceH (u1Gen α β) = 0 ↔ β = -α / 3 := by
   rw [traceH_eq]
   have h : 4 * (piWeak (u1Gen α β)).trace + 4 * (piColour (u1Gen α β)).trace
@@ -115,12 +115,12 @@ theorem lq_sub_rq_unimodular (α : ℝ) (k : Fin 6) :
     lq α k - rq α (-α / 3) k = ((α * hyp k : ℝ) : ℂ) * Complex.I := by
   fin_cases k <;> simp [lq, rq, hyp] <;> push_cast <;> ring
 
-/-- ★ **Hypercharge**: on the unimodular `U(1)` direction, particle node `k` has charge `α · hyp k`. -/
+/-- **Hypercharge**: on the unimodular `U(1)` direction, particle node `k` has charge `α · hyp k`. -/
 theorem adGen_nodeP (α : ℝ) (k : Fin 6) (p : HFGen) :
     adGen (u1Gen α (-α / 3)) (nodeP k p) = (((α * hyp k : ℝ) : ℂ) * Complex.I) • nodeP k p := by
   rw [adGen_u1_nodeP, lq_sub_rq_unimodular]
 
-/-- ★ Antiparticle node `k̄` has the opposite charge. -/
+/-- Antiparticle node `k̄` has the opposite charge. -/
 theorem adGen_nodePbar (α : ℝ) (k : Fin 6) (p : HFGen) :
     adGen (u1Gen α (-α / 3)) (nodePbar k p) = (-(((α * hyp k : ℝ) : ℂ) * Complex.I)) • nodePbar k p := by
   rw [adGen_u1_nodePbar, ← neg_sub, lq_sub_rq_unimodular]
@@ -133,7 +133,7 @@ def charge (α β : ℝ) : Fin 6 → ℝ := ![-α, -β, 0, -2 * α, α - β, -α
 theorem lq_sub_rq (α β : ℝ) (k : Fin 6) : lq α k - rq α β k = (charge α β k : ℂ) * Complex.I := by
   fin_cases k <;> simp [lq, rq, charge] <;> push_cast <;> ring
 
-/-- `[VW]` The charges are proportional to the Standard Model's iff `β = −α/3`. -/
+/-- The charges are proportional to the Standard Model's iff `β = −α/3`. -/
 theorem charges_prop_hyp_iff {α β : ℝ} : (∃ c : ℝ, ∀ k, charge α β k = c * hyp k) ↔ β = -α / 3 := by
   constructor
   · rintro ⟨c, hc⟩

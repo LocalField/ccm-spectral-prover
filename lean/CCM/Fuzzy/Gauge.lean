@@ -1,7 +1,7 @@
 import CCM.Fuzzy.Fluct
 
 /-!
-# Gauge covariance of the fuzzy `(0,4) × F` model (link 5, `§11 P4`)
+# Gauge covariance of the fuzzy `(0,4) × F` model
 
 A gauge transformation is `U = u · JuJ⁻¹` with `u` unitary in the algebra. `fuzzy.py` checks numerically that it maps
 `∇_μ = ad(L_μ) + A_μ + J A_μ J⁻¹` to a field of the same form, with `A_μ` staying in the carrier, and that the
@@ -12,8 +12,8 @@ Yang–Mills term is invariant.
   `U (δ + A + JAJ⁻¹) U* = δ + A′ + JA′J⁻¹` with `A′ = uAu* + u[δ, u*]`.
 * `vac_gauge_covariance`: the model instance. The fiber algebra is `fiberAlg N = span {L(m) ⊗ π_F(a)}`, the gauge
   carrier, a `*`-algebra (`fiberAlg_star`, from `piF_star`). For any unitary `u ∈ fiberAlg` and `A ∈ fiberAlg`, the
-  transformed field again has `A′ ∈ fiberAlg`, anti-Hermitian when `A` is. `exp X ∈ fiberAlg` is **not** proved:
-  `fuzzy.py`'s sampling `u = exp(X)` is a numerical bridge to this theorem.
+  transformed field again has `A′ ∈ fiberAlg`, anti-Hermitian when `A` is. `exp X ∈ fiberAlg` is not proved here:
+  `fuzzy.py`'s sampling `u = exp(X)` is covered in `ModelBridge.lean`.
 * `vac_higgs_covariance`: the same for the Higgs, with carrier `higgsAlg N D = span {x[Φ⁰, y] : x, y ∈ fiberAlg}`.
 * `vac_DA_gauge_covariance`: both at once, on the whole Clifford-form `D_A`.
 * `ym_gauge_invariant`: the Yang–Mills term is invariant under any unitary conjugation of the `∇_μ`, and
@@ -49,7 +49,7 @@ theorem jc_smul (c : ℂ) (A : Matrix ι ι ℂ) : X.jc (c • A) = star c • X
   simp only [jc, conjM_smul, Matrix.smul_mul, Matrix.mul_smul]
 end RealEvenData
 
-/-- ★ **Gauge covariance.** `U = u · JuJ⁻¹` maps `δ + A + JAJ⁻¹` to `δ + A′ + JA′J⁻¹`, `A′ = uAu* + u[δ, u*]`. -/
+/-- **Gauge covariance.** `U = u · JuJ⁻¹` maps `δ + A + JAJ⁻¹` to `δ + A′ + JA′J⁻¹`, `A′ = uAu* + u[δ, u*]`. -/
 theorem gauge_covariance (X : RealEvenData ι) {δ u A : Matrix ι ι ℂ} (hU : u * uᴴ = 1) (hδJ : X.jc δ = δ)
     (huv : Commute u (X.jc u)) (huvh : Commute u (X.jc uᴴ)) (hδ1 : Commute (δ * u - u * δ) (X.jc uᴴ))
     (hAv : Commute A (X.jc u)) (huA : Commute u (X.jc A)) :
@@ -103,7 +103,7 @@ theorem curv_conj {W : Matrix κ κ ℂ} (hW : Wᴴ * W = 1) (nab : Fin 4 → Ma
   have c : ∀ Z : Matrix κ κ ℂ, Wᴴ * (W * Z) = Z := fun Z => by rw [← Matrix.mul_assoc, hW, Matrix.one_mul]
   simp only [curv, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, c]
 
-/-- ★ **The Yang–Mills term is gauge invariant** (any unitary conjugation of the `∇_μ`). -/
+/-- **The Yang–Mills term is gauge invariant** (any unitary conjugation of the `∇_μ`). -/
 theorem ym_gauge_invariant {W : Matrix κ κ ℂ} (hW : Wᴴ * W = 1) (nab : Fin 4 → Matrix κ κ ℂ) :
     ymSum (fun μ ν => nsq (curv (fun μ => W * nab μ * Wᴴ) μ ν)) = ymSum (fun μ ν => nsq (curv nab μ ν)) := by
   simp only [curv_conj hW, nsq_conj hW]
@@ -169,7 +169,7 @@ theorem dc_bimodL_star (a : AFinite) (u v : Fin 32) :
   show ccoef v (bimodLCCM (star a) (cu u)) = star (ccoef u (bimodLCCM a (cu v)))
   rw [← frobPairGen_cu_left, ← frobPairGen_cu_left, ← bimodLCCM_adjoint, frobPairGen_conj_symm]
 
-/-- ★ **`π_F(a*) = π_F(a)*`** as complex matrices. -/
+/-- **`π_F(a*) = π_F(a)*`** as complex matrices. -/
 theorem piF_star (a : AFinite) : piF (star a) = (piF a)ᴴ := by
   ext v u
   simp only [piF, fmat, conjTranspose_apply]
@@ -178,7 +178,7 @@ theorem piF_star (a : AFinite) : piF (star a) = (piF a)ᴴ := by
 theorem pM_conjTranspose (m : Matrix (Fin N) (Fin N) ℂ) (a : AFinite) : (pM m a)ᴴ = pM mᴴ (star a) := by
   rw [pM, pM, conjTranspose_kronecker, conjTranspose_kronecker, conjTranspose_one, piF_star]
 
-/-- ★ **The carrier is closed under `*`.** -/
+/-- **The carrier is closed under `*`.** -/
 theorem fiberAlg_star {x : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hx : x ∈ fiberAlg N) :
     xᴴ ∈ fiberAlg N := by
   induction hx using Submodule.span_induction with
@@ -299,7 +299,7 @@ theorem StarSubalgebra.conjTranspose_mem' {x : Matrix ((Fin N × Fin N) × Fin 3
     (hx : x ∈ S) : xᴴ ∈ S := by
   have := star_mem hx; rwa [star_eq_conjTranspose] at this
 
-/-- ★★ **Gauge covariance on any `*`-subalgebra `S` of the carrier** that is closed under `[∇⁰_μ, ·]`. For a unitary
+/-- **Gauge covariance on any `*`-subalgebra `S` of the carrier** that is closed under `[∇⁰_μ, ·]`. For a unitary
 `u ∈ S` and `A ∈ S`: `U (∇⁰_μ + A + JAJ⁻¹) U* = ∇⁰_μ + A′ + JA′J⁻¹` with `A′ = uAu* + u[∇⁰_μ, u*] ∈ S`, anti-Hermitian
 when `A` is. The complex model is `S = fiberAlg` (`vac_gauge_covariance`); the real form is `S = realAlg`
 (`real_gauge_covariance`). -/
@@ -343,7 +343,7 @@ noncomputable def fiberAlgStar (N : ℕ) :
     exact (fiberAlg N).smul_of_tower_mem r (by rw [← pM_one_one]; exact pM_mem _ _)
   star_mem' hx := by rw [star_eq_conjTranspose]; exact fiberAlg_star hx
 
-/-- ★★ **`P4`: gauge covariance of the model**, the instance `S = fiberAlg` of `gauge_covariance_sub`. -/
+/-- **Gauge covariance of the model**, the instance `S = fiberAlg` of `gauge_covariance_sub`. -/
 theorem vac_gauge_covariance (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ) (μ : Fin 4)
     {u A : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hu : u ∈ fiberAlg N)
     (hU : u * uᴴ = 1) (hA : A ∈ fiberAlg N) :
@@ -470,7 +470,7 @@ theorem higgsSpan_conj_mem (hu : u ∈ S) {H : Matrix ((Fin N × Fin N) × Fin 3
   | smul r x _ hx => rw [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ r hx
 
 include h hS in
-/-- ★★ **Higgs covariance on any `*`-subalgebra `S` of the carrier.** For a unitary `u ∈ S` and `H` in `S`'s Higgs
+/-- **Higgs covariance on any `*`-subalgebra `S` of the carrier.** For a unitary `u ∈ S` and `H` in `S`'s Higgs
 carrier: `U (Φ⁰ + H + JHJ⁻¹) U* = Φ⁰ + H′ + JH′J⁻¹` with `H′ = uHu* + u[Φ⁰, u*]` in the same carrier, Hermitian when
 `H` is. -/
 theorem higgs_covariance_sub (hu : u ∈ S) (hU : u * uᴴ = 1)
@@ -518,7 +518,7 @@ theorem mem_higgsAlg_iff {H : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin
   · exact higgsSpan_le (fiberAlgStar N) (fun _ hx => hx)
 
 include h in
-/-- ★★ **Higgs covariance of the model**, the instance `S = fiberAlg` of `higgs_covariance_sub`. -/
+/-- **Higgs covariance of the model**, the instance `S = fiberAlg` of `higgs_covariance_sub`. -/
 theorem vac_higgs_covariance (hu : u ∈ fiberAlg N) (hU : u * uᴴ = 1)
     {H : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hH : H ∈ higgsAlg N D) :
     let H' := u * H * uᴴ + u * (vacPhi N D * uᴴ - uᴴ * vacPhi N D)
@@ -528,7 +528,7 @@ theorem vac_higgs_covariance (hu : u ∈ fiberAlg N) (hU : u * uᴴ = 1)
   exact ⟨e, mem_higgsAlg_iff.2 hm, hh⟩
 
 include h in
-/-- ★★★ **Gauge covariance of the whole fluctuated `D_A`.** A carrier unitary `u` maps the Clifford-form operator
+/-- **Gauge covariance of the whole fluctuated `D_A`.** A carrier unitary `u` maps the Clifford-form operator
 with `∇_μ = ad(L_μ) ⊗ 1 + A_μ + JA_μJ⁻¹` (`A_μ ∈ fiberAlg`) and `Φ = Φ⁰ + H + JHJ⁻¹` (`H ∈ higgsAlg`) to the operator of
 the same form with `A′_μ = uA_μu* + u[∇⁰_μ, u*]` and `H′ = uHu* + u[Φ⁰, u*]`. -/
 theorem vac_DA_gauge_covariance (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ) (hu : u ∈ fiberAlg N)
@@ -549,7 +549,7 @@ theorem vac_DA_gauge_covariance (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL :
   · exact (vac_higgs_covariance h hu hU hH).1
 
 include h in
-/-- ★★ **Order one for the whole fluctuated `D_A`**, with each `A_μ` anywhere in the carrier `fiberAlg` (not only an
+/-- **Order one for the whole fluctuated `D_A`**, with each `A_μ` anywhere in the carrier `fiberAlg` (not only an
 inner one-form, as in `fuzzyFluct_orderOne`) and `H ∈ higgsAlg`: `[[D_A, a], J b J⁻¹] = 0` for all `a, b ∈ fiberAlg`.
 Through `cliffD_orderOne`: the vacuum parts by `fiberAlg_orderOne_nab` and `fiberAlg_orderOne_phi`; `A_μ` and `H`
 commute with the opposite algebra (`fiberAlg_orderZero`, `higgs_commute_opp`); `a` commutes with `JA_μJ⁻¹` and

@@ -10,20 +10,19 @@ A Krajewski diagram records a real finite spectral triple combinatorially:
   sign and a `J`-partner;
 * **edges** are the blocks where the Dirac operator may be nonzero.
 
-This file builds the diagram of `F` on ccm's carrier (`HFGen = M₄(ℂ) × M₄(ℂ)`) from the operators themselves.
+This file builds the diagram of `F` on the carrier (`HFGen = M₄(ℂ) × M₄(ℂ)`) from the operators themselves.
 * **§1 Nodes.** `nodeP k` (particle node `k`) and `nodePbar k` (its antiparticle), with `k = 0` lepton-L,
-  `1` quark-L, `2` `ν_R`, `3` `e_R`, `4` `u_R`, `5` `d_R`. They sum to the identity (`sum_nodes`), and the moduli file's
-  phase symmetry is a scalar on each (`nodePhase_eq_sum`).
+  `1` quark-L, `2` `ν_R`, `3` `e_R`, `4` `u_R`, `5` `d_R`. They sum to the identity (`sum_nodes`), and the
+  phase symmetry of `Moduli.lean` is a scalar on each (`nodePhase_eq_sum`).
 * **§2 Labels.** The grading `Γm` is `+1` on left-handed particle nodes and `−1` on right-handed ones, and the opposite
   on antiparticle nodes (`gammaMixGen_nodeP`, `gammaMixGen_nodePbar`: KO-dimension 6, `J` anticommutes with `Γm`).
   `J` exchanges each node with its partner (`swapJ_nodeP`). On node `k`, `π(a)` sees only the summand `leftS k` of
   `a` and `π°(b)` only the summand `rightS k` of `b` (`bimodL_nodeP`, `bimodR_nodeP`).
 * **§3 The signed multiplicity matrix** `krajMult` (summands `ℂ, ℍ, M₃(ℂ)`): the signed count of nodes with left
   summand `ℓ` and right summand `r`. It is antisymmetric (KO 6) and equals `[[0,−1,−2],[1,0,1],[2,−1,0]]`.
-  ★ `pairMat_eq_weighted`: the K₀ intersection form `pairMat` (`KOPairing`, CCM 2006 Prop 2.29: the
+  `pairMat_eq_weighted`: the K₀ intersection form `pairMat` (`KOPairing`, CCM 2006 Prop 2.29: the
   operator pairing on the generators `e₁, e₂, f₃`) is `W · krajMult · W` with `W = diag(1, 2, 1)`. The `2` is the
-  complex rank of `e₂ = 1_ℍ` on its irreducible module `ℂ²`. `krajMult_ne_pairMat`: they are **not** equal, so
-  "the signed multiplicity matrix is `pairMat`" is false as a bare statement.
+  complex rank of `e₂ = 1_ℍ` on its irreducible module `ℂ²`. `krajMult_ne_pairMat`: they are **not** equal.
 * **§4 Edges.** `diracY_nodeP_*`: `D(Y)` maps each particle node into its neighbours only:
   lepton-L ↔ `ν_R` (`Y_ν`), lepton-L ↔ `e_R` (`Y_e`), quark-L ↔ `u_R` (`Y_u`), quark-L ↔ `d_R` (`Y_d`), and
   `ν_R` ↔ `ν̄_R` (`Y_R`, the only particle–antiparticle edge). Antiparticle edges are the `J`-mirrors
@@ -185,12 +184,12 @@ theorem krajMult_antisymm : krajMult.transpose = -krajMult := by
 irreducible module. -/
 def krajWeight : Matrix (Fin 3) (Fin 3) ℤ := Matrix.diagonal ![1, 2, 1]
 
-/-- ★ **The K₀ intersection form is the weighted signed multiplicity matrix.** -/
+/-- **The K₀ intersection form is the weighted signed multiplicity matrix.** -/
 theorem pairMat_eq_weighted : pairMat = krajWeight * krajMult * krajWeight := by
   rw [krajMult_eq]; ext l r; fin_cases l <;> fin_cases r <;>
     simp [pairMat, krajWeight, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply]
 
-/-- `[VW]` The bare identification fails: the weight `2` on `ℍ` is real. -/
+/-- The two matrices are not equal: the weight `2` on `ℍ` is needed. -/
 theorem krajMult_ne_pairMat : krajMult ≠ pairMat := by
   rw [krajMult_eq]; intro h
   have := congrFun (congrFun h 1) 0
@@ -271,7 +270,7 @@ theorem diracY_nodePbar (Y : Yukawa) (k : Fin 6) (p : HFGen) :
   have := LinearMap.congr_fun swapJ_mul_swapJ p
   simpa using this
 
-/-- ★ **Every Chamseddine–Connes–Marcolli Dirac operator on the carrier is supported on the diagram's edges**:
+/-- **Every Chamseddine–Connes–Marcolli Dirac operator on the carrier is supported on the diagram's edges**:
 it is some `D(Y)` (classification), so on each node it acts by the edge formulas above. -/
 theorem edges_of_isCCMDirac {D : HFGen →ₗ[ℝ] HFGen} (hD : IsCCMDirac D) : ∃ Y : Yukawa, D = diracY Y :=
   (isCCMDirac_iff D).mp hD

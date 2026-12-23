@@ -1,7 +1,7 @@
 import CCM.Fuzzy.Clifford
 
 /-!
-# The spectral action of a Clifford-form Dirac operator splits into sectors (link 5, `§11 P3`)
+# The spectral action of a Clifford-form Dirac operator splits into sectors
 
 For `D = Σ_μ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ` on `V ⊗ K` (any fiber `K`, any `∇_μ`, `Φ`):
 
@@ -45,7 +45,7 @@ theorem g1B : gam 1 * gamB = !![0, 0, 1, 0; 0, 0, 0, (-1); 1, 0, 0, 0; 0, (-1), 
 theorem g2B : gam 2 * gamB = !![0, Complex.I, 0, 0; (-Complex.I), 0, 0, 0; 0, 0, 0, Complex.I; 0, 0, (-Complex.I), 0] := by m4
 theorem g3B : gam 3 * gamB = !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0] := by m4
 
-/-- ★ **Trace orthogonality** of the eleven elements. -/
+/-- **Trace orthogonality** of the eleven elements. -/
 theorem trace_cl_mul (I J : Fin 11) : trace (cl I * cl J) = if I = J then clS I else 0 := by
   fin_cases I <;> fin_cases J <;>
     simp [cl, clS, g01, g02, g03, g12, g13, g23, g0B, g1B, g2B, g3B, trace, Matrix.mul_apply, Fin.sum_univ_four] <;>
@@ -80,7 +80,7 @@ noncomputable def sqT : Fin 11 → Matrix κ κ ℂ :=
   ![lap nab Φ, curv nab 0 1, curv nab 0 2, curv nab 0 3, curv nab 1 2, curv nab 1 3, curv nab 2 3,
     hkin nab Φ 0, hkin nab Φ 1, hkin nab Φ 2, hkin nab Φ 3]
 
-/-- ★ **`D² = Σ_I c_I ⊗ X_I`.** -/
+/-- **`D² = Σ_I c_I ⊗ X_I`.** -/
 theorem cliffD_sq : cliffD nab Φ * cliffD nab Φ = ∑ I, cl I ⊗ₖ sqT nab Φ I := by
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, cl, sqT, Matrix.cons_val_zero, Matrix.cons_val_succ, add_zero,
     Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
@@ -96,7 +96,7 @@ theorem trace_cliffD_sq : trace (cliffD nab Φ * cliffD nab Φ) = 4 * trace (lap
   simp only [trace_kronecker, trace_cl, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
   rfl
 
-/-- ★★ **`Tr D⁴` in the eleven sectors.** -/
+/-- **`Tr D⁴` in the eleven sectors.** -/
 theorem trace_cliffD_four :
     trace (cliffD nab Φ * cliffD nab Φ * (cliffD nab Φ * cliffD nab Φ)) =
       ∑ I, clS I * trace (sqT nab Φ I * sqT nab Φ I) := by
@@ -107,7 +107,7 @@ theorem trace_cliffD_four :
 /-- The Yang–Mills sum over `μ < ν`. -/
 def ymSum (f : Fin 4 → Fin 4 → ℂ) : ℂ := f 0 1 + f 0 2 + f 0 3 + f 1 2 + f 1 3 + f 2 3
 
-/-- ★★ **The three sectors.** `Tr D⁴ = 4 Tr(lap²) − 4 Σ_{μ<ν} Tr F_μν² + 4 Σ_μ Tr [∇_μ,Φ]²`, for any fields. -/
+/-- **The three sectors.** `Tr D⁴ = 4 Tr(lap²) − 4 Σ_{μ<ν} Tr F_μν² + 4 Σ_μ Tr [∇_μ,Φ]²`, for any fields. -/
 theorem trace_four_sectors :
     trace (cliffD nab Φ * cliffD nab Φ * (cliffD nab Φ * cliffD nab Φ)) =
       4 * trace (lap nab Φ * lap nab Φ) - 4 * ymSum (fun μ ν => trace (curv nab μ ν * curv nab μ ν)) +
@@ -132,7 +132,7 @@ theorem hkin_conjTranspose (hn : ∀ μ, (nab μ)ᴴ = -nab μ) (hΦ : Φᴴ = �
 /-- `‖X‖² = Tr X*X` (Frobenius). -/
 noncomputable def nsq {ι : Type*} [Fintype ι] (X : Matrix ι ι ℂ) : ℂ := trace (Xᴴ * X)
 
-/-- ★★★ **The sector identity of `fuzzy.sector_terms`.** For anti-Hermitian `∇_μ` and Hermitian `Φ`,
+/-- **The sector identity of `fuzzy.sector_terms`.** For anti-Hermitian `∇_μ` and Hermitian `Φ`,
 `Tr D⁴ = 4 (‖lap‖² + Σ_{μ<ν} ‖F_μν‖² + Σ_μ ‖[∇_μ, Φ]‖²)` and `Tr D² = 4 Tr lap`. -/
 theorem trace_four_norms (hn : ∀ μ, (nab μ)ᴴ = -nab μ) (hΦ : Φᴴ = Φ) :
     trace (cliffD nab Φ * cliffD nab Φ * (cliffD nab Φ * cliffD nab Φ)) =

@@ -1,7 +1,7 @@
 import CCM.NCG.RealCoords
 
 /-!
-# Complex units on `HFGen` and the entries `dc D u v` (link 3 infrastructure)
+# Complex units on `HFGen` and the entries `dc D u v`
 
 A `ℂ`-linear `D` on `HFGen = M₄(ℂ) × M₄(ℂ)` is a `32 × 32` complex matrix on the matrix units. Unit index
 `k = 16c + 4i + j`: copy `c`, block entry `(i, j)`. `dc D u v` is the coefficient of `D (cu u)` at unit `v`.

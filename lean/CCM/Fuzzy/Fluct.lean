@@ -1,16 +1,16 @@
 import CCM.Fuzzy.Action
 
 /-!
-# Inner fluctuations of the fuzzy `(0,4) × F` model (link 5, `§11 P2`, `P5`, `G2a`)
+# Inner fluctuations of the fuzzy `(0,4) × F` model
 
-* `vac_oneForm_term` (`P2`): `π(m, a)[D, π(n, b)] = Σ_μ γ^μ ⊗ (L(m[L_μ, n]) ⊗ π_F(ab)) + γ_B ⊗ (L(mn) ⊗ π_F(a)[D_F, π_F(b)])`.
+* `vac_oneForm_term`: `π(m, a)[D, π(n, b)] = Σ_μ γ^μ ⊗ (L(m[L_μ, n]) ⊗ π_F(ab)) + γ_B ⊗ (L(mn) ⊗ π_F(a)[D_F, π_F(b)])`.
   A one-form has only `γ^μ` and `γ_B` Clifford components; the `γ^μ` part lies in the gauge carrier
   `L(M_N) ⊗ π_F(A_F)` and the `γ_B` part in `L(M_N) ⊗ Ω¹_{D_F}` (an `M_N`-valued Higgs). `oneForm_eq_cliffD`
   sums this over any one-form.
-* `Fiber.Fields.fluct` (`P5`): fiberwise fluctuations `∇_μ + A_μ + J A_μ J⁻¹` (`A_μ` anti-Hermitian, even) and
+* `Fiber.Fields.fluct`: fiberwise fluctuations `∇_μ + A_μ + J A_μ J⁻¹` (`A_μ` anti-Hermitian, even) and
   `Φ + h + J h J⁻¹` (`h` Hermitian, odd) are again admissible, so `cliffordData` makes them KO-2 data and
   `trace_four_norms` applies to them.
-* `fuzzyFluct` (`G2a`): for any self-adjoint one-form `ω`, `D + ω + JωJ⁻¹` is a KO-2 datum
+* `fuzzyFluct`: for any self-adjoint one-form `ω`, `D + ω + JωJ⁻¹` is a KO-2 datum
   (`RealEvenData.fluct`), it satisfies order one (`fuzzyFluct_orderOne`), and it is again in Clifford form
   with `∇_μ = ad(L_μ) ⊗ 1 + A_μ + J A_μ J⁻¹`, `Φ = 1 ⊗ D_F + B + J B J⁻¹` (`fuzzyFluct_D`).
 * `orderOne_sum`: order one on elementary tensors extends to all finite sums, i.e. to the whole algebra.
@@ -102,7 +102,7 @@ theorem Fiber.jF_odd (F : Fiber κ) {A : Matrix κ κ ℂ} (h : F.G * A + A * F.
   rw [g, z, neg_mul, mul_neg, ← neg_add, neg_eq_zero] at e
   exact e
 
-/-- ★ **Fluctuated fields are admissible.** `∇_μ + A_μ + J A_μ J⁻¹` with `A_μ` anti-Hermitian and even, and
+/-- **Fluctuated fields are admissible.** `∇_μ + A_μ + J A_μ J⁻¹` with `A_μ` anti-Hermitian and even, and
 `Φ + h + J h J⁻¹` with `h` Hermitian and odd. -/
 theorem Fiber.Fields.fluct {F : Fiber κ} {nab : Fin 4 → Matrix κ κ ℂ} {Φ : Matrix κ κ ℂ} (hF : F.Fields nab Φ)
     (A : Fin 4 → Matrix κ κ ℂ) (hA : ∀ μ, (A μ)ᴴ = -A μ) (hAe : ∀ μ, F.G * A μ = A μ * F.G)
@@ -130,7 +130,7 @@ theorem Fiber.Fields.fluct {F : Fiber κ} {nab : Fin 4 → Matrix κ κ ℂ} {Φ
       Matrix.add_mul, F.jF_mul_U]
     abel
 
-/-! ## §3  One-forms of the vacuum (`P2`) -/
+/-! ## §3  One-forms of the vacuum -/
 
 variable {N : ℕ}
 
@@ -164,7 +164,7 @@ section Vac
 variable (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ) {D : HFGen →ₗ[ℝ] HFGen}
   (h : IsCCMDirac D)
 
-/-- ★ **`P2`: a one-form has only `γ^μ` (gauge) and `γ_B` (Higgs) components.** -/
+/-- **A one-form has only `γ^μ` (gauge) and `γ_B` (Higgs) components.** -/
 theorem vac_oneForm_term (m n : Matrix (Fin N) (Fin N) ℂ) (a b : AFinite) :
     piC m a * ((vacData N L hL D h).D * piC n b - piC n b * (vacData N L hL D h).D) =
       cliffD (oneA L m n a b) (oneB D m n a b) := by
@@ -184,7 +184,7 @@ theorem oneForm_eq_cliffD {σ : Type*} (s : Finset σ) (x y : σ → Matrix (Fin
   rw [vacOneForm, oneForm, ← cliffD_sum]
   exact Finset.sum_congr rfl fun i _ => vac_oneForm_term L hL h _ _ _ _
 
-/-! ## §4  The fluctuated Dirac operator (`G2a`) -/
+/-! ## §4  The fluctuated Dirac operator -/
 
 theorem vacData_ε : (vacData N L hL D h).ε = -1 := rfl
 theorem vacData_ε' : (vacData N L hL D h).ε' = 1 := rfl
@@ -195,7 +195,7 @@ theorem vacOneForm_odd {σ : Type*} (s : Finset σ) (x y : σ → Matrix (Fin N)
   oneForm_odd (π := fun p : Matrix (Fin N) (Fin N) ℂ × AFinite => piC p.1 p.2) (vacData N L hL D h).odd
     (fun p => vac_even L hL h p.1 p.2) s x y
 
-/-- ★★ **`D_A = D + ω + JωJ⁻¹`** for a self-adjoint one-form `ω`: an even real datum of KO-dimension 2. -/
+/-- **`D_A = D + ω + JωJ⁻¹`** for a self-adjoint one-form `ω`: an even real datum of KO-dimension 2. -/
 noncomputable def fuzzyFluct {σ : Type*} (s : Finset σ) (x y : σ → Matrix (Fin N) (Fin N) ℂ × AFinite)
     (hω : (vacOneForm L hL h s x y)ᴴ = vacOneForm L hL h s x y) :
     RealEvenData (Fin 4 × ((Fin N × Fin N) × Fin 32)) :=
@@ -206,7 +206,7 @@ theorem fuzzyFluct_signs {σ : Type*} (s : Finset σ) (x y : σ → Matrix (Fin 
     (fuzzyFluct L hL h s x y hω).ε = -1 ∧ (fuzzyFluct L hL h s x y hω).ε' = 1 ∧
       (fuzzyFluct L hL h s x y hω).ε'' = -1 := ⟨rfl, rfl, rfl⟩
 
-/-- ★★ **Order one survives the fluctuation.** -/
+/-- **Order one survives the fluctuation.** -/
 theorem fuzzyFluct_orderOne {σ : Type*} (s : Finset σ) (x y : σ → Matrix (Fin N) (Fin N) ℂ × AFinite) (hω)
     (m n : Matrix (Fin N) (Fin N) ℂ) (a b : AFinite) :
     Commute ((fuzzyFluct L hL h s x y hω).D * piC m a - piC m a * (fuzzyFluct L hL h s x y hω).D) (piCo n b) :=
@@ -215,7 +215,7 @@ theorem fuzzyFluct_orderOne {σ : Type*} (s : Finset σ) (x y : σ → Matrix (F
     (fun p => vac_pi_eq_jc L hL h p.1 p.2) (fun p q => vac_orderZero p.1 q.1 p.2 q.2)
     (fun p q => vac_orderOne L hL h p.1 q.1 p.2 q.2) s x y (m, a) (n, b)
 
-/-- ★★ **`D_A` is again in Clifford form**: `∇_μ = ad(L_μ) ⊗ 1 + A_μ + J A_μ J⁻¹`, `Φ = 1 ⊗ D_F + B + J B J⁻¹`. -/
+/-- **`D_A` is again in Clifford form**: `∇_μ = ad(L_μ) ⊗ 1 + A_μ + J A_μ J⁻¹`, `Φ = 1 ⊗ D_F + B + J B J⁻¹`. -/
 theorem fuzzyFluct_D {σ : Type*} (s : Finset σ) (x y : σ → Matrix (Fin N) (Fin N) ℂ × AFinite) (hω) :
     let A := fun μ => ∑ i ∈ s, oneA L (x i).1 (y i).1 (x i).2 (y i).2 μ
     let B := ∑ i ∈ s, oneB D (x i).1 (y i).1 (x i).2 (y i).2

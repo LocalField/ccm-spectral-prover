@@ -6,29 +6,16 @@ import Mathlib.Data.Matrix.Basis
 /-!
 # NCG/OrderOne — the order-one condition, and the proof that it is not vacuous
 
-Session **N-S1**. Build spec: `Formalization/References/order_one_blueprint.md`.
-Governing map: `Formalization/Concept_Maps/Connes_SM_Map.md` rev 1 §2.
+`NCG/SpinorBimodule.lean` proves `bimod_order_zero` for **every** pair of embeddings
+`π, π' : AFinite →ₐ[ℝ] M₄(ℂ)`: the proof is `mul_assoc` and never inspects the embeddings. Order one is
+different. §4 exhibits embeddings and a `D` for which order one **fails**.
 
-`NCG/SpinorBimodule.lean` proved `bimod_order_zero` for **every** pair of embeddings
-`π, π' : AFinite →ₐ[ℝ] M₄(ℂ)` — the proof is `mul_assoc` and never inspects the embeddings. So the
-weak/colour assignment provably carries no order-zero content, and the strand's headline is that
-**order-0 is generic and order-1 is the selector**.
-
-Half of that sentence was a theorem. This file discharges the other half: §4 exhibits embeddings
-and a `D` for which order-zero holds (it always does) and **order-one fails**. Without that, "the
-selector" is decoration sitting next to proved theorems, inheriting credibility it has not earned.
-
-## The real-structure side `[G]`
+## The real structure
 
 The conjugated slot below is `bimodR π' b` — the **right** action, i.e. the opposite-algebra
 representation that `SpinorBimodule.JRealStructure` identifies with `J ρ(b)* J⁻¹`.
 
-It is **not** `J ∘ₗ bimodL π b ∘ₗ J_inv` with a left-action hypothesis. `Spinor.lean`'s
-`J_compatible` states that (wrong) form, it still compiles, and it will autocomplete — but forcing
-the conjugated operator into the left action is exactly what manufactured the retired `h_bimod`
-contract. See `Spinor.lean` §3 ⚠ CORRECTION and `Connes_SM_Map.md` §6.
-
-## What the structure theorem says
+## The structure theorem
 
 For a **two-sided** multiplication `D : x ↦ d₁ * x * d₂`, the order-one double bracket is computed
 in closed form by `orderOne_bracket_twoSided`:
@@ -36,40 +23,25 @@ in closed form by `orderOne_bracket_twoSided`:
     ringCommutator (ringCommutator D (bimodL π a)) (bimodR π' b)
       =  (x ↦ ringCommutator d₁ (π a) * x * ringCommutator (π' b) d₂)
 
-(This display used `⁅·,·⁆` until 2026-07-31. It is written out because that notation is a trap
-here — see the `[G]` two sections down. A docstring that shows the forbidden spelling is how the
-next session reaches for it.)
-
 Three consequences:
 
-* order-one is **free** for any `D` acting on one side only (§2), and
+* order-one is **free** for any `D` acting on one side only (§2);
 * order-one bites **exactly** on the two-sided part of `D` — the part that mixes the left and right
-  actions. In the physical triple that is the off-diagonal Yukawa block, which is where the Higgs
-  comes from under inner fluctuations `D ↦ D + A + JAJ⁻¹`. The Lean structure theorem and the
-  physics reading agree about *which piece of `D_F`* carries the content. `[∥]` on the physics
-  sentence, `[LB]` on the bracket computation.
-* the failure condition is a **commutant** condition, which is the tractable route to N3 (§5).
+  actions;
+* the failure condition is a **commutant** condition: `⁅d₁, π a⁆ = 0` for all `a` says that `d₁` commutes with
+  `π(AFinite)`. `isOrderOne_twoSided_iff` (`WeakColour.lean`) is the exact statement: order one holds iff `d₁`
+  commutes with the image of `π` or `d₂` with the image of `π'`.
 
-## Why `ringCommutator` and not `⁅·,·⁆` `[G]` — a compile-pass finding, 2026-07-31
+## Why `ringCommutator` and not `⁅·,·⁆`
 
-**Do not write `⁅f, g⁆` for endomorphisms of `HFBlock`.** The notation resolves to the *wrong*
-bracket. On `HFBlock →ₗ[ℝ] HFBlock` instance synthesis fails outright; on the `Module.End ℝ HFBlock`
-spelling it *succeeds* — via `LinearMap.instLieRingModule.toBracket`, which is the **action** bracket
-of an endomorphism on its module, not the ring commutator. `Ring.lie_def` then has nothing to
-rewrite and the proof dies with a confusing "no occurrence of the pattern `⁅?x, ?y⁆`".
+For endomorphisms of `HFBlock` the notation `⁅f, g⁆` does not mean the ring commutator (see `Commutator.lean`), so
+this file uses `ringCommutator` (`a * b - b * a`) throughout, for endomorphisms and for matrices. In the docstrings
+`⁅a, b⁆` is written for the ring commutator.
 
-The silent-success case is the dangerous one: the file elaborates further than it should before
-failing. So this file uses `Commutator.ringCommutator` (`a * b - b * a`, on the `Module.End.instRing`
-instance) throughout, at both the endomorphism and the matrix level. `ringCommutator_eq_lie` remains
-the migration hook if Mathlib's instance picture changes. This is exactly the infrastructure role
-`NCG/Commutator.lean` was staged for.
+## Scope
 
-## Scope `[G]`
-
-`D` is unconstrained here — no self-adjointness, no oddness w.r.t. `γ_F`, no `J`-sign relation.
-Those belong to `D_F` (N-S4). Order-one is a standalone condition on `D`, and the entire point of
-§4 is that it can be violated by an operator with no physical pretension. Likewise `π, π'` stay
-universally quantified everywhere except §4; the weak/colour assignment is N-S3.
+`D` is unconstrained here — no self-adjointness, no oddness w.r.t. `γ_F`, no `J`-sign relation. `π, π'` are
+universally quantified everywhere except §4; the weak/colour embeddings are in `WeakColour.lean`.
 -/
 
 namespace Compatibility.NCG
@@ -90,10 +62,7 @@ def IsOrderOne (D : HFBlock →ₗ[ℝ] HFBlock) : Prop :=
     ringCommutator (ringCommutator D (bimodL π a)) (bimodR π' b) = 0
 
 /-- The `J`-flavoured form, obtained by rewriting with `JRealStructure` exactly as
-`order_zero_of_JRealStructure` does. Stating it this way keeps order-zero and order-one sharing
-**one** real-structure interface — which is the structural guard against the two drifting apart
-again. The drift between `J_compatible` and `regular_rep_order_zero` inside a single file is what
-produced `h_bimod`. -/
+`order_zero_of_JRealStructure` does. -/
 theorem isOrderOne_conj_of_JRealStructure
     (D J J_inv : HFBlock →ₗ[ℝ] HFBlock)
     (hJ : JRealStructure π π' J J_inv)
@@ -105,9 +74,7 @@ theorem isOrderOne_conj_of_JRealStructure
   have hb := h a (star b)
   rwa [← hJ b] at hb
 
-/-! ## §2  The structure theorem
-
-Everything in this section is `mul_assoc`-grade. The content is the closed form. -/
+/-! ## §2  The structure theorem -/
 
 /-- `mulLeftRight` is zero as soon as either leg is. -/
 @[simp] theorem mulLeftRight_left_zero (d : HFBlock) :
@@ -155,8 +122,7 @@ theorem orderOne_bracket_twoSided (d₁ d₂ : HFBlock) (a b : AFinite) :
   noncomm_ring
 
 /-- **Order-one is free for a left multiplication.** The inner bracket of two left multiplications
-is again a left multiplication, and left multiplications always commute with right multiplications
-— which is `bimod_order_zero` one rung down. -/
+is again a left multiplication, and left multiplications always commute with right multiplications. -/
 theorem isOrderOne_of_leftMul (d : HFBlock) :
     IsOrderOne π π' (LinearMap.mulLeftRight ℝ (d, (1 : HFBlock))) := by
   intro a b
@@ -170,16 +136,7 @@ theorem isOrderOne_of_rightMul (d : HFBlock) :
   rw [orderOne_bracket_twoSided]
   simp [ringCommutator]
 
-/-! ## §3  Faithfulness
-
-The one piece of genuine work. Everything else in the file is bracket bookkeeping.
-
-Grepped the pin before hand-rolling (CORE_MANDATES #7): `LinearMap.mulLeftRight` exists at
-`Mathlib/Algebra/Module/LinearMap/Defs.lean`, and `Matrix.single` carries `single_mul_apply_same`,
-`mul_single_apply_same`, `mul_single_apply_of_ne`, `single_mul_mul_single`. `AlgHom.mulLeftRight`
-plus the `IsAzumaya (Matrix n n R)` instance would give an abstract route via injectivity on
-`A ⊗ Aᵒᵖ`; it was **not** taken, because it trades an elementary matrix-unit computation for a
-dependency on which Azumaya lemmas landed at this pin. -/
+/-! ## §3  Faithfulness -/
 
 /-- Sandwiching a matrix unit reads off a single product of entries:
 `(A * single j k 1 * B) i l = A i j * B k l`. -/
@@ -201,7 +158,7 @@ theorem sandwich_single_apply
 /-- **Faithfulness of the two-sided action on `M₄(ℂ)`.** `A · x · B` vanishes for every `x`
 precisely when one of the legs vanishes.
 
-The forward direction is the load-bearing one. Note the trap it avoids: `A ≠ 0` and `B ≠ 0` does
+For the forward direction, `A ≠ 0` and `B ≠ 0` does
 **not** give `A * B ≠ 0`, so evaluating at `x = 1` is not enough. The witness has to be a matrix
 unit `single j k 1` chosen from a nonzero entry of each leg. -/
 theorem mulLeftRight_eq_zero_iff (A B : HFBlock) :
@@ -227,15 +184,14 @@ theorem mulLeftRight_eq_zero_iff (A B : HFBlock) :
     exact (mul_ne_zero hij hkl) this
   · rintro (rfl | rfl) <;> simp
 
-/-! ## §4  N2 — order-one is not vacuous
+/-! ## §4  Order one is not vacuous
 
-The gate. Split into a robust conditional (`not_isOrderOne_of_noncentral`) and a concrete input
-(`piWitness`), so that a change of embedding touches only the input. -/
+A general criterion (`not_isOrderOne_of_noncentral`) and a concrete embedding (`piWitness`). -/
 
 /-- **The failure criterion.** Order-one fails for the two-sided `D : x ↦ d₁ * x * d₂` as soon as
 `d₁` fails to commute with some `π a` **and** `d₂` fails to commute with some `π' b`.
 
-This is `orderOne_bracket_twoSided` plus §3, and it is the honest statement of what order-one
+This is `orderOne_bracket_twoSided` plus §3, and it says what order-one
 constrains: a *commutant* condition on each leg separately. -/
 theorem not_isOrderOne_of_noncentral
     (d₁ d₂ : HFBlock) (a b : AFinite)
@@ -254,9 +210,8 @@ It reads the `ℂ` summand of `AFinite` and places `c` in the first diagonal slo
 rest. That is the crudest available non-central embedding — non-central precisely because `star`
 is `ℝ`-linear but not `ℂ`-linear, so the diagonal is not constant.
 
-**`[G]` This carries no physical content.** It is not a weak/colour assignment and must never be
-cited as one; those are N-S3. Making the witness physically meaningful is N3's job, and conflating
-the two is the mis-pricing recorded in `Connes_SM_Map.md` §1a. -/
+It carries no physical content: it is not a weak/colour assignment. Those are `piWeak` and `piColour`
+(`WeakColour.lean`). -/
 noncomputable def piWitness : AFinite →ₐ[ℝ] HFBlock where
   toFun a := Matrix.diagonal (fun i : Fin 4 => if i = 0 then a.1 else star a.1)
   map_one' := by
@@ -292,9 +247,7 @@ noncomputable def piWitness : AFinite →ₐ[ℝ] HFBlock where
     rw [hv, Matrix.algebraMap_eq_diagonal]
     rfl
 
-/-- Unfolding lemma for `piWitness`. Kept as a `simp` lemma so downstream proofs never have to
-unfold the `AlgHom` structure by hand — that unfolding (`AlgHom.coe_mk`, `RingHom.coe_mk`, …) is
-the most brittle step in this file and it should happen exactly once, here. -/
+/-- Unfolding lemma for `piWitness`. -/
 @[simp] theorem piWitness_apply (a : AFinite) :
     piWitness a = Matrix.diagonal (fun i : Fin 4 => if i = 0 then a.1 else star a.1) := rfl
 
@@ -342,13 +295,10 @@ theorem piWitness_lie_single_ne_zero' :
   -- `hE : I - star I = 0`
   norm_num [Complex.conj_I, Complex.ext_iff] at hE
 
-/-- **N2 — the gate. Order-one is not vacuous.**
+/-- **Order-one is not vacuous.**
 
 There exist embeddings and a `D` on `HFBlock` for which order-zero holds — it always does,
-`bimod_order_zero` — and order-one **fails**.
-
-This is what licenses the strand's claim that order-0 is generic and order-1 is the selector.
-Before this theorem, half that sentence was a theorem and the other half was decoration. -/
+`bimod_order_zero` — and order-one **fails**. -/
 theorem not_isOrderOne_witness :
     ∃ (p p' : AFinite →ₐ[ℝ] HFBlock) (D : HFBlock →ₗ[ℝ] HFBlock), ¬ IsOrderOne p p' D := by
   refine ⟨piWitness, piWitness,
@@ -358,46 +308,19 @@ theorem not_isOrderOne_witness :
   exact not_isOrderOne_of_noncentral _ _ _ _ aWitness aWitness
     piWitness_lie_single_ne_zero piWitness_lie_single_ne_zero'
 
-/-- Order-zero holds for the very same data, unconditionally. Stated next to N2 so the contrast is
-in one place: **same embeddings, same carrier, order-zero passes and order-one fails.** -/
+/-- Order-zero holds for the very same data, unconditionally. The contrast with
+`not_isOrderOne_witness`: **same embeddings, same carrier, order-zero passes and order-one fails.** -/
 theorem orderZero_holds_for_witness (a b : AFinite) :
     bimodL piWitness a ∘ₗ bimodR piWitness b = bimodR piWitness b ∘ₗ bimodL piWitness a :=
   bimod_order_zero piWitness piWitness a b
 
-/-! ## §5  N3 — sketch only, deliberately not attempted here
+/-! ## §5  What this file does not say
 
-`not_isOrderOne_of_noncentral` reads as a **commutant** condition: `⁅d₁, π a⁆ = 0` for all `a` says
-`d₁ ∈ π(AFinite)'`. So order-one on a two-sided `D` says each Yukawa-type term has one leg in the
-commutant of the left embedding or the other leg in the commutant of the right one. That is a
-finite commutant computation in `M₄(ℂ)`, and it is the tractable route to the selection statement.
+`not_isOrderOne_of_noncentral` is one direction; the characterisation is `isOrderOne_twoSided_iff` in
+`WeakColour.lean`.
 
-**`[G]` State N3 as selection under a constraint, never as uniqueness.** "Selected by order-1
-within the KO-dimension-6 irreducible finite geometries", not "the SM is the unique solution."
-Chamseddine–Connes–van Suijlekom (2013) showed that *dropping* order-1 yields Pati–Salam
-`SU(2)_R × SU(2)_L × SU(4)`, with the SM recovered by symmetry breaking and RG flow rather than by
-axiom. The relaxation is definable and published. `Connes_SM_Map.md` §0 and §6 carry the fence.
-
-## §6  Status ledger
-
-| Claim                              | Status | Note                                       |
-|------------------------------------|--------|--------------------------------------------|
-| `IsOrderOne`                       | DEFINED| over `bimodL`/`bimodR`; no `J_compatible`  |
-| `orderOne_bracket_twoSided`        | PROVED | the closed form                            |
-| `isOrderOne_of_leftMul`/`rightMul` | PROVED | order-one free on one-sided `D`            |
-| `mulLeftRight_eq_zero_iff`         | PROVED | faithfulness on `M₄(ℂ)`                    |
-| `not_isOrderOne_of_noncentral`     | PROVED | the criterion — commutant condition        |
-| `not_isOrderOne_witness`           | PROVED | **N2, the vacuity gate**                   |
-| explicit `π, π'` (weak/colour)     | PROVED | **N-S3 landed 2026-07-31** — `NCG/WeakColour.lean`, `piWeak`/`piColour`. `piWitness` is still NOT this |
-| `D_F` + self-adjointness, `γ_F`, `J`-sign | OPEN | N-S4                                  |
-| N3 classification                  | OPEN   | §5; the commutant route is now *stated* — see below |
-
-**⚠ UPDATE 2026-07-31 (N-S3).** §5's sketch — "order-one on a two-sided `D` says each Yukawa-type
-term has one leg in the commutant … a finite commutant computation in `M₄(ℂ)`" — is no longer a
-sketch. `NCG/WeakColour.lean` proves `isOrderOne_twoSided_iff`, the **iff**: order-one holds exactly
-when `d₁ ∈ π(A_F)'` or `d₂ ∈ π'(A_F)'`. `not_isOrderOne_of_noncentral` is its contrapositive in one
-direction; the other direction is the `∀a∀b (P a ∨ Q b) ↔ (∀a P a) ∨ (∀b Q b)` step, which is where
-the independence of the two legs is used. N3 (classification) remains open and remains `[∥]`, but it
-is now blocked on the *classification*, not on the characterisation.
--/
+Order one selects within a class of geometries; it does not make the Standard Model the unique solution.
+Dropping it gives a Pati–Salam model with gauge group `SU(2)_R × SU(2)_L × SU(4)`
+(Chamseddine–Connes–van Suijlekom, 2013). -/
 
 end Compatibility.NCG

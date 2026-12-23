@@ -1,49 +1,19 @@
 import CCM.NCG.RealStructure
 
-/-! # Doubling — the transport lemma, landed **before** any `D` moves
+/-! # Doubling — the carrier `M₄(ℂ) × M₄(ℂ)` and order one on it
 
-`RealStructure` §8 proved `JRealStructure piWeak piColour` uninhabitable for every `J`, and the
-reading was that `(piWeak, piColour)` was never a candidate spectral-triple configuration. It is the
-**order-one test configuration**: two embeddings deliberately built with *different named kernels*
-(`piWeak_colour_blind`, `piColour_weak_blind`), jointly faithful, so that one `D` is order-one for
-`(piWeak, piColour)` and fails for the swap (`assignment_not_interchangeable`). The asymmetry is the
-point. `J` was never going to relate two maps constructed to differ — one object was doing two jobs,
-and the negative result is what separated them.
+On the single block `M₄(ℂ)`, `JRealStructure piWeak piColour` has no solution for any `J` (`RealStructure.lean` §8): the
+two embeddings have *different kernels* (`piWeak_colour_blind`, `piColour_weak_blind`), and `J` relates isomorphic
+things. So the real structure lives on the doubled carrier, with a single faithful `π` and `π′` *derived* from `J`.
 
-The division that follows:
+`IsOrderOne` is defined on `HFBlock →ₗ[ℝ] HFBlock`. Order one on the doubled carrier is a different predicate,
+`IsOrderOneGen`, and `isOrderOneGen_blockDiag_iff` relates the two.
 
-* **`(piWeak, piColour)` keeps order-one**, proved, unchanged, on `M₄(ℂ)`. Nothing there depended on
-  `J` — `bimod_order_zero` is `mul_assoc`.
-* **The real structure goes on a single faithful `π` with `π′` *derived* from `J`**, so
-  `JRealStructure` becomes inhabited by construction rather than searched for.
-
-`[G]` **The `#8` cost this file exists to pay.** `IsOrderOne` is defined on
-`HFBlock →ₗ[ℝ] HFBlock`. If the triple lives on a larger carrier, order-one for the real `D` is a
-statement *on that carrier*, and the `M₄(ℂ)` result becomes a statement about a **view**. Those are
-two predicates sharing a name unless a transport lemma connects them — precisely the bare-symbol
-match `#8` exists for. So the doubled predicate is called `IsOrderOneGen`, never `IsOrderOne`, and
-`isOrderOneGen_blockDiag_iff` is the bridge. **This lands before any `D` moves**, so the `M₄(ℂ)`
-results are connected to the real carrier at the moment the carrier changes, rather than becoming
-orphaned theorems about a view nothing points at.
-
-`[G]` **"Carrier forced by `IsOrderOne`" — restated.** That line is still true, but it forces
-**where order-one is stated**, not **where the spectral triple lives**. Those were one sentence
-while there was one carrier; they are not anymore. `M₄(ℂ)` is the view in which order-one becomes
-non-vacuous — keep it exactly for that.
-
-`[D]` **Cheapness of the fork.** The FiniteDim tower is *generic in the index type* —
-`gibbs_isEpsKMSOn_zero [Nonempty n] {H : Matrix n n ℂ}`, likewise `matLog_gibbs` and the
-Umegaki/Klein layer — so a carrier change costs the thermodynamic side **nothing**: `n` instantiates
-wherever the triple ends up, no porting. The blast radius is confined to `NCG/` files naming
-`HFBlock`.
-
-`[G]` **Two doublings live in this file; do not conflate them.** §2's actions are the *diagonal*
-ones (same action on both summands) and `IsOrderOneGen` is about that carrier. The
-Connes–Chamseddine doubling `H_F = A ⊕ A°` puts the **opposite** action on the second summand, and
-is `IsOrderOneOpp` in §8. Both are instances of `IsOrderOneGenOf` (§7), which is where the actual
-content is. **The difference is not cosmetic**: on the diagonal double every twist degenerates to a
-commutator and all four blocks obey one condition; on the CC double they obey *four different*
-predicates.
+**There are two doublings in this file.** §2's actions are the *diagonal* ones (the same action on both summands), and
+`IsOrderOneGen` is about that carrier. The Connes–Chamseddine doubling `H_F = A ⊕ A°` puts the **opposite** action on
+the second summand, and is `IsOrderOneOpp` in §8. Both are instances of `IsOrderOneGenOf` (§7). On the diagonal double
+every twist degenerates to a commutator and all four blocks obey one condition; on the Connes–Chamseddine double they
+obey *four different* predicates.
 -/
 
 namespace Compatibility.NCG
@@ -54,7 +24,7 @@ variable (π π' : AFinite →ₐ[ℝ] HFBlock)
 
 /-! ## §1  Componentwise algebra
 
-`[G]` Everything below is phrased through `prodEnd` rather than bare `LinearMap.prodMap`. That is
+Everything below is phrased through `prodEnd` rather than bare `LinearMap.prodMap`. That is
 not cosmetic: `HFGen →ₗ[ℝ] HFGen` and the unfolded `HFBlock × HFBlock →ₗ[ℝ] HFBlock × HFBlock`
 are defeq but carry *syntactically different* `Ring` instance terms, and `rw` matches up to
 reducible unification on instances — so the two forms fail to match despite printing identically.
@@ -87,7 +57,7 @@ theorem ringCommutator_prodEnd (f g f' g' : HFBlock →ₗ[ℝ] HFBlock) :
   refine LinearMap.ext fun x => ?_
   simp [ringCommutator]
 
-/-! ## §2  The doubled carrier's actions — diagonal `[G]` (see the header) -/
+/-! ## §2  The doubled carrier's actions — diagonal (see the header) -/
 
 /-- Left action of `AFinite` on `HFGen`, the same on both summands. -/
 noncomputable def bimodLGen (a : AFinite) : HFGen →ₗ[ℝ] HFGen :=
@@ -101,21 +71,16 @@ noncomputable def bimodRGen (b : AFinite) : HFGen →ₗ[ℝ] HFGen :=
 noncomputable def blockDiag (D₁ D₂ : HFBlock →ₗ[ℝ] HFBlock) : HFGen →ₗ[ℝ] HFGen :=
   prodEnd D₁ D₂
 
-/-- **Order-one on the doubled carrier.** A *different predicate* from `IsOrderOne`, and named so.
-Conflating them is the `#8` failure this file exists to prevent. -/
+/-- **Order-one on the doubled carrier.** A different predicate from `IsOrderOne`, and named so. -/
 def IsOrderOneGen (D : HFGen →ₗ[ℝ] HFGen) : Prop :=
   ∀ a b : AFinite,
     ringCommutator (ringCommutator D (bimodLGen π a)) (bimodRGen π' b) = 0
 
 /-! ## §3  The transport lemma -/
 
-/-- **THE TRANSPORT.** Order-one on the doubled carrier, for a block-diagonal operator, is exactly
-order-one on each block.
-
-So the `M₄(ℂ)` order-one results are **not** orphaned by the carrier change: they are precisely the
-block statements of the doubled one. Landing this before moving any `D` is what keeps
-`isOrderOne_twoSided_iff`, `not_isOrderOne_of_noncentral` and
-`assignment_not_interchangeable` connected to whatever carrier the triple ends up on. -/
+/-- **The transport lemma.** Order-one on the doubled carrier, for a block-diagonal operator, is exactly
+order-one on each block. So the `M₄(ℂ)` order-one results are the block statements of the doubled
+one. -/
 theorem isOrderOneGen_blockDiag_iff (D₁ D₂ : HFBlock →ₗ[ℝ] HFBlock) :
     IsOrderOneGen π π' (blockDiag D₁ D₂) ↔ IsOrderOne π π' D₁ ∧ IsOrderOne π π' D₂ := by
   have key : ∀ a b : AFinite,
@@ -141,10 +106,8 @@ theorem isOrderOneGen_blockDiag_self_iff (D : HFBlock →ₗ[ℝ] HFBlock) :
   rw [isOrderOneGen_blockDiag_iff]
   exact ⟨fun h => h.1, fun h => ⟨h, h⟩⟩
 
-/-- `[G]` **Non-vacuity travels with it.** The `M₄(ℂ)` failure witness transports too: if `D` is not
-order-one on a block then `blockDiag D D` is not order-one on the double. So the doubled predicate
-inherits the property that made the `M₄(ℂ)` one content rather than decoration — it is not
-`order_zero_general` on a bigger space. -/
+/-- **Non-vacuity travels with it.** The `M₄(ℂ)` failure witness transports too: if `D` is not
+order-one on a block then `blockDiag D D` is not order-one on the double. -/
 theorem not_isOrderOneGen_of_not_isOrderOne (D : HFBlock →ₗ[ℝ] HFBlock)
     (h : ¬ IsOrderOne π π' D) : ¬ IsOrderOneGen π π' (blockDiag D D) := by
   rw [isOrderOneGen_blockDiag_self_iff]
@@ -152,11 +115,8 @@ theorem not_isOrderOneGen_of_not_isOrderOne (D : HFBlock →ₗ[ℝ] HFBlock)
 
 /-! ## §4  Vacuity witnesses — the doubled predicate is non-vacuous *both ways*
 
-`[VW]` Mandate `#8` field four. A transport lemma between two predicates is worthless if the target
-predicate is true of everything: `IsOrderOneGen` would then be `order_zero_general` on a bigger
-space, and "the `M₄(ℂ)` results transport" would be a sentence about nothing. Both directions are
-therefore witnessed **unconditionally** below, by transporting the witnesses that made `IsOrderOne`
-content in the first place. -/
+`IsOrderOneGen` holds for some operators and fails for others, by transporting the witnesses for
+`IsOrderOne`. -/
 
 /-- **Inhabited.** A doubled left multiplication is order-one on the doubled carrier — the transport
 of `isOrderOne_of_leftMul`. -/
@@ -168,28 +128,21 @@ theorem isOrderOneGen_of_leftMul (d : HFBlock) :
 
 /-- **Failable.** Some pair and some doubled `D` are *not* order-one on the doubled carrier — the
 transport of `not_isOrderOne_witness`. With `isOrderOneGen_of_leftMul` this pins `IsOrderOneGen`
-strictly between "always" and "never", which is exactly the status `IsOrderOne` has on `M₄(ℂ)`. -/
+strictly between "always" and "never". -/
 theorem not_isOrderOneGen_witness :
     ∃ (p p' : AFinite →ₐ[ℝ] HFBlock) (D : HFGen →ₗ[ℝ] HFGen), ¬ IsOrderOneGen p p' D := by
   obtain ⟨p, p', D, hD⟩ := not_isOrderOne_witness
   exact ⟨p, p', blockDiag D D, not_isOrderOneGen_of_not_isOrderOne p p' D hD⟩
 
-/-! ## §5  The J-leg — **inhabited** on the diagonal double `[LB]`
+/-! ## §5  The real structure on the diagonal double
 
-`[G]` **A second restriction, independent of the diagonal-action one — since RESOLVED in §7a/§8,
-but read why it was real.** `blockDiag D₁ D₂` has *zero off-diagonal blocks*, and in the
-Connes–Chamseddine geometry the off-diagonal blocks are exactly where the particle–antiparticle
-coupling lives. So `isOrderOneGen_blockDiag_iff` said nothing about the operators the doubling
-*exists to host*. `J` is the sharpest case: `J` is the **summand swap**, hence off-diagonal by
-construction, so it was precisely the operator that lemma could not see — which is why the J-leg is
-done here directly rather than transported. §7a now covers off-diagonal blocks on the diagonal
-double (`isOrderOneGen_iff_blocks`, for *arbitrary* `T`), and §8 covers the CC double, where the
-off-diagonal conditions turn out **not** to be order-one at all but twists.
+`J` is the **summand swap**, hence off-diagonal, so `blockDiag` does not cover it and it is treated
+directly here. §7a covers off-diagonal blocks on the diagonal double (`isOrderOneGen_iff_blocks`, for
+*arbitrary* `T`), and §8 covers the Connes–Chamseddine double, where the off-diagonal conditions are
+twists rather than commutators.
 
-`RealStructure` §8 closed the J-leg **negatively** for `(piWeak, piColour)`, for every `J`. This
-section closes it **positively** here, and the difference is structural, not a matter of finding a
-better `J`: that pair's two embeddings were built to have *different kernels*, and the doubled
-carrier's two summands are *isomorphic by construction*. `J` relates isomorphic things. -/
+`RealStructure` §8 shows that no `J` works for `(piWeak, piColour)`. Here one exists: the doubled
+carrier's two summands are *isomorphic by construction*. -/
 
 /-- The **summand swap**, conjugate-transposed on each leg: the doubled carrier's `J`. Off-diagonal
 by construction — this is the operator `blockDiag` cannot express. -/
@@ -201,19 +154,15 @@ noncomputable def swapJ : HFGen →ₗ[ℝ] HFGen where
 
 @[simp] theorem swapJ_apply (p : HFGen) : swapJ p = ((p.2)ᴴ, (p.1)ᴴ) := rfl
 
-/-- **`swapJ` is an involution**, so `ε = +1` and — the point for the open coherence flag — the
-`J`/`J_inv` gap closes **on the nose** for this witness: `J_inv` may be taken to be `J` itself, and
-`JRealStructure`'s missing `J ∘ₗ J_inv = 1` clause is *satisfied* rather than assumed. This gives the
-gap a concrete witness to close against instead of a general fix.
-⚠ **2026-12-15:** the clause is not missing in content. For every witness, its instance at `b = 1` gives
-`J ∘ₗ J_inv = 1`, and finite dimension gives the other side (`comp_inv_eq_id_of_JRealStructureGen`,
+/-- **`swapJ` is an involution**, so `ε = +1`, and `J_inv` may be taken to be `J` itself. For every
+witness of `JRealStructureGen`, `J ∘ₗ J_inv = 1` follows (`comp_inv_eq_id_of_JRealStructureGen`,
 `JCoherence.lean`). -/
 theorem swapJ_comp_swapJ : swapJ ∘ₗ swapJ = LinearMap.id (R := ℝ) (M := HFGen) := by
   refine LinearMap.ext fun x => ?_
   simp
 
 /-- The derived right representation: `π′ = (·)ᴴ ∘ π ∘ star`. It is *derived from `J`*, not supplied
-alongside it — which is the whole content of fork (b). Two anti-homomorphisms compose to a
+alongside it. Two anti-homomorphisms compose to a
 homomorphism, which is why this is an `AlgHom` at all. -/
 noncomputable def piOp (π : AFinite →ₐ[ℝ] HFBlock) : AFinite →ₐ[ℝ] HFBlock where
   toFun a := (π (star a))ᴴ
@@ -222,11 +171,11 @@ noncomputable def piOp (π : AFinite →ₐ[ℝ] HFBlock) : AFinite →ₐ[ℝ] 
   map_zero' := by simp
   map_add' a b := by simp
   commutes' r := by
-    -- `[G]` The quaternion leg cannot go through `star_smul`: **`StarModule ℝ (Quaternion ℝ)` does
-    -- not exist in the pin** (`#synth` fails; grep of `Algebra/Quaternion.lean` finds no such
-    -- instance), even though `Quaternion.star_smul` and `Quaternion.star_coe` are both there. So the
-    -- three legs are discharged separately rather than uniformly. This is a real, narrow Mathlib gap
-    -- — the *fact* is present, only the instance is missing.
+    -- The quaternion leg cannot go through `star_smul`: Mathlib has no `StarModule ℝ (Quaternion ℝ)`
+    -- instance here, although it has `Quaternion.star_smul` and `Quaternion.star_coe`.
+    -- So the three summands
+    -- are proved separately,
+    -- one `simp` each.
     have hs : star (algebraMap ℝ AFinite r) = algebraMap ℝ AFinite r := by
       refine Prod.ext ?_ (Prod.ext ?_ ?_)
       · simp [Prod.star_def, Algebra.algebraMap_eq_smul_one, star_smul]
@@ -240,7 +189,7 @@ noncomputable def piOp (π : AFinite →ₐ[ℝ] HFBlock) : AFinite →ₐ[ℝ] 
     piOp π a = (π (star a))ᴴ := rfl
 
 /-- **Faithfulness transports.** `π′` is injective exactly when `π` is, because it is `π` composed
-with two bijections. So deriving `π′` from `J` costs nothing on the faithfulness side. -/
+with two bijections. -/
 theorem piOp_injective_iff (π : AFinite →ₐ[ℝ] HFBlock) :
     Function.Injective (piOp π) ↔ Function.Injective π := by
   constructor
@@ -263,14 +212,13 @@ theorem conjTranspose_mulLeft (m x : HFBlock) : ((LinearMap.mulLeft ℝ m) xᴴ)
   show (m * xᴴ)ᴴ = x * mᴴ
   simp [Matrix.conjTranspose_mul]
 
-/-- ★ **THE POSITIVE RESULT.** `JRealStructureGen` is **inhabited** on the diagonal double, by the
+/-- **`JRealStructureGen` holds on the diagonal double**, by the
 summand swap, for *every* faithful `π`, with `J_inv = J`. Conjugating the left action by the swap
 produces the right action through the derived `π′`:
 
     J ∘ L_{π b} ∘ J⁻¹ (x,y) = (x · π(b)ᴴ, y · π(b)ᴴ) = R_{π′(star b)} (x,y).
 
-This is the **first configuration in the tree where a real structure exists**, and it turns
-`not_JRealStructure_piWeak_piColour` from a dead end into a statement about *which* pair. -/
+The obstruction `not_JRealStructure_piWeak_piColour` is therefore specific to that pair. -/
 theorem jRealStructureGen_swapJ (π : AFinite →ₐ[ℝ] HFBlock) :
     JRealStructureGen π (piOp π) swapJ swapJ := by
   intro b
@@ -279,41 +227,26 @@ theorem jRealStructureGen_swapJ (π : AFinite →ₐ[ℝ] HFBlock) :
   simp [bimodL, bimodRGen, prodEnd, bimodR, L, R_op]
   exact ⟨conjTranspose_mulLeft _ _, conjTranspose_mulLeft _ _⟩
 
-/-- `[G]` **Scope.** This is the *diagonal double's* `J`, and the same-action choice is doing work in
-making it go through: the two summands carry the same action, so the swap is an intertwiner. It is
-**not yet the Connes–Chamseddine real structure**, which lives on `A ⊕ A°` with the opposite action
-on the second summand. What it does establish is that the obstruction found in `RealStructure` §8 was
-specific to `(piWeak, piColour)` and not a feature of the framework.
+/-- `(π′ a)ᴴ = π (star a)`.
 
-`[G]` **This theorem holds for EVERY `π`, and that is a limit as well as a strength.** No hypothesis
-is what closes *inhabitation* — the framework admits a real structure at all. But a condition free
-for every embedding is **calibration, not a selector**: it is in exactly the same class as
-`bimod_order_zero`, which is `mul_assoc` and therefore true of every pair. The diagonal double's
-structure is doing all the work here; the *embedding* is doing none. The misreading to guard against
-is "the real structure exists for the physical embedding" — what is proved is "**the framework is
-inhabitable on the diagonal double**." The content still lives in order-one and in off-diagonal `D`.
+**Scope.** The real structure above belongs to the *diagonal double*: the two summands carry the same
+action, so the swap is an intertwiner. The Connes–Chamseddine real structure lives on `A ⊕ A°`, with the
+opposite action on the second summand.
 
-`[∥]` **Not proved — and note this holds back only ONE of two bundled claims.** Splitting them:
-(i) the *implication* `JRealStructure ⟹ equal finrank` needs `J` invertible, which `JRealStructure`
-does not supply — correctly held at `[∥]`, same as the invariant route in `RealStructure` §8;
-(ii) the *computation* `finrank ℝ (range piWeak) = 6` and `finrank ℝ (range piColour) = 20` needs no
-`J` at all — **now PROVED**, in `NCG/RangeDimension.lean` (`finrank_range_piWeak`,
-`finrank_range_piColour`, `finrank_range_piWeak_ne_piColour`). That is what makes the necessary
-condition *informative* — "which pairs could work" — rather than merely true. **Only (i) remains at
-`[∥]`**, and proving (ii) did not shorten it: the two were adjacent, never dependent.
-⚠ **Correction 2026-12-15:** (i) is now proved (`finrank_range_eq_of_JRealStructure`, `JCoherence.lean`).
-`JRealStructure` does supply invertibility: its clause at `b = 1` reads `J ∘ₗ J_inv = 1`, and finite
-dimension does the rest. -/
+It holds for **every** `π`, with no hypothesis, so it does not select an embedding. The conditions that do
+are order one and an off-diagonal `D`.
+
+A real structure `JRealStructure` forces equal ranks (`finrank_range_eq_of_JRealStructure`,
+`JCoherence.lean`), and `range piWeak`, `range piColour` have real dimensions 6 and 20
+(`NCG/RangeDimension.lean`). -/
 theorem piOp_range_conjTranspose (π : AFinite →ₐ[ℝ] HFBlock) (a : AFinite) :
     (piOp π a)ᴴ = π (star a) := by
   simp
 
-/-! ## §6  The four-block algebra — the machinery `blockDiag` was missing
+/-! ## §6  The four-block algebra
 
-`blockDiag` names only the diagonal, and §5 flagged that as an *independent* restriction from the
-diagonal-action one: the off-diagonal blocks are where the particle–antiparticle coupling lives, and
-`isOrderOneGen_blockDiag_iff` cannot see them. This section supplies the general object, so the
-question can be asked for **every** operator on the doubled carrier rather than a special family. -/
+`blockDiag` names only the diagonal; the particle–antiparticle coupling lives in the off-diagonal
+blocks. This section supplies the general operator on the doubled carrier, given by its four blocks. -/
 
 /-- An arbitrary operator on the doubled carrier, given by its four blocks. -/
 noncomputable def mk4 (A B C D : HFBlock →ₗ[ℝ] HFBlock) : HFGen →ₗ[ℝ] HFGen :=
@@ -357,11 +290,11 @@ theorem mk4_eq_zero_iff (A B C D : HFBlock →ₗ[ℝ] HFBlock) :
   · rintro ⟨rfl, rfl, rfl, rfl⟩
     exact LinearMap.ext fun x => by simp
 
-/-- The **twisted commutator** `B g - f B`. `[G]` This is *not* a commutator and must not be called
+/-- The **twisted commutator** `B g - f B`. This is *not* a commutator and must not be called
 one — when the two summands carry **different** actions, an off-diagonal block sees `g` on the right
 and `f` on the left, and there is no single operator it commutes with. It measures failure to
-**intertwine** `f` with `g`, which degenerates to a commutator exactly when `f = g`. Naming it
-apart is mandate `#8`: the same symbol for both would manufacture a match across the two settings. -/
+**intertwine** `f` with `g`, which degenerates to a commutator exactly when `f = g`. So it
+has its own name. -/
 noncomputable def twistCommutator (f g B : HFBlock →ₗ[ℝ] HFBlock) : HFBlock →ₗ[ℝ] HFBlock :=
   B * g - f * B
 
@@ -369,7 +302,7 @@ noncomputable def twistCommutator (f g B : HFBlock →ₗ[ℝ] HFBlock) : HFBloc
 theorem twistCommutator_self (f B : HFBlock →ₗ[ℝ] HFBlock) :
     twistCommutator f f B = ringCommutator B f := rfl
 
-/-- ★ **The block calculus.** Bracketing a four-block operator against a product action acts
+/-- **The block calculus.** Bracketing a four-block operator against a product action acts
 blockwise: commutators on the diagonal, **twists** off it. This one identity drives both §7 and §8,
 and it is where the difference between them becomes visible. -/
 theorem ringCommutator_mk4_prodEnd (A B C D f g : HFBlock →ₗ[ℝ] HFBlock) :
@@ -382,7 +315,7 @@ theorem ringCommutator_mk4_prodEnd (A B C D f g : HFBlock →ₗ[ℝ] HFBlock) :
 
 /-! ## §7  Order-one for **arbitrary independent actions**, and for **arbitrary `D`**
 
-This is the general statement both owed items were special cases of. The two summands carry
+The two summands carry
 *independent* actions (so the `A ⊕ A°` doubling is in scope, not just the diagonal one), and `D` is
 an arbitrary four-block operator (so off-diagonal coupling is in scope, not just `blockDiag`). -/
 
@@ -392,11 +325,11 @@ def IsOrderOneGenOf (LL LR RL RR : AFinite → (HFBlock →ₗ[ℝ] HFBlock))
   ∀ a b : AFinite,
     ringCommutator (ringCommutator D (prodEnd (LL a) (LR a))) (prodEnd (RL b) (RR b)) = 0
 
-/-- ★★ **THE GENERAL TRANSPORT.** Order-one on the doubled carrier decomposes into four independent
+/-- **The general transport lemma.** Order-one on the doubled carrier decomposes into four independent
 block conditions: **commutator** conditions on the diagonal — each with respect to *its own*
 summand's action — and **twist** conditions off it.
 
-This subsumes `isOrderOneGen_blockDiag_iff` and removes both restrictions §5 flagged. With
+This subsumes `isOrderOneGen_blockDiag_iff`. With
 `mk4_blocks`, it is a statement about *every* operator on the doubled carrier. -/
 theorem isOrderOneGenOf_mk4_iff (LL LR RL RR : AFinite → (HFBlock →ₗ[ℝ] HFBlock))
     (A B C D : HFBlock →ₗ[ℝ] HFBlock) :
@@ -425,21 +358,18 @@ theorem isOrderOneGenOf_mk4_iff (LL LR RL RR : AFinite → (HFBlock →ₗ[ℝ] 
     rw [key a b, mk4_eq_zero_iff]
     exact ⟨h1 a b, h2 a b, h3 a b, h4 a b⟩
 
-/-! ### §7a  The diagonal double — **the off-diagonal restriction, closed** -/
+/-! ### §7a  The diagonal double, off-diagonal blocks included -/
 
 /-- `IsOrderOneGen` is the equal-actions instance of `IsOrderOneGenOf`. -/
 theorem isOrderOneGen_eq_of :
     IsOrderOneGen π π' = IsOrderOneGenOf (bimodL π) (bimodL π) (bimodR π') (bimodR π') := rfl
 
-/-- ★ **The off-diagonal gap, closed on the diagonal double.** For *every* operator on the doubled
+/-- **All four blocks on the diagonal double.** For *every* operator on the doubled
 carrier — off-diagonal blocks included — order-one is exactly order-one on each of the four blocks.
 
-`[LB]` §5 said `isOrderOneGen_blockDiag_iff` "says nothing about the operators the doubling exists
-to host," and that was correct about `blockDiag`. It was **not** a fact about the diagonal double:
-when both summands carry the same action, every twist degenerates to a commutator
+When both summands carry the same action, every twist degenerates to a commutator
 (`twistCommutator_self`) and the off-diagonal blocks obey the same condition as the diagonal ones.
-So on this carrier the coupling blocks are covered. What is *not* covered is the `A ⊕ A°` case —
-see §8, where the twists genuinely do not degenerate. -/
+On the `A ⊕ A°` double (§8) the twists do not degenerate. -/
 theorem isOrderOneGen_mk4_iff (A B C D : HFBlock →ₗ[ℝ] HFBlock) :
     IsOrderOneGen π π' (mk4 A B C D) ↔
       IsOrderOne π π' A ∧ IsOrderOne π π' B ∧ IsOrderOne π π' C ∧ IsOrderOne π π' D := by
@@ -458,11 +388,11 @@ theorem isOrderOneGen_iff_blocks (T : HFGen →ₗ[ℝ] HFGen) :
   conv_lhs => rw [← mk4_blocks T]
   rw [isOrderOneGen_mk4_iff]
 
-/-! ## §8  The Connes–Chamseddine doubling `H_F = A ⊕ A°` — the second transport
+/-! ## §8  The Connes–Chamseddine doubling `H_F = A ⊕ A°`
 
 The diagonal double of §2 put the **same** action on both summands. The CC doubling puts the
-**opposite** action on the second: that is what `A°` means. §5 recorded this as owed; here it is,
-as an instance of `isOrderOneGenOf_mk4_iff` rather than a second proof. -/
+**opposite** action on the second: that is what `A°` means. It is
+another instance of `isOrderOneGenOf_mk4_iff`. -/
 
 /-- Left action of `A ⊕ A°`: left multiplication on `A`, **right** multiplication on `A°`. -/
 noncomputable def bimodLOpp (a : AFinite) : HFGen →ₗ[ℝ] HFGen :=
@@ -477,9 +407,8 @@ def IsOrderOneOpp (D : HFGen →ₗ[ℝ] HFGen) : Prop :=
   IsOrderOneGenOf (bimodL π) (fun a => R_op (R := ℝ) (π a))
     (bimodR π') (fun b => L (R := ℝ) (π' b)) D
 
-/-- Order-one on the **second** summand, where the actions are reversed. `[G]` A different predicate
-from `IsOrderOne`, named apart on purpose — same symbol, different actions, would be exactly the
-mandate-`#8` match. -/
+/-- Order-one on the **second** summand, where the actions are reversed. A different predicate
+from `IsOrderOne`. -/
 def IsOrderOneOp (D : HFBlock →ₗ[ℝ] HFBlock) : Prop :=
   ∀ a b : AFinite,
     ringCommutator (ringCommutator D (R_op (R := ℝ) (π a))) (L (R := ℝ) (π' b)) = 0
@@ -496,14 +425,14 @@ def IsTwistOne₂₁ (C : HFBlock →ₗ[ℝ] HFBlock) : Prop :=
     twistCommutator (L (R := ℝ) (π' b)) (bimodR π' b)
       (twistCommutator (R_op (R := ℝ) (π a)) (bimodL π a) C) = 0
 
-/-- ★★ **THE `A ⊕ A°` TRANSPORT** — the second owed item. Order-one on the CC double splits into
+/-- **The transport lemma for `A ⊕ A°`.** Order-one on the CC double splits into
 four conditions, and **they are four different predicates**:
 
 * `(1,1)` — `IsOrderOne`, the original `M₄(ℂ)` condition, unchanged;
 * `(2,2)` — `IsOrderOneOp`, order-one with **both actions reversed**;
 * `(1,2)`, `(2,1)` — **twists**, which are not commutator conditions at all.
 
-`[LB]` This is why the diagonal double could not stand in for the CC one. On the diagonal double
+On the diagonal double
 every twist degenerates to a commutator (`twistCommutator_self`) and all four blocks obey the *same*
 condition — §7a. Here the two summands carry different actions, the degeneration does not happen,
 and the off-diagonal blocks measure failure to **intertwine** the left action with the right one.
@@ -528,9 +457,9 @@ theorem isOrderOneOpp_iff_blocks (T : HFGen →ₗ[ℝ] HFGen) :
   conv_lhs => rw [← mk4_blocks T]
   rw [isOrderOneOpp_mk4_iff]
 
-/-- `[VW]` **`IsOrderOneOp` is inhabited** — a left multiplication satisfies it, because its inner
+/-- **`IsOrderOneOp` is inhabited** — a left multiplication satisfies it, because its inner
 bracket against a *right* multiplication already vanishes by order-zero (`mul_assoc`). The mirror of
-`isOrderOne_of_rightMul`, and it confirms the reversed predicate is not empty. -/
+`isOrderOne_of_rightMul`. -/
 theorem isOrderOneOp_of_leftMul (d : HFBlock) : IsOrderOneOp π π' (L (R := ℝ) d) := by
   intro a b
   have h : ringCommutator (L (R := ℝ) d) (R_op (R := ℝ) (π a)) = 0 := by
@@ -539,20 +468,14 @@ theorem isOrderOneOp_of_leftMul (d : HFBlock) : IsOrderOneOp π π' (L (R := ℝ
   rw [h]
   simp [ringCommutator]
 
-/-! ## §9  Non-degeneration on the CC double — **the cheap gate**
+/-! ## §9  On the CC double the twists are not commutators
 
-Before any search for an off-diagonal `D`, one thing has to be checked, and it costs almost nothing:
-**do the two summands' actions actually differ?** `twistCommutator_self` says the twist collapses to
-an ordinary commutator exactly when `f = g`. If that collapse happened on the CC double, every
-"off-diagonal" condition would silently be the *same* `IsOrderOne` again, and a `D` built to satisfy
-it would be the vacuous object in off-diagonal clothing — the `#8` failure, re-run in a new costume.
+`twistCommutator_self` says that the twist collapses to an ordinary commutator when `f = g`. On the CC
+double `f = L_{π a}` and `g = R_{π a}`, so **`f = g` iff `π a` is central**. A non-central witness
+therefore shows that the off-diagonal conditions are *different predicates* from the commutator ones.
 
-On the CC double `f = L_{π a}` and `g = R_{π a}`, so **`f = g` iff `π a` is central**. That makes the
-gate a one-line algebra fact plus a concrete non-central witness, not an experiment.
-
-`[G]` This gate says the twisted conditions are *different predicates* from the commutator ones. It
-does **not** say they are non-vacuous — a different predicate can still be free. That question is
-the codimension of the solution space, and it is not settled here. -/
+This does **not** say that they constrain anything: that is a question about the dimension of the
+solution space, not settled here. -/
 
 /-- Left and right multiplication by `d` agree exactly when `d` is central. -/
 theorem L_eq_R_op_iff (d : HFBlock) :
@@ -565,9 +488,8 @@ theorem L_eq_R_op_iff (d : HFBlock) :
     refine LinearMap.ext fun x => ?_
     simpa [L, R_op] using h x
 
-/-- Testing the twist at the **identity** is what makes the gate cheap: `twist f g 1 = g - f`,
-while `ringCommutator 1 f = 0` always. So the two predicates separate as soon as `f ≠ g`, with no
-search over `B`. -/
+/-- Testing the twist at the **identity** separates the two predicates: `twist f g 1 = g - f`,
+while `ringCommutator 1 f = 0` always. So they differ as soon as `f ≠ g`. -/
 theorem twistCommutator_one (f g : HFBlock →ₗ[ℝ] HFBlock) :
     twistCommutator f g 1 = g - f := by
   rw [twistCommutator, one_mul, mul_one]
@@ -587,7 +509,7 @@ theorem piWeak_ccWitness : piWeak ccWitness = weakMat 1 0 := by
   show weakMat (1 : ℂ) (quatM2 0) = weakMat 1 0
   rw [map_zero]
 
-/-- `[VW]` The witness is genuinely non-central: it kills the `(0,2)` entry from the left and
+/-- The witness is genuinely non-central: it kills the `(0,2)` entry from the left and
 preserves it from the right. -/
 theorem piWeak_ccWitness_noncentral :
     ¬ (∀ x : HFBlock, piWeak ccWitness * x = x * piWeak ccWitness) := by
@@ -602,14 +524,9 @@ theorem L_ne_R_op_piWeak_ccWitness :
   rw [Ne, L_eq_R_op_iff]
   exact piWeak_ccWitness_noncentral
 
-/-- ★★ **THE GATE, PASSED.** On the `A ⊕ A°` double the two summands carry genuinely different
-actions, so the off-diagonal blocks obey a condition that is **not** the commutator condition — at
-the identity they already disagree. The twisted blocks are therefore a real place for an
-off-diagonal `D` to live, and not `IsOrderOne` wearing a different name.
-
-`[G]` Read this precisely. It licenses *looking* for an off-diagonal `D` on the CC double. It does
-**not** certify that the twisted condition constrains anything: a distinct predicate can still be
-satisfied by everything. That is the codimension question, still open. -/
+/-- **The twist is not the commutator on the `A ⊕ A°` double.** The two summands carry different
+actions, so the off-diagonal blocks obey a condition that is not the commutator condition — at
+the identity they already disagree. -/
 theorem ccDouble_twist_ne_commutator :
     twistCommutator (bimodL piWeak ccWitness) (R_op (R := ℝ) (piWeak ccWitness)) 1
       ≠ ringCommutator 1 (bimodL piWeak ccWitness) := by
@@ -617,7 +534,7 @@ theorem ccDouble_twist_ne_commutator :
   rw [bimodL]
   exact L_ne_R_op_piWeak_ccWitness
 
-/-- The same fact stated as the degeneration check itself: the diagonal-double collapse
+/-- The same fact in another form: the diagonal-double collapse
 (`twistCommutator_self`) does **not** apply to the CC double at this `a`. -/
 theorem ccDouble_actions_differ :
     bimodL piWeak ccWitness ≠ R_op (R := ℝ) (piWeak ccWitness) := by

@@ -6,30 +6,26 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # The moduli of the Chamseddine–Connes–Marcolli Dirac family `D(Y)`, one generation
 
-**Prediction (recorded 12-18, before this file):** the phases are removable, so one generation has five real
-moduli, the `|Y|`'s.
-
 **The equivalence.** Two operators are equivalent if a unitary `U` of the carrier intertwines them and `U` commutes
 with everything the triple is built from: `ℂ`-linear, isometric for `frobPairGen`, commuting with the left action
 `π(a)` and the right action `π°(b)` for every `a, b ∈ A_F`, with the grading `Γm` and with the real structure `J`.
 
-**The answer (this file).**
+**The answer.** The phases are removable, so one generation has five real moduli, the `|Y|`'s.
 * `nodePhase u`: one phase per particle node (lepton-L, quark-L, `ν_R`, `e_R`, `u_R`, `d_R`), antiparticles by
   conjugation. It is a symmetry in the above sense (§2), and conjugating `D(Y)` by it multiplies the five couplings
   by `u₀ū₂, u₀ū₃, u₁ū₄, u₁ū₅, u₂²` (`nodePhase_diracY`, a polynomial identity).
 * `diracY_equiv_abs`: every `D(Y)` is equivalent to `D(|Y|)`.
 * `norms_eq_of_intertwine`: the five `|Y_i|` are invariants, using only `π`, `π°`, `Γm`, `ℂ`-linearity and
   isometry (`J` is not needed for this half).
-* ★ `diracY_equiv_iff`: `D(Y) ~ D(Y')` iff `|Y_i| = |Y'_i|` for all five `i`. The moduli space is `ℝ≥0⁵`.
+* `diracY_equiv_iff`: `D(Y) ~ D(Y')` iff `|Y_i| = |Y'_i|` for all five `i`. The moduli space is `ℝ≥0⁵`.
 
 **Vacuity witness** (§5): the isospin swap commutes with `J`, `Γm`, is `ℂ`-linear and isometric, and maps
 `D(ν, e, u, d, 0)` to `D(e, ν, d, u, 0)`. It does not commute with `π(ℂ_F)`. So the algebra condition is what keeps
 `|Y_ν|` and `|Y_e|` apart.
 
-**Proved since** (`SymmetryTorus.lean`, 12-19): every symmetry is a node phase (`isTripleSym_iff`, N1), so the
-symmetry group is exactly a 6-torus (`tripleSymEquiv`, N2), and the stabiliser of a generic `D(Y)` is `U(1) × ℤ/2`
-(`tripleStabEquiv`, N3). This settles what was first computed in floating point (scratch `moduli_check.py`: commutant
-complex dim 12, real dim 12 with `J`, Lie algebra dim 6; Smith form `diag(1,1,1,1,2)`).
+**The symmetry group** (`SymmetryTorus.lean`): every symmetry is a node phase (`isTripleSym_iff`), so the
+symmetry group is exactly a 6-torus (`tripleSymEquiv`), and the stabiliser of a generic `D(Y)` is `U(1) × ℤ/2`
+(`tripleStabEquiv`).
 -/
 
 namespace Compatibility.NCG
@@ -68,7 +64,7 @@ noncomputable def rotY (u : Fin 6 → ℂ) (Y : Yukawa) : Yukawa :=
   ⟨u 0 * star (u 2) * Y.nu, u 0 * star (u 3) * Y.e, u 1 * star (u 4) * Y.u, u 1 * star (u 5) * Y.d,
     u 2 * u 2 * Y.R⟩
 
-/-- ★ **Conjugation identity** (no unit assumption): `Φ(u) D(Y) Φ(ū) = D(rot u Y)`. -/
+/-- **Conjugation identity** (no unit assumption): `Φ(u) D(Y) Φ(ū) = D(rot u Y)`. -/
 theorem nodePhase_diracY_star (u : Fin 6 → ℂ) (Y : Yukawa) (p : HFGen) :
     nodePhase u (diracY Y (nodePhase (star u) p)) = diracY (rotY u Y) p := by
   obtain ⟨x, y⟩ := p
@@ -191,7 +187,7 @@ theorem nodePhase_gammaMixGen (u : Fin 6 → ℂ) : nodePhase u * gammaMixGen = 
     simp [gammaMixGen, gammaF, L, R_op, chiralityMatrix, hadamard_apply, Matrix.mul_apply, Matrix.vecMul,
       dotProduct, Fin.sum_univ_four, phaseMat, node, conjTranspose_apply]
 
-/-- ★ With unit phases, `nodePhase u` intertwines `D(Y)` and `D(rot u Y)`. -/
+/-- With unit phases, `nodePhase u` intertwines `D(Y)` and `D(rot u Y)`. -/
 theorem nodePhase_diracY {u : Fin 6 → ℂ} (hu : IsUnitPhase u) (Y : Yukawa) :
     nodePhase u * diracY Y = diracY (rotY u Y) * nodePhase u := by
   refine LinearMap.ext fun p => ?_
@@ -263,7 +259,7 @@ theorem rotY_removal (Y : Yukawa) : rotY (fun k => cis (removalAngles Y k)) Y = 
   · rw [← cis_neg_arg_mul Y.d]; congr 2; ring
   · rw [← cis_neg_arg_mul Y.R]; congr 2; ring
 
-/-- ★ **The phases are removable**: every `D(Y)` is equivalent to `D(|Y|)`, by a node-phase symmetry. -/
+/-- **The phases are removable**: every `D(Y)` is equivalent to `D(|Y|)`, by a node-phase symmetry. -/
 theorem diracY_equiv_abs (Y : Yukawa) : DiracEquiv (diracY Y) (diracY (absY Y)) :=
   ⟨_, isTripleSym_nodePhase (isUnitPhase_cis (removalAngles Y)), by
     rw [nodePhase_diracY (isUnitPhase_cis _), rotY_removal]⟩
@@ -506,7 +502,7 @@ theorem diracY_vDR (Y : Yukawa) : diracY Y vDR = Y.d • wDL := by
     e31_eq_single, ePc_eq_single, mul_add, add_mul, single_mul_mul_single, one_mul, mul_one]
   refine Prod.ext ?_ ?_ <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [single_apply]
 
-/-- ★ **The five `|Y_i|` are invariants.** Any `ℂ`-linear isometry commuting with `π(A_F)`, `π°(A_F)` and `Γm`
+/-- **The five `|Y_i|` are invariants.** Any `ℂ`-linear isometry commuting with `π(A_F)`, `π°(A_F)` and `Γm`
 that intertwines `D(Y)` with `D(Y')` preserves all five moduli. -/
 theorem norms_eq_of_intertwine (hC : IsCLinearGen U) (hiso : ∀ p, frobPairGen (U p) (U p) = frobPairGen p p)
     (hL : ∀ a, U * bimodLCCM a = bimodLCCM a * U) (hR : ∀ b, U * bimodRCCM b = bimodRCCM b * U)
@@ -569,9 +565,9 @@ end Invariance
 
 /-! ## §5  The moduli space -/
 
-/-- ★★ **The moduli of `D(Y)`**: `D(Y)` and `D(Y')` are equivalent under the symmetries of the triple iff
+/-- **The moduli of `D(Y)`**: `D(Y)` and `D(Y')` are equivalent under the symmetries of the triple iff
 `|Y_i| = |Y'_i|` for all five couplings. So the moduli space of one generation is `ℝ≥0⁵`, and the phases are
-removable (prediction of 12-18, confirmed). -/
+removable. -/
 theorem diracY_equiv_iff (Y Y' : Yukawa) : DiracEquiv (diracY Y) (diracY Y') ↔ absY Y = absY Y' := by
   constructor
   · rintro ⟨U, hU, h⟩
@@ -660,7 +656,7 @@ theorem isoSwap_not_comm_bimodL : isoSwap * bimodLCCM aI ≠ bimodLCCM aI * isoS
     Fin.sum_univ_four, single_apply] at this
   exact absurd this (by norm_num [Complex.ext_iff])
 
-/-- ★ **Vacuity witness.** `isoSwap` is a `ℂ`-linear isometric bijection commuting with `J` and `Γm`, and it
+/-- **Vacuity witness.** `isoSwap` is a `ℂ`-linear isometric bijection commuting with `J` and `Γm`, and it
 intertwines `D(1, 2, 0, 0, 0)` with `D(2, 1, 0, 0, 0)`. These two are not equivalent under the symmetries of the
 triple (their moduli differ). The algebra condition is what separates them. -/
 theorem moduli_need_algebra :

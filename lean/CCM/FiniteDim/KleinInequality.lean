@@ -1,14 +1,9 @@
 import CCM.FiniteDim.Umegaki
 
-/-! # KleinInequality — nonnegativity of the Umegaki divergence (Layer U, session S3)
+/-! # KleinInequality — nonnegativity of the Umegaki divergence
 
-Design: `Formalization/Concept_Maps/FiniteDim_TomitaUmegaki_Map.md` §2 U1.
-
-`0 ≤ S(ρ‖σ)` for states `ρ, σ`. This is the one result in Layer U that is a genuine fight, and
-the fight is exactly where the map predicted: **`Finset` bookkeeping through two eigenbases.**
-
-The route, spelled out because the file is long enough that the shape is worth stating first.
-Write `ρ = U diag(p) U*` and `log σ = V diag(log q) V*`, and let `W = U*V` be the unitary
+`0 ≤ S(ρ‖σ)` for states `ρ, σ`. The route:
+write `ρ = U diag(p) U*` and `log σ = V diag(log q) V*`, and let `W = U*V` be the unitary
 intertwining the two eigenbases. Then
 
 * `Tr(ρ log ρ) = ∑ᵢ pᵢ log pᵢ` — one eigenbasis, no kernel (`trace_mul_matLog_self`);
@@ -24,21 +19,9 @@ gives `∑ᵢ pᵢ − ∑ⱼ qⱼ = 1 − 1 = 0`.
 
 Note what is **not** needed: no Jensen/concavity step inside each row (the usual textbook route
 via `∑ⱼ Dᵢⱼ log qⱼ ≤ log ∑ⱼ Dᵢⱼ qⱼ`), no doubly-stochastic-matrix theory, no operator
-convexity. The pointwise inequality is strong enough, which collapses the map's `★★☆–★★★`
-estimate to bookkeeping plus one line of calculus.
+convexity. The pointwise inequality is strong enough.
 
-~~`[D]` deferred as planned: the **equality case** (`S(ρ‖σ) = 0 ↔ ρ = σ`). It needs the equality
-case of `log x ≤ x − 1` propagated back through the double sum and the kernel, which is a
-strictly harder argument than the inequality; nothing in S4–S6 depends on it.~~
-
-**DISCHARGED (S3b, `FiniteDim/KleinEquality.lean`) — and the cost estimate above was wrong in an
-instructive way.** The equality case does *not* need the scalar equality case propagated back
-through the kernel. Two moves avoid it: (i) strictify only the scalar step
-(`Real.log_lt_sub_one_of_pos` is upstream at the pin, keyed `lt` not `le` — which is the only
-reason it read as absent), giving `Dᵢⱼ = 0 ∨ pᵢ = qⱼ` entrywise; (ii) cash that out against
-`Tr((ρ−σ)²) = ∑ᵢⱼ Dᵢⱼ(pᵢ−qⱼ)²`, which runs through the *same* `trace_cfc_mul_cfc` and the *same*
-marginals built here. The Frobenius norm is blind to eigenvalue degeneracy, so the case split that
-made the eigenbasis route look "strictly harder" never arises. See `umegaki_eq_zero_iff`.
+The equality case `S(ρ‖σ) = 0 ↔ ρ = σ` is `umegaki_eq_zero_iff` in `KleinEquality.lean`.
 -/
 
 namespace Compatibility.FiniteDim
@@ -125,7 +108,7 @@ theorem sum_transKernel_col {ρ σ : Matrix n n ℂ} (hρ : ρ.IsHermitian) (hσ
 
 /-! ## The two-eigenbasis trace expansion
 
-The bookkeeping the map budgeted for. `trace_diagonal_conj` is the entrywise computation;
+`trace_diagonal_conj` is the entrywise computation;
 `trace_cfc_mul_cfc` is that computation applied to a pair of spectral triple products, after
 cycling one unitary through the trace. -/
 
@@ -218,15 +201,14 @@ theorem umegaki_eq_spectral {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ
 /-- **Klein's inequality / nonnegativity of relative entropy: `0 ≤ S(ρ‖σ)`.**
 
 For any two states (positive definite, unit trace) the Umegaki divergence is nonnegative — the
-statement that makes `umegaki` a *divergence* at all, and the missing hypothesis of every
-downstream use (`FiniteSpectral` limits, the free-energy variational principle, Carlen–Maas
-entropy production).
+statement that makes `umegaki` a *divergence* at all, and what the free-energy variational
+principle rests on.
 
 Proof shape: row-stochasticity of `D` rewrites the first spectral sum as a double sum, the
 scalar inequality `sub_le_mul_log_sub_log` is applied under the nonnegative kernel entrywise,
 and the two marginals collapse the bound to `Tr ρ − Tr σ = 1 − 1 = 0`.
 
-The equality case `S(ρ‖σ) = 0 ↔ ρ = σ` is not attempted here; it is proved in
+The equality case `S(ρ‖σ) = 0 ↔ ρ = σ` is proved in
 `FiniteDim/KleinEquality.lean` (`umegaki_eq_zero_iff`), which reuses this file's kernel and
 marginals unchanged. Together the two make `umegaki` a genuine divergence. -/
 theorem umegaki_nonneg {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ.PosDef)
@@ -285,12 +267,12 @@ theorem umegaki_nonneg {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ.PosD
 
 /-! ## Consequences
 
-Two corollaries. The first is the vacuity check `[G]`: the hypotheses of `umegaki_nonneg` are
-inhabited in-tree, by the objects S1 constructed. The second is what the inequality is *for*. -/
+Two corollaries. The first is a vacuity check: the hypotheses of `umegaki_nonneg` are satisfied by
+the Gibbs states of `Gibbs.lean`. The second is the Gibbs variational principle. -/
 
 /-- **Non-vacuity.** The Gibbs states of any two Hamiltonians at any two temperatures satisfy the
-hypotheses of `umegaki_nonneg` — `gibbs_posDef` and `gibbs_trace_one` from S1 supply them
-directly. So the theorem above is a statement about objects the tree actually holds. -/
+hypotheses of `umegaki_nonneg` — `gibbs_posDef` and `gibbs_trace_one` supply them
+directly. -/
 theorem umegaki_gibbs_nonneg [Nonempty n] {H K : Matrix n n ℂ} (hH : H.IsHermitian)
     (hK : K.IsHermitian) (β γ : ℝ) : 0 ≤ umegaki (gibbs hH β) (gibbs hK γ) :=
   umegaki_nonneg (gibbs_posDef hH β) (gibbs_posDef hK γ) (gibbs_trace_one hH β)
@@ -299,17 +281,15 @@ theorem umegaki_gibbs_nonneg [Nonempty n] {H K : Matrix n n ℂ} (hH : H.IsHermi
 /-- **The Gibbs variational principle: `F_β ≤ E(ρ) − T·S_vN(ρ)` for every state `ρ`**, with
 `T = 1/β`.
 
-This is the payoff of joining S2 to S3, and it is a *derivation*, not a definition: the S2
-free-energy identity says the divergence from equilibrium equals the free-energy excess, and S3
+This is a *derivation*, not a definition: the free-energy identity (`Umegaki.lean`) says the
+divergence from equilibrium equals the free-energy excess, and `umegaki_nonneg`
 says that divergence is nonnegative — so the equilibrium free energy is a genuine **minimum** of
 the free-energy functional over states, attained at `ρ_β` (where `gibbs_free_energy_eq` gives
 equality). The thermodynamic content of "the Gibbs state is the equilibrium state", with no
 variational calculus anywhere.
 
-Uniqueness of the minimizer is the equality case of Klein, and is **no longer deferred**:
-`FiniteDim/KleinEquality.lean`'s `freeEnergy_eq_iff_gibbs` upgrades this bound to a proved
-**argmin** — equality holds exactly at `ρ = gibbs hH β`. That is the form any downstream
-"minimise the free energy" needs, since a bound alone pins a number and not a state. -/
+The minimizer is unique: `freeEnergy_eq_iff_gibbs` (`KleinEquality.lean`) shows that equality holds
+exactly at `ρ = gibbs hH β`. -/
 theorem freeEnergy_le_of_state [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) {β : ℝ}
     (hβ : 0 < β) {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (hρtr : ρ.trace = 1) :
     freeEnergy hH β ≤ energy ρ H - (1 / β) * vnEntropy ρ := by

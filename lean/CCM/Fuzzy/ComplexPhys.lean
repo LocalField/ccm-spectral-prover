@@ -1,7 +1,7 @@
 import CCM.Fuzzy.ComplexCarrier
 
 /-!
-# The complex model's physical gauge dimension `15N² − 1` and the format-2 convention (CLAIMS: measured → proved)
+# The complex model's physical gauge dimension `15N² − 1` and two parametrisations of the gauge field
 
 `physMap N A = A + JAJ⁻¹` (`RealForm.lean`). In the real form it is injective on the anti-Hermitian carrier
 (`phys_injective`). In the complex model it has a one-dimensional kernel, `ℝ · i1`.
@@ -11,13 +11,12 @@ import CCM.Fuzzy.ComplexCarrier
 * §2 `fibre_Jodd`: an element `w` of `span_ℂ π_F(A_F)` with `w + J_F w J_F⁻¹ = 0` is `i t · 1`. `Jx` swaps the two
   copies and transposes row and column; on `blk(wM α β Q, colourMat α m)` that forces `β = α`, `Q = α·1`, `m = α·1`
   and `α = −ᾱ`.
-* §3 `phys_kernel`: `A + JAJ⁻¹ = 0` with `A` anti-Hermitian in the carrier forces `A = i t · 1`. ★
-  `finrank_phys_skewFiber`: the physical dimension is `15N² − 1` for `N ≥ 1` (measured 14 at N = 1 and 59 at N = 2).
-* §4 the format-2 convention. `physMap_pM_one`: for anti-Hermitian `L`, `L ⊗ 1 + J(L ⊗ 1)J⁻¹ = ad(L) ⊗ 1`.
-  ★ `format2_convention`: the physical space equals `{A + JAJ⁻¹ : Tr_{H_F} A = 0} + ad(u(N)) ⊗ 1`
+* §3 `phys_kernel`: `A + JAJ⁻¹ = 0` with `A` anti-Hermitian in the carrier forces `A = i t · 1`.
+  `finrank_phys_skewFiber`: the physical dimension is `15N² − 1` for `N ≥ 1`.
+* §4 two parametrisations of the gauge field. `physMap_pM_one`: for anti-Hermitian `L`, `L ⊗ 1 + J(L ⊗ 1)J⁻¹ = ad(L) ⊗ 1`.
+  `format2_convention`: the physical space equals `{A + JAJ⁻¹ : Tr_{H_F} A = 0} + ad(u(N)) ⊗ 1`
   ("unimodular `A` plus a separate `L`" = "unrestricted `A` with `L = 0`"). `format2_disjoint`: the two summands meet
-  only in 0. `finrank_phys_skewFiberU` = `14N²` and `finrank_adSub` = `N² − 1` (measured 56 + 3 at N = 2,
-  126 + 8 at N = 3).
+  only in 0. `finrank_phys_skewFiberU` = `14N²` and `finrank_adSub` = `N² − 1`.
 -/
 
 open Matrix Compatibility.NCG Module
@@ -57,7 +56,7 @@ theorem mul_Uh_apply (C : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) 
   simp only [this]
   rw [Finset.sum_ite_eq' Finset.univ (piJ y), if_pos (Finset.mem_univ _)]
 
-/-- ★ `J X J⁻¹` on the fiber, entrywise. -/
+/-- `J X J⁻¹` on the fiber, entrywise. -/
 theorem jF_apply (X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) (a b c d : Fin N)
     (f g : Fin 32) :
     (fiberMF N).jF X ((a, b), f) ((c, d), g) = star (X ((b, a), Jx f) ((d, c), Jx g)) := by
@@ -90,7 +89,7 @@ theorem blk_smul_one (α : ℂ) : blk (α • 1) (α • 1) = α • (1 : Matrix
       intro e; exact hr (e ▸ rfl)
   · rw [if_neg h, if_neg (fun (e : f = g) => h ⟨e ▸ rfl, e ▸ rfl⟩), mul_zero]
 
-/-- ★ **The `J`-odd elements of the fibre are `i t · 1`.** `Jx` swaps the copies and transposes, so on
+/-- **The `J`-odd elements of the fibre are `i t · 1`.** `Jx` swaps the copies and transposes, so on
 `blk(wM α β Q, colourMat α m)` the relation reads `[j = l] X i k + conj([i = k] Y j l) = 0`: both blocks are scalar,
 `β = α`, `Q = α·1`, `m = α·1` and `α = −ᾱ`. -/
 theorem fibre_Jodd {w : Matrix (Fin 32) (Fin 32) ℂ} (hw : w ∈ piFSpan)
@@ -147,7 +146,7 @@ theorem physMap_apply_entry (X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × 
   show (X + (fiberMF N).jF X) ((a, b), f) ((c, d), g) = _
   rw [Matrix.add_apply, jF_apply]
 
-/-- ★ **The `J`-kernel of the complex carrier is `ℝ · i1`.** `A + JAJ⁻¹ = 0` with `A` in the carrier forces
+/-- **The `J`-kernel of the complex carrier is `ℝ · i1`.** `A + JAJ⁻¹ = 0` with `A` in the carrier forces
 `A = i t · 1`: the off-diagonal blocks vanish, all diagonal blocks are equal, and the common block is `J`-odd in the
 fibre (`fibre_Jodd`). Anti-Hermiticity is not needed. -/
 theorem phys_kernel {X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hX : X ∈ fiberAlg N)
@@ -201,7 +200,7 @@ theorem physMap_I_one :
   rw [Fiber.jF, RealEvenData.jc_smul, RealEvenData.jc_one, Complex.star_def, Complex.conj_I, neg_smul,
     add_neg_cancel]
 
-/-- ★★ **The complex model's physical gauge dimension is `15N² − 1`** (measured 14 at N = 1, 59 at N = 2). The
+/-- **The complex model's physical gauge dimension is `15N² − 1`**. The
 image of the anti-Hermitian carrier under `A ↦ A + JAJ⁻¹` loses exactly the `J`-kernel `ℝ · i1`. -/
 theorem finrank_phys_skewFiber (hN : 0 < N) :
     finrank ℝ ((skewFiber N).map (physMap N)) = 15 * N * N - 1 := by
@@ -230,7 +229,7 @@ theorem finrank_phys_skewFiber (hN : 0 < N) :
   rw [hker, finrank_span_singleton he, finrank_skewFiber, LinearMap.range_domRestrict] at t
   omega
 
-/-! ## §4  The format-2 convention: unimodular `A` plus a separate `L` -/
+/-! ## §4  Two parametrisations: unimodular `A` plus a separate `L` -/
 
 /-- `L ↦ ad(L) ⊗ 1_F`, real-linear. -/
 noncomputable def adK (N : ℕ) :
@@ -268,7 +267,7 @@ theorem pM_one_mem_skewFiber {L : Matrix (Fin N) (Fin N) ℂ} (hL : Lᴴ = -L) :
   · simp [hbd, Ne.symm hbd]
   · simp [hbd, Ne.symm hbd]
 
-/-- ★ For anti-Hermitian `L`: `L ⊗ 1 + J(L ⊗ 1)J⁻¹ = ad(L) ⊗ 1`. -/
+/-- For anti-Hermitian `L`: `L ⊗ 1 + J(L ⊗ 1)J⁻¹ = ad(L) ⊗ 1`. -/
 theorem physMap_pM_one {L : Matrix (Fin N) (Fin N) ℂ} (hL : Lᴴ = -L) : physMap N (pM L 1) = adK N L := by
   ext ⟨⟨a, b⟩, f⟩ ⟨⟨c, d⟩, g⟩
   have hc : ∀ x y, (starRingEnd ℂ) (L x y) = -L y x := fun x y => by
@@ -285,7 +284,7 @@ theorem trFC_pM_one (L : Matrix (Fin N) (Fin N) ℂ) :
     Matrix.smul_apply, kroneckerMap_apply, Matrix.one_apply, nsmul_eq_mul, smul_eq_mul]
   push_cast; ring
 
-/-- ★★★ **The format-2 convention (CLAIMS row 67).** The physical space of the complex model,
+/-- **Two parametrisations of the gauge field.** The physical space of the complex model,
 `{A + JAJ⁻¹ : A anti-Hermitian in the carrier}` ("unrestricted `A`, `L = 0`"), equals
 `{A + JAJ⁻¹ : Tr_{H_F} A = 0} + {ad(L) ⊗ 1 : L ∈ u(N)}` ("unimodular `A` plus a separate `L`"). The `M_N ⊗ 1_F`
 component `L = Tr_{H_F} A / 32` of `A` is moved into `L`. -/
@@ -325,7 +324,7 @@ theorem format2_convention :
     have hL' : Lᴴ = -L := by rw [← Matrix.star_eq_conjTranspose]; exact (mem_skewSub _).mp hL
     exact ⟨pM L 1, pM_one_mem_skewFiber hL', physMap_pM_one hL'⟩
 
-/-- ★★ **No overlap**: the two summands meet only in 0. If `A + JAJ⁻¹ = ad(L) ⊗ 1` with `Tr_{H_F} A = 0`, then
+/-- **No overlap**: the two summands meet only in 0. If `A + JAJ⁻¹ = ad(L) ⊗ 1` with `Tr_{H_F} A = 0`, then
 `A − L ⊗ 1` is in the `J`-kernel, so `L` is scalar and `ad(L) = 0`. -/
 theorem format2_disjoint :
     Disjoint ((skewFiberU N).map (physMap N)) ((skewSub (Matrix (Fin N) (Fin N) ℂ)).map (adK N)) := by
@@ -377,8 +376,7 @@ theorem physMap_inj_skewFiberU {A : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N 
     simpa [Complex.I_ne_zero] using this
   simp [ht0]
 
-/-- ★★ The unimodular summand has real dimension `14N²` (`A ↦ A + JAJ⁻¹` is injective there; measured 56 at N = 2,
-126 at N = 3). -/
+/-- The unimodular summand has real dimension `14N²` (`A ↦ A + JAJ⁻¹` is injective there). -/
 theorem finrank_phys_skewFiberU (N : ℕ) : finrank ℝ ((skewFiberU N).map (physMap N)) = 14 * N * N := by
   have hinj : Function.Injective ((physMap N).domRestrict (skewFiberU N)) := fun X Y h => by
     have : physMap N (X.1 - Y.1) = 0 := by rw [map_sub]; exact sub_eq_zero.mpr (congrArg id h)
@@ -406,7 +404,7 @@ theorem adK_kernel {L : Matrix (Fin N) (Fin N) ℂ} (hL : Lᴴ = -L) (h0 : adK N
   · subst hac; rw [hdiag, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, ← hsI]
   · rw [hoff a c hac, Matrix.smul_apply, Matrix.one_apply_ne hac, smul_zero]
 
-/-- ★★ The `ad` summand has real dimension `N² − 1` (`ad(u(N)) = ad(su(N))`; measured 3 at N = 2, 8 at N = 3). -/
+/-- The `ad` summand has real dimension `N² − 1` (`ad(u(N)) = ad(su(N))`). -/
 theorem finrank_adSub (hN : 0 < N) :
     finrank ℝ ((skewSub (Matrix (Fin N) (Fin N) ℂ)).map (adK N)) = N * N - 1 := by
   haveI : Module.Finite ℝ ℂ := Complex.instFiniteDimensionalReal

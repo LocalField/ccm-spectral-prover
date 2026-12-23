@@ -9,15 +9,15 @@ impose it; Ćaćić, arXiv:0902.2068, generalises the structure theory to drop i
 0-chain is a cycle and `π_D` of a 0-chain does not involve `D`, so the condition is that the grading lies in the span
 of `π(a) π°(b)`. Here the span is taken over `ℂ`, which makes non-orientability the stronger statement.
 
-**Prediction (written before this file):** it fails, and only at `ν_R` / `ν̄_R`. These two lines have the same
+**It fails, and only at `ν_R` / `ν̄_R`.** These two lines have the same
 bimodule type (`π` acts on both by `λ`, `π°` by `λ`), so every `π(a) π°(b)` is the same scalar on both, while `Γm` is
 `−1` on `ν_R` and `+1` on `ν̄_R`. This is the same coincidence that lets the Majorana edge `ν_R – ν̄_R` exist
-(`Krajewski.lean`). Consistent with Stephan, hep-th/0610097 (abstract read 12-19: in KO-dimension 6 orientability fails,
+(`Krajewski.lean`). Consistent with Stephan, hep-th/0610097 (abstract: in KO-dimension 6 orientability fails,
 and in his extension only the right-handed-neutrino sub-representation is not orientable).
 
 * `bimodLR_vNuR`, `bimodLR_wNuRbar`: `π(a) π°(b)` is `a_ℂ · b_ℂ` on both lines.
-* ★ `not_isOrientable0_gammaMixGen`: `Γm` is not in the `ℂ`-span of `π(A_F) π°(A_F)`.
-* ★ `isOrientable0_gammaFlip` (localisation, and the vacuity witness for the condition): `Γm` with the sign of the `ν̄_R`
+* `not_isOrientable0_gammaMixGen`: `Γm` is not in the `ℂ`-span of `π(A_F) π°(A_F)`.
+* `isOrientable0_gammaFlip` (localisation, and the vacuity witness for the condition): `Γm` with the sign of the `ν̄_R`
   line flipped *is* in the span, by an explicit 8-term 0-cycle. So the obstruction is exactly the Majorana pair.
 -/
 
@@ -60,7 +60,7 @@ theorem gammaMixGen_wNuRbar : gammaMixGen wNuRbar = (1 : ℂ) • wNuRbar := by
 
 /-! ## §3  `Γm` is not orientable -/
 
-/-- ★ **`F` is not orientable**: `Γm` is not in the `ℂ`-span of `π(A_F) π°(A_F)`. -/
+/-- **`F` is not orientable**: `Γm` is not in the `ℂ`-span of `π(A_F) π°(A_F)`. -/
 theorem not_isOrientable0_gammaMixGen : ¬ IsOrientable0 gammaMixGen := by
   rintro ⟨n, c, a, b, h⟩
   set s : ℂ := ∑ i, c i * ((a i).1 * (b i).1)
@@ -133,7 +133,7 @@ theorem gammaFlip_eq (p : HFGen) : gammaFlip p =
       ← diagonal_neg]
     fin_cases i <;> fin_cases j <;> simp [node] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- ★ **Localisation / vacuity witness**: `gammaFlip` is orientable, by the explicit cycle above. -/
+/-- **Localisation / vacuity witness**: `gammaFlip` is orientable, by the explicit cycle above. -/
 theorem isOrientable0_gammaFlip : IsOrientable0 gammaFlip := by
   refine ⟨8, flipCoeff, flipA, flipB, fun p => ?_⟩
   rw [gammaFlip_eq, Fin.sum_univ_eight]

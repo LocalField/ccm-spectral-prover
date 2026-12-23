@@ -3,12 +3,12 @@ import CCM.NCG.GaugeGroup
 /-!
 # The gauge action on `H_F` and the `ℤ/6`, one generation
 
-Pre-registration: agent-workspace `Formalization/References/gauge_group_G_preregistration.md`, S4–S6 (P5–P9, G-W3–G-W5).
-The predictions are stated verbatim in `GaugeGroup.lean`'s header. This file settles:
-* **P5** `mem_ker_AdH`: `Ad(u) = π(u) π°(u*)` has kernel exactly `{1, −1}`.
-* **P6** `mem_ker_AdH_phi`, `kerAdPhiEquiv`: `ker(Ad ∘ φ) = {(w, w³, w⁴·1₃) : w⁶ = 1} ≅ ℤ/6`; `SMfaithful`.
-* **P7** `AdH_phi_u1_entry`, `AdH_phi_su2`, `AdH_phi_su3`: how each factor acts.
-* **P8** `baryonPhase_not_unimodular` (G-W4), **P9** `I11_not_SM` (G-W5), and G-W3 `g_W3`.
+* `mem_ker_AdH`: `Ad(u) = π(u) π°(u*)` has kernel exactly `{1, −1}`.
+* `mem_ker_AdH_phi`, `kerAdPhiEquiv`: `ker(Ad ∘ φ) = {(w, w³, w⁴·1₃) : w⁶ = 1} ≅ ℤ/6`; `SMfaithful`.
+* `AdH_phi_u1_entry`, `AdH_phi_su2`, `AdH_phi_su3`: how each factor acts.
+* `baryonPhase_not_unimodular`: unimodularity removes the phase on the quark lines.
+* `I11_not_SM`: `Ad(SU(A_F))` contains elements outside the Standard Model group.
+* `g_W3`: `ker(Ad ∘ φ)` is larger than `ker φ`.
 
 **Convention (Baez–Huerta, arXiv:0904.1556).** Their Standard Model group is `(U(1) × SU(2) × SU(3))/ℤ₆` with
 `ℤ₆ = {(α, α⁻³, α²)}` and `Q = T₃ + Y`. Here `w` acts on a fermion of hypercharge `Y` (`Q = T₃ + Y/2`) by `w^{3Y}`, and
@@ -119,7 +119,7 @@ theorem bimodRCCM_neg (a : AFinite) : bimodRCCM (-a) = -bimodRCCM a := by
     simp only [bimodRCCM, prodEnd_apply, R_op, LinearMap.mulRight_apply, map_neg, Matrix.mul_neg, LinearMap.neg_apply,
       Prod.fst_neg, Prod.snd_neg]
 
-/-- ★ **P5.** `Ad(u) = π(u) π°(u*)` has kernel exactly `{1, −1}`. -/
+/-- `Ad(u) = π(u) π°(u*)` has kernel exactly `{1, −1}`. -/
 theorem mem_ker_AdH (u : UAF) : u ∈ AdH.ker ↔ (u : AFinite) = 1 ∨ (u : AFinite) = -1 := by
   rw [MonoidHom.mem_ker, Units.ext_iff, Units.val_one, AdH_val]
   constructor
@@ -195,7 +195,7 @@ theorem chiF_of_mem_ker_AdH {z : UAF} (hz : z ∈ AdH.ker) : chiF z = 1 := by
 theorem circle_star_eq_inv (w : Circle) : star (w : ℂ) = (w : ℂ)⁻¹ := by
   rw [← Circle.coe_inv, Circle.coe_inv_eq_conj]; rfl
 
-/-- ★ **P6.** `ker(Ad ∘ φ) = {(w, w³, w⁴·1₃) : w⁶ = 1}`. -/
+/-- `ker(Ad ∘ φ) = {(w, w³, w⁴·1₃) : w⁶ = 1}`. -/
 theorem mem_ker_AdH_phi (x : SMGroup) : x ∈ (AdH.comp phi).ker ↔
     (x.1 : ℂ) ^ 6 = 1 ∧ (x.2.1 : Quaternion ℝ) = (((x.1 : ℂ) ^ 3).re : ℝ) ∧
       (x.2.2 : Matrix (Fin 3) (Fin 3) ℂ) = ((x.1 : ℂ) ^ 4) • 1 := by
@@ -238,7 +238,7 @@ theorem real_unit_quat {r : ℝ} (hr : r * r = 1) : ((r : Quaternion ℝ)) ∈ u
   rw [Unitary.mem_iff]
   refine ⟨?_, ?_⟩ <;> rw [Quaternion.star_coe, ← Quaternion.coe_mul, hr, Quaternion.coe_one]
 
-/-- ★ **P6.** `ker(Ad ∘ φ) ≅ μ₆ ≅ ℤ/6`. -/
+/-- `ker(Ad ∘ φ) ≅ μ₆ ≅ ℤ/6`. -/
 noncomputable def kerAdPhiEquiv : (AdH.comp phi).ker ≃* rootsOfUnity 6 ℂ :=
   MulEquiv.ofBijective kerAdPhiHom ⟨by
     rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
@@ -296,7 +296,7 @@ theorem u1_exp (w : Circle) (i j : Fin 4) :
   have h0 : (w : ℂ) ≠ 0 := Circle.coe_ne_zero w
   fin_cases i <;> fin_cases j <;> simp [yExp, node, _root_.zpow_neg, inv_pow] <;> field_simp <;> ring
 
-/-- ★ **P7, `U(1)`.** `Ad(φ(w, 1, 1))` scales particle entry `(i, j)` by `w^{3Y}`. -/
+/-- **`U(1)`.** `Ad(φ(w, 1, 1))` scales particle entry `(i, j)` by `w^{3Y}`. -/
 theorem AdH_phi_u1_entry (w : Circle) (i j : Fin 4) :
     (AdH (phi (w, 1, 1)) : Module.End ℝ HFGen) (entry i j) = ((w : ℂ) ^ yExp (node i j)) • entry i j := by
   rw [AdH_apply]
@@ -316,7 +316,7 @@ theorem quatM2_star (q : Quaternion ℝ) : quatM2 (star q) = (quatM2 q)ᴴ := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [conjTranspose_apply, a0, a1, a2, a3, b0, b1, b2, b3, Complex.conj_ofReal] <;> ring
 
-/-- ★ **P7, `SU(2)`.** `quatM2 q` on the particle rows `↑L, ↓L`; `(quatM2 q)ᴴ` on the matching antiparticle columns;
+/-- **`SU(2)`.** `quatM2 q` on the particle rows `↑L, ↓L`; `(quatM2 q)ᴴ` on the matching antiparticle columns;
 the right-handed weak indices untouched (`weakMat 1 ·` is the identity on them). -/
 theorem AdH_phi_su2 (q : unitary (Quaternion ℝ)) (p : HFGen) :
     (AdH (phi (1, q, 1)) : Module.End ℝ HFGen) p =
@@ -326,7 +326,7 @@ theorem AdH_phi_su2 (q : unitary (Quaternion ℝ)) (p : HFGen) :
     LinearMap.mulRight_apply, piWeak_apply, piColour_apply, Prod.star_def, OneMemClass.coe_one, quatM2_star]
   simp [Circle.coe_one, colourMat_one]
 
-/-- ★ **P7, `SU(3)`.** On particles, colour acts by `x ↦ x · colourMat 1 gᴴ`: the colour vector transforms by `ḡ`. -/
+/-- **`SU(3)`.** On particles, colour acts by `x ↦ x · colourMat 1 gᴴ`: the colour vector transforms by `ḡ`. -/
 theorem AdH_phi_su3 (g : Matrix.specialUnitaryGroup (Fin 3) ℂ) (p : HFGen) :
     ((AdH (phi (1, 1, g)) : Module.End ℝ HFGen) p).1 = p.1 * colourMat 1 (g : Matrix (Fin 3) (Fin 3) ℂ)ᴴ := by
   rw [AdH_apply]
@@ -337,7 +337,7 @@ theorem AdH_phi_su3 (g : Matrix.specialUnitaryGroup (Fin 3) ℂ) (p : HFGen) :
 
 /-! ## S6. Witnesses -/
 
-/-- `[VW]` **G-W3.** `(e^{iπ/3}, −1, e^{4πi/3}·1₃)` acts trivially on `H_F` but is not in `ker φ`: the triple's
+/-- `(e^{iπ/3}, −1, e^{4πi/3}·1₃)` acts trivially on `H_F` but is not in `ker φ`: the triple's
 action adds a `ℤ/2` (`−1 ∈ A_F`) to CCM's `μ₃`. -/
 theorem g_W3 : ∃ x ∈ (AdH.comp phi).ker, x ∉ phi.ker := by
   set w : Circle := Circle.exp (Real.pi / 3)
@@ -358,7 +358,7 @@ theorem g_W3 : ∃ x ∈ (AdH.comp phi).ker, x ∉ phi.ker := by
     simp [x, Unitary.coe_neg, Quaternion.re_one] at this
     norm_num at this
 
-/-- **P8 (G-W4).** With `ζ = e^{iπ/7}` (`ζ¹² ≠ 1`), `Ad(1, 1, ζ·1₃)` is not in `Ad(SU(A_F))`: unimodularity removes
+/-- With `ζ = e^{iπ/7}` (`ζ¹² ≠ 1`), `Ad(1, 1, ζ·1₃)` is not in `Ad(SU(A_F))`: unimodularity removes
 the phase on the quark lines. -/
 theorem baryonPhase_not_unimodular :
     ∃ u : UAF, (u : AFinite) = (1, 1, ((Circle.exp (Real.pi / 7) : Circle) : ℂ) • 1) ∧ AdH u ∉ SUAF.map AdH := by
@@ -389,7 +389,7 @@ theorem baryonPhase_not_unimodular :
   have hn' : (n : ℤ) * 7 = 6 := by exact_mod_cast this
   omega
 
-/-- **P9 (G-W5).** `Ad(i, 1, 1)` is in `Ad(SU(A_F))` but not in `Ad(φ(U(1) × SU(2) × SU(3)))`: the finite quotient
+/-- `Ad(i, 1, 1)` is in `Ad(SU(A_F))` but not in `Ad(φ(U(1) × SU(2) × SU(3)))`: the finite quotient
 contains elements outside the Standard Model group. -/
 theorem I11_not_SM :
     ∃ u ∈ SUAF, (u : AFinite) = (Complex.I, 1, 1) ∧ AdH u ∉ phi.range.map AdH := by

@@ -3,79 +3,38 @@ import Mathlib.Algebra.QuaternionBasis
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
-# NCG/WeakColour — the weak/colour assignment
+# The weak/colour assignment
 
-Session **N-S3**. Governing map: `Formalization/Concept_Maps/Connes_SM_Map.md` rev 2 §5.
-Predecessor: `NCG/OrderOne.lean` (N-S1), which proved order-one non-vacuous and left the explicit
-embeddings open.
+`bimod_order_zero` holds for **every** pair `π, π' : AFinite →ₐ[ℝ] HFBlock`; the proof is
+`mul_assoc` and never looks at the embeddings. So order zero says nothing about the weak/colour assignment. This file
+defines the two embeddings and shows that order one does distinguish them.
 
-`bimod_order_zero` holds for **every** pair `π, π' : AFinite →ₐ[ℝ] HFBlock` — the proof is
-`mul_assoc` and never looks at the embeddings. So the weak/colour assignment carries no order-zero
-content, and this file is where the physics content of the finite geometry actually enters.
+* **The algebra** `AFinite = ℂ × ℍ × M₃(ℂ)` is a unital associative ℝ-algebra of real dimension 24. It is not a
+  ℂ-algebra, because `ℍ` is not one.
+* **The carrier** `HFBlock = M₄(ℂ)`, of real dimension 32, has the `AFinite`-bimodule structure of
+  `SpinorBimodule.lean`: left action on the **row** index, right action on the **column** index. The two `Fin 4`s are
+  *different* physical labels: rows are `(↑_L, ↓_L, ↑_R, ↓_R)`, columns are `(ℓ, r, g, b)`.
+* **The embeddings** `piWeak`, `piColour` are unital ℝ-algebra homomorphisms. Neither is injective: `piWeak` kills the
+  `M₃(ℂ)` summand and `piColour` kills the `ℍ` summand. **Together** they are faithful
+  (`jointlyFaithful_weakColour`). `piWeak` conjugates the `ℂ` summand in the `↓_R` slot, so it is ℝ-linear and not
+  ℂ-linear.
 
-## The correspondence being claimed — CORE_MANDATES #8 4-tuple
+Two statements show that this has content.
 
-This file asserts that a physical labelling corresponds to a Lean index. That is a bridge claim,
-and it is exactly the shape that failed six times on 2026-07-30/31. The tuple, stated before the
-first definition:
+1. Not every embedding gives a faithful pair: `piWitness` (`OrderOne.lean`) is a unital ℝ-algebra hom, and
+   `not_jointlyFaithful_piWitness` gives a nonzero element of `AFinite` that it kills.
+2. The two embeddings cannot be exchanged: `assignment_not_interchangeable` gives **one** two-sided `D` that satisfies
+   order one for `(piWeak, piColour)` and **fails** it for `(piColour, piWeak)`.
 
-* **(i) Source.** `AFinite = ℂ × ℍ_ℝ × M₃(ℂ)`. Category: **unital associative ℝ-algebra**,
-  `finrank ℝ = 24`. Not a ℂ-algebra — `ℍ_ℝ` is not one — and not a Lie algebra; the brackets in
-  this strand are `ringCommutator` on an associative ring, never a `LieRing` structure on the
-  source.
-* **(ii) Target.** `HFBlock = M₄(ℂ)`. Category: **unital associative ℝ-algebra**, `finrank ℝ = 32`,
-  carrying the `AFinite`-bimodule structure of `NCG/SpinorBimodule.lean` — left action on the
-  **row** index, right action on the **column** index. The two `Fin 4`s are *different* physical
-  labels: rows are `(↑_L, ↓_L, ↑_R, ↓_R)`, columns are `(ℓ, r, g, b)`.
-* **(iii) Morphism type.** A **pair** of unital **ℝ**-algebra homomorphisms `(piWeak, piColour)`,
-  each *non-injective with a named kernel* — `piWeak` annihilates the `M₃(ℂ)` summand, `piColour`
-  annihilates the `ℍ` summand — and **jointly** faithful. Not ℂ-algebra homs: `piWeak` conjugates
-  the `ℂ` summand into the `↓_R` slot, so it is ℝ-linear and not ℂ-linear, and no ℂ-linear map can
-  do this. Not an isometry, not a bimodule isomorphism, not a bare linear injection.
-* **(iv) Vacuity witness.** Two, because the cheap one is not enough.
-  1. *Existence of an embedding is not the claim.* `piWitness` (N-S1 §4) is a unital ℝ-algebra hom
-     `AFinite →ₐ[ℝ] HFBlock` and it **fails** joint faithfulness — `piWitness_not_jointlyFaithful`
-     exhibits a nonzero element of `AFinite` it kills. So `jointly_faithful` is a property some
-     embeddings lack, not a tautology about algebra homs.
-  2. *The assignment is not a convention.* `orderOne_leptonProj` and `not_isOrderOne_swapped`
-     exhibit **one** two-sided `D` that satisfies order-one for `(piWeak, piColour)` and **fails**
-     it for `(piColour, piWeak)`. Which summand acts on which index is therefore content: swapping
-     the legs changes which Dirac operators are admissible.
+**Not claimed.**
 
-Without (iv) this file would be `order_zero_general` again — a statement true of everything, which
-is what `A gate with no witness reproduces h_bimod in the other direction` means.
+* No uniqueness: nothing here says that this is the only admissible assignment.
+* No Dirac operator: `leptonProj` is a projector. The Dirac operator is in `CCMDirac.lean`.
+* The names `(↑_L, ↓_L, ↑_R, ↓_R)` and `(ℓ, r, g, b)` are an identification of matrix indices with physical labels, not a
+  theorem. Another choice of names would leave every theorem below true.
 
-## What is deliberately NOT claimed
-
-* **No uniqueness.** Nothing here says this is the *only* admissible assignment. The selection
-  statement is N3 and is stated conditionally — see `OrderOne.lean` §5 and the Pati–Salam fence
-  (`Connes_SM_Map.md` §0): relaxing order-one is definable and yields `SU(2)_R × SU(2)_L × SU(4)`.
-* **No `D_F`.** `leptonProj` is a projector, not a Dirac operator: no self-adjointness, no oddness
-  w.r.t. `γ_F`, no `J`-sign relation. That is N-S4.
-* **No generation structure.** `HFBlock` is one generation. Generations enter through `D_F`.
-
-## What is `[LB]` here and what is `[∥]` `[G]`
-
-The split matters, because the physical *names* are the part a compiler cannot check.
-
-* `[LB]` — **proved**: that the two legs have the kernels §3 states; that the pair separates points;
-  that `piWitness` does not; that `leptonProj` is in one commutant and not the other; and that the
-  same `D` is order-one for `(piWeak, piColour)` and not for `(piColour, piWeak)`. These are
-  statements about `AFinite`, `M₄(ℂ)` and `IsOrderOne`, and they stand or fall in Lean.
-* `[∥]` — **the dictionary**: that row index `0,1,2,3` *means* `(↑_L, ↓_L, ↑_R, ↓_R)` and column
-  index *means* `(ℓ, r, g, b)`. No theorem can carry this; it is the identification of a formal
-  index with a physical label, and it is inherited from `SpinorBimodule.lean` §1, whose convention
-  this file follows exactly (`bimodL` = `mulLeft` = rows through `π`; `bimodR` = `mulRight` =
-  columns through `π'`).
-
-Reversing that dictionary would not make any theorem below false — it would rename them. What it
-*cannot* do is make the two legs interchangeable, and that is why the gate is stated as an
-asymmetry between the legs rather than as a property of either one.
-
-## Notation `[G]`
-
-`ringCommutator` throughout, never `⁅·,·⁆` — at `Module.End` the notation silently resolves to the
-action bracket. See `NCG/Commutator.lean` ⚠ CORRECTION 2026-07-31.
+The commutator is written `ringCommutator`, never `⁅·,·⁆`: at `Module.End` that notation resolves to the
+action bracket (`Commutator.lean`).
 -/
 
 namespace Compatibility.NCG
@@ -86,11 +45,8 @@ noncomputable section
 
 /-! ## §1  The quaternion representation `ℍ → M₂(ℂ)`
 
-Built with `QuaternionAlgebra.lift`, which is the universal property: supplying `i`, `j`, `k` with
-the four defining relations yields the `ℝ`-algebra hom, so `map_mul` is Mathlib's obligation and not
-ours. (Grepped the pin first, CORE_MANDATES #7: there is **no** `Quaternion.toMatrix` at v4.29 —
-`grep -rn "Quaternion" Mathlib/` returns eight files, none of them a matrix representation. The
-universal property is the substitute, and it is better than the missing lemma would have been.)
+Built with `QuaternionAlgebra.lift`, the universal property: supplying `i`, `j`, `k` with
+the defining relations yields the `ℝ`-algebra hom.
 
 `Quaternion ℝ` unfolds to `QuaternionAlgebra ℝ (-1) 0 (-1)`, so `c₁ = -1`, `c₂ = 0`, `c₃ = -1`. -/
 
@@ -144,14 +100,13 @@ theorem quatM2_jQuat : quatM2 jQuat = qJ := by
 The row index is the weak/chirality label `(↑_L, ↓_L, ↑_R, ↓_R)`; the column index is the
 lepton-plus-colour label `(ℓ, r, g, b)`.
 
-* **weak leg** (left action, rows): `ℍ` on the left-handed `2 × 2` block, `ℂ` on the right-handed
+* **weak embedding** (left action, rows): `ℍ` on the left-handed `2 × 2` block, `ℂ` on the right-handed
   block as `diag(λ, λ̄)`. The `M₃(ℂ)` summand does not appear.
-* **colour leg** (right action, columns): `ℂ` on the lepton slot, `M₃(ℂ)` on the three colours —
+* **colour embedding** (right action, columns): `ℂ` on the lepton slot, `M₃(ℂ)` on the three colours —
   "the lepton is the fourth colour". The `ℍ` summand does not appear.
 
 `diag(λ, λ̄)` is the standard embedding `ℂ ↪ ℍ` read through §1: `a + b i ↦ a + b·i_quat` has matrix
-`diag(a + bI, a - bI)`. This is the step that is ℝ-linear and not ℂ-linear, and it is the reason
-the hypercharge assignment is not a free choice. -/
+`diag(a + bI, a - bI)`. This is the step that is ℝ-linear and not ℂ-linear. -/
 
 /-- The weak-index matrix: quaternion block on the left-handed rows, `diag(λ, λ̄)` on the
 right-handed rows. -/
@@ -207,7 +162,7 @@ theorem colourMat_add (l₁ l₂ : ℂ) (m₁ m₂ : Matrix (Fin 3) (Fin 3) ℂ)
   fin_cases r <;> fin_cases c <;> simp [colourMat]
 
 /-- **The weak embedding.** `(λ, q, m) ↦ q ⊕ diag(λ, λ̄)` on the row index. The colour summand `m`
-does not appear — that is `piWeak_colour_blind`, and it is half the assignment. -/
+does not appear (`piWeak_colour_blind`). -/
 def piWeak : AFinite →ₐ[ℝ] HFBlock where
   toFun a := weakMat a.1 (quatM2 a.2.1)
   map_one' := by
@@ -257,24 +212,23 @@ def piColour : AFinite →ₐ[ℝ] HFBlock where
 
 @[simp] theorem piColour_apply (a : AFinite) : piColour a = colourMat a.1 a.2.2 := rfl
 
-/-! ## §3  What each leg is blind to
+/-! ## §3  What each embedding does not see
 
-These two theorems **are** the assignment. Everything else in the file is either their input or
-their consequence. Note that neither leg is injective on its own — that is not a defect, it is the
-statement that the weak index does not see colour and the colour index does not see weak isospin. -/
+Neither embedding is injective on its own: the weak index does not see colour, and the colour index does not see weak
+isospin. -/
 
-/-- **The weak leg is colour-blind.** The `M₃(ℂ)` summand acts trivially on the row index. -/
+/-- **The weak embedding is colour-blind.** The `M₃(ℂ)` summand acts trivially on the row index. -/
 theorem piWeak_colour_blind (m : Matrix (Fin 3) (Fin 3) ℂ) : piWeak (0, 0, m) = 0 := by
   show weakMat 0 (quatM2 0) = 0
   rw [map_zero, weakMat_zero]
 
-/-- **The colour leg is weak-blind.** The `ℍ` summand acts trivially on the column index. -/
+/-- **The colour embedding is weak-blind.** The `ℍ` summand acts trivially on the column index. -/
 theorem piColour_weak_blind (q : Quaternion ℝ) : piColour (0, q, 0) = 0 := colourMat_zero
 
 /-! ## §4  Joint faithfulness
 
-Separately each leg has a kernel; **together** they separate points. This is the representation
-axiom of the spectral triple, and §5 shows it is a property some embeddings lack. -/
+Separately each embedding has a kernel; **together** they separate points. A spectral triple asks for a faithful
+representation, and §5 shows that some embeddings do not give one. -/
 
 theorem weakMat_eq_zero_iff (lam : ℂ) (Q : Matrix (Fin 2) (Fin 2) ℂ) :
     weakMat lam Q = 0 ↔ lam = 0 ∧ Q = 0 := by
@@ -316,11 +270,11 @@ theorem quatM2_injective : Function.Injective quatM2 :=
   quatM2.toRingHom.injective
 
 /-- A pair of embeddings **separates points** of `AFinite`: no summand of the algebra acts
-trivially on `HFBlock` through both legs at once. -/
+trivially on `HFBlock` through both embeddings at once. -/
 def JointlyFaithful (π π' : AFinite →ₐ[ℝ] HFBlock) : Prop :=
   ∀ a : AFinite, π a = 0 → π' a = 0 → a = 0
 
-/-- **The weak/colour pair is jointly faithful.** Each leg has a kernel (§3); the two kernels
+/-- **The weak/colour pair is jointly faithful.** Each embedding has a kernel (§3); the two kernels
 intersect in `0`. -/
 theorem jointlyFaithful_weakColour : JointlyFaithful piWeak piColour := by
   intro a hw hc
@@ -329,19 +283,15 @@ theorem jointlyFaithful_weakColour : JointlyFaithful piWeak piColour := by
   have hq : a.2.1 = 0 := quatM2_injective (by rw [hQ, map_zero])
   exact Prod.ext_iff.mpr ⟨hlam, Prod.ext_iff.mpr ⟨hq, hm⟩⟩
 
-/-! ## §5  The vacuity witnesses — CORE_MANDATES #8 field (iv)
+/-! ## §5  The conditions can fail
 
-Two, because the first alone would leave the *assignment* unwitnessed.
+`order_zero_general` and `bimod_order_zero` hold for **every**
+algebra and **every** pair of embeddings. The two properties proved for `(piWeak, piColour)` here, joint faithfulness and
+order one for a given `D`, do not. -/
 
-The failure mode being blocked: `order_zero_general` and `bimod_order_zero` hold for **every**
-algebra and **every** pair of embeddings, which is exactly why order-zero carries no Standard-Model
-content. A property of `(piWeak, piColour)` that every pair of embeddings also has would be the
-same empty statement one rung up. -/
-
-/-- **Witness 1 — existence of an embedding is not the claim.** `piWitness` (N-S1 §4) is a perfectly
-good unital ℝ-algebra hom `AFinite →ₐ[ℝ] HFBlock`; it reads only the `ℂ` summand, so it kills `ℍ`
-and `M₃(ℂ)` *both*. So `JointlyFaithful` is a real constraint, not a tautology about algebra homs —
-which is precisely what field (iv) of the #8 tuple demands be exhibited rather than asserted. -/
+/-- **`JointlyFaithful` can fail.** `piWitness` (`OrderOne.lean`) is a
+unital ℝ-algebra hom `AFinite →ₐ[ℝ] HFBlock`; it reads only the `ℂ` summand, so it kills `ℍ`
+and `M₃(ℂ)` *both*. -/
 theorem not_jointlyFaithful_piWitness : ¬ JointlyFaithful piWitness piWitness := by
   intro h
   have hz : piWitness ((0, 1, 0) : AFinite) = 0 := by
@@ -353,7 +303,7 @@ theorem not_jointlyFaithful_piWitness : ¬ JointlyFaithful piWitness piWitness :
   exact one_ne_zero h1
 
 /-- The lepton slot's projector — the `(ℓ, ℓ)` matrix unit on the **column** index. Physically:
-"the lepton is the fourth colour". It is a projector, **not** a Dirac operator (N-S4). -/
+"the lepton is the fourth colour". It is a projector, **not** a Dirac operator. -/
 def leptonProj : HFBlock := !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]
 
 /-- The `(↑_L, ↓_L)` matrix unit, used as the left leg of the test operator. -/
@@ -370,8 +320,7 @@ theorem leptonProj_mem_colour_commutant (b : AFinite) :
   fin_cases i <;> fin_cases j <;> simp [ringCommutator, colourMat, leptonProj]
 
 /-- …and **not** in the commutant of the **weak** embedding: the quaternion `j` mixes the two
-left-handed rows, which `leptonProj` separates. This is the asymmetry between the legs, and it is
-the whole content of the assignment. -/
+left-handed rows, which `leptonProj` separates. This is the asymmetry between the two embeddings. -/
 theorem leptonProj_not_mem_weak_commutant :
     ringCommutator (piWeak (0, jQuat, 0)) leptonProj ≠ 0 := by
   intro h
@@ -385,11 +334,11 @@ theorem weakOffDiag_not_mem_colour_commutant :
   have h01 := congrArg (fun M => M 0 1) h
   simp [ringCommutator, colourWitness, weakOffDiag, colourMat] at h01
 
-/-! ## §6  The order-one payoff
+/-! ## §6  Order one tells the two embeddings apart
 
-`not_isOrderOne_of_noncentral` (N-S1) says order-one fails as soon as **both** legs miss their
-commutant. Since the two failures are independent, that upgrades to an iff, and the iff is what
-turns §5's commutant facts into a statement about admissible Dirac operators. -/
+`not_isOrderOne_of_noncentral` (`OrderOne.lean`) says order one fails as soon as **both** factors of a two-sided `D` miss
+their commutants. The two failures are independent, so this is an iff, and with §5's commutant facts it decides which
+two-sided operators are admissible. -/
 
 /-- **Order-one for a two-sided `D`, in closed form.** `IsOrderOne` holds exactly when one leg lies
 in the commutant of its own embedding. The `∀a∀b (P a ∨ Q b) ↔ (∀a P a) ∨ (∀b Q b)` step is where
@@ -408,19 +357,18 @@ theorem isOrderOne_twoSided_iff (π π' : AFinite →ₐ[ℝ] HFBlock) (d₁ d�
     · rw [h a]; exact mulLeftRight_left_zero _
     · rw [h b]; exact mulLeftRight_right_zero _
 
-/-- **Order-zero holds for the physical pair**, unconditionally and for the same reason it holds for
-everything else. Stated here so the contrast with §6's asymmetry sits in one place. -/
+/-- **Order-zero holds for `(piWeak, piColour)`**, as it does for every pair. -/
 theorem orderZero_holds_for_weakColour (a b : AFinite) :
     bimodL piWeak a ∘ₗ bimodR piColour b = bimodR piColour b ∘ₗ bimodL piWeak a :=
   bimod_order_zero piWeak piColour a b
 
-/-- **A genuinely two-sided admissible `D`.** For the physical assignment, `x ↦ d₁ · x · leptonProj`
+/-- **A two-sided admissible `D`.** For the physical assignment, `x ↦ d₁ · x · leptonProj`
 satisfies order-one for *any* left leg `d₁`, because the right leg sits in the colour commutant. -/
 theorem isOrderOne_leptonProj (d₁ : HFBlock) :
     IsOrderOne piWeak piColour (LinearMap.mulLeftRight ℝ (d₁, leptonProj)) :=
   (isOrderOne_twoSided_iff _ _ _ _).2 (Or.inr leptonProj_mem_colour_commutant)
 
-/-- **…and the same `D` fails order-one with the legs swapped.** -/
+/-- **…and the same `D` fails order-one with the embeddings swapped.** -/
 theorem not_isOrderOne_swapped :
     ¬ IsOrderOne piColour piWeak (LinearMap.mulLeftRight ℝ (weakOffDiag, leptonProj)) := by
   rw [isOrderOne_twoSided_iff]
@@ -428,32 +376,20 @@ theorem not_isOrderOne_swapped :
   exact ⟨⟨colourWitness, weakOffDiag_not_mem_colour_commutant⟩,
     ⟨(0, jQuat, 0), leptonProj_not_mem_weak_commutant⟩⟩
 
-/-- **N-S3's gate: the weak/colour assignment is not a convention.**
+/-- **The weak/colour assignment is not a convention.**
 
-One operator, two readings of the same pair of embeddings. Order-one holds when `ℍ` acts on the row
-index and `M₃(ℂ)` on the column index, and **fails** when the legs are exchanged. So which summand
-acts on which index changes *which Dirac operators are admissible* — the assignment is content, and
-this is what `bimod_order_zero` provably could not see. -/
+For one operator, order one holds when `ℍ` acts on the row
+index and `M₃(ℂ)` on the column index, and **fails** when the two embeddings are exchanged. So which summand
+acts on which index changes *which Dirac operators are admissible*. -/
 theorem assignment_not_interchangeable :
     IsOrderOne piWeak piColour (LinearMap.mulLeftRight ℝ (weakOffDiag, leptonProj)) ∧
       ¬ IsOrderOne piColour piWeak (LinearMap.mulLeftRight ℝ (weakOffDiag, leptonProj)) :=
   ⟨isOrderOne_leptonProj _, not_isOrderOne_swapped⟩
 
-/-! ## §7  Status ledger
+/-! ## §7  Where the rest is
 
-| Claim                                 | Status | Note                                        |
-|---------------------------------------|--------|---------------------------------------------|
-| `quatM2`                              | DEFINED| ℍ → M₂(ℂ) via `QuaternionAlgebra.lift`      |
-| `piWeak` / `piColour`                 | DEFINED| **N-S3, the weak/colour assignment**        |
-| `piWeak_colour_blind`                 | PROVED | the assignment, half 1                      |
-| `piColour_weak_blind`                 | PROVED | the assignment, half 2                      |
-| `jointlyFaithful_weakColour`          | PROVED | the pair separates points                   |
-| `not_jointlyFaithful_piWitness`       | PROVED | **vacuity witness 1** — #8 field (iv)       |
-| `isOrderOne_twoSided_iff`             | PROVED | commutant characterisation, both directions |
-| `assignment_not_interchangeable`      | PROVED | **vacuity witness 2 — the N-S3 gate**       |
-| `D_F` + self-adjointness, `γ_F`, `J`  | OPEN   | N-S4                                        |
-| N3 classification                     | OPEN   | still `[∥]`; `OrderOne.lean` §5             |
--/
+`isCCMDirac_iff` classifies the Dirac operators for these embeddings, and `CCMDirac.lean` has the grading and the real
+structure. -/
 
 end
 

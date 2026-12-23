@@ -1,25 +1,22 @@
 import CCM.NCG.SuperselectionLH
 
-/-! # A genuine CCM Dirac operator: re-inhabiting the KO results
+/-! # A Dirac operator of the Connes–Chamseddine–Marcolli family
 
-**Measured first** (`Formalization/computations/ncg_ccm_dirac_space.py`; `FiniteDim_Model_Construction`
-§2e). Under the full Connes–Chamseddine–Marcolli condition set (`D = D*`, ℂ-linear, odd for `Γm`,
-`JD = DJ`, `[D, ℂ_F] = 0`, and order-one for CCM's own pairing `π = (L w, L c)`,
-`π° = Jπ J⁻¹ = (R c, R w)`), the admissible space is **exactly `D(Y) ≅ ℝ¹⁰`**:
-`Y = (Y_ν, Y_e, Y_u, Y_d, Y_R)`, with the quark Yukawas colour-diagonal and colour-universal. The old
-witness `majoranaLH_offDiag` (`ν_L ↔ ν̄_L`) is not in it.
+The Connes–Chamseddine–Marcolli conditions are: `D = D*`, ℂ-linear, odd for `Γm`, `JD = DJ`, `[D, ℂ_F] = 0`, and order
+one for the pairing `π = (L w, L c)`, `π° = Jπ J⁻¹ = (R c, R w)`. The operators that satisfy them are **exactly**
+`D(Y) ≅ ℝ¹⁰`, `Y = (Y_ν, Y_e, Y_u, Y_d, Y_R)`, with the quark Yukawas colour-diagonal and colour-universal
+(`Classification/Main.lean`).
 
 This file takes the member `Y_e = Y_R = 1`: the electron Yukawa (`e_L ↔ e_R`, particle block, with its
-`J`-image on antiparticles) plus the `ν_R` Majorana term (`ν_R ↔ ν̄_R`, off-diagonal). It
-re-inhabits `IsKORealStructureGen` and `IsKOSigns` with it, re-checks the vacuity results on it, and
-proves the left-handed lepton sector is **not** central for it, so the Yukawa breaks the
-superselection. It also states CCM's order-one pairing and proves the old witness fails it.
+`J`-image on antiparticles) plus the `ν_R` Majorana term (`ν_R ↔ ν̄_R`, off-diagonal). It shows that
+`IsKORealStructureGen` and `IsKOSigns` hold for it and that their signs are forced, and
+proves that the left-handed lepton sector is **not** central for it, so the Yukawa breaks the
+superselection. It also states the order-one pairing and proves that the operator `majoranaLH_offDiag`
+(`ν_L ↔ ν̄_L`, not in the family) fails it.
 
 Labels: rows `↑L, ↓L, ↑R, ↓R`; columns `lepton, colour 1–3`. Copy 2 is the `swapJ`-transpose.
 
-`[G]` `IsOrderOneCCM diracCCM` for all `a, b` is proved in `OrderOneCCM.lean` (2026-10-15). Still owed:
-the statement that the admissible space is all of `D(Y)` (a measurement: the space is not
-characterised in Lean).
+`IsOrderOneCCM diracCCM` for all `a, b` is proved in `OrderOneCCM.lean`.
 -/
 
 namespace Compatibility.NCG
@@ -49,7 +46,7 @@ noncomputable def majoranaR : HFBlock →ₗ[ℝ] HFBlock := LinearMap.mulLeftRi
 noncomputable def majoranaRAdj : HFBlock →ₗ[ℝ] HFBlock := LinearMap.mulLeftRight ℝ (e02, e02)
 
 /-- **`D(Y)` at `Y_e = Y_R = 1`**: `[[S, T*], [T, S̄]]` with `S` the electron Yukawa and `T` the
-`ν_R` Majorana term. Numerically it satisfies every CCM condition (`ncg_ccm_dirac_space.py`). -/
+`ν_R` Majorana term. It satisfies every CCM condition. -/
 noncomputable def diracCCM : HFGen →ₗ[ℝ] HFGen := mk4 yukawaE majoranaR majoranaRAdj yukawaEBar
 
 /-! ### Evaluation lemmas (definitional) and matrix-unit arithmetic -/
@@ -98,7 +95,7 @@ theorem e31_chi_mul (X : HFBlock) : e31 * (chiralityMatrix * X) = e31 * X := by 
 theorem e02_chi_mul (X : HFBlock) : e02 * (chiralityMatrix * X) = -(e02 * X) := by
   rw [← mul_assoc, e02_chi, neg_mul]
 
-/-! ## §2  The KO structure, re-inhabited -/
+/-! ## §2  The KO structure -/
 
 /-- `JD = DJ` for the CCM operator: `swapJ` exchanges `S ↔ S̄` and `T ↔ T*`. -/
 theorem swapJ_diracCCM_commute : swapJ * diracCCM = (1 : ℝ) • (diracCCM * swapJ) := by
@@ -118,7 +115,7 @@ theorem isOddFor_gammaMixGen_diracCCM : IsOddFor gammaMixGen diracCCM := by
       e13_chi_mul, e31_chi_mul, e02_chi_mul, chi_e13, chi_e31, chi_e20, e13_chi, e31_chi, e02_chi] <;>
     abel
 
-/-- ★ **`IsKORealStructureGen` re-inhabited by a genuine CCM `D_F`.** -/
+/-- **`IsKORealStructureGen` holds for a CCM `D_F`.** -/
 theorem isKORealStructureGen_swapJ_diracCCM : IsKORealStructureGen 1 1 swapJ diracCCM where
   antiunitary := swapJ_antiunitary
   sign_eps := Or.inl rfl
@@ -127,7 +124,7 @@ theorem isKORealStructureGen_swapJ_diracCCM : IsKORealStructureGen 1 1 swapJ dir
   J_D := swapJ_diracCCM_commute
   J_gamma_conj := swapJ_gammaGen_conj
 
-/-- ★★ **`IsKOSigns` re-inhabited by a genuine CCM `D_F`:** `(ε, ε′, ε″) = (+1, +1, −1)` against the
+/-- **`IsKOSigns` holds for a CCM `D_F`:** `(ε, ε′, ε″) = (+1, +1, −1)` against the
 single grading `Γm`, which the CCM operator is odd for. This is the KO-6 sign pattern. -/
 theorem isKOSigns_swapJ_diracCCM_gammaMix :
     IsKOSigns 1 1 (-1) swapJ diracCCM gammaMixGen where
@@ -141,9 +138,9 @@ theorem isKOSigns_swapJ_diracCCM_gammaMix :
   J_G := swapJ_gammaMixGen
   D_odd := isOddFor_gammaMixGen_diracCCM
 
-/-! ## §3  Vacuity, re-checked on the genuine operator -/
+/-! ## §3  Vacuity checks -/
 
-/-- `[VW]` **`ε′ = +1` is forced on the CCM operator.** At `(e₁₀, 0)` (an `e_L`): `J D` and `D J`
+/-- **`ε′ = +1` is forced on the CCM operator.** At `(e₁₀, 0)` (an `e_L`): `J D` and `D J`
 both give `(0, e₀₃)`, so `JD = −DJ` would force `1 = −1` at entry `(0, 3)`. -/
 theorem not_isKOSigns_diracCCM_neg_eps' (ε ε'' : ℝ) (G : HFGen →ₗ[ℝ] HFGen) :
     ¬ IsKOSigns ε (-1) ε'' swapJ diracCCM G := by
@@ -155,7 +152,7 @@ theorem not_isKOSigns_diracCCM_neg_eps' (ε ε'' : ℝ) (G : HFGen →ₗ[ℝ] H
   simp [e00, e02, e20, e13, e31, e10] at h1
   all_goals norm_num at h1
 
-/-- `[VW]` **`ε″ = −1` is forced for every `D`.** The `J_G` field does not involve `D`. -/
+/-- **`ε″ = −1` is forced for every `D`.** The `J_G` field does not involve `D`. -/
 theorem not_isKOSigns_pos_eps''_any (ε ε' : ℝ) (D : HFGen →ₗ[ℝ] HFGen) :
     ¬ IsKOSigns ε ε' 1 swapJ D gammaMixGen := by
   intro h
@@ -163,7 +160,7 @@ theorem not_isKOSigns_pos_eps''_any (ε ε' : ℝ) (D : HFGen →ₗ[ℝ] HFGen)
   simp [gammaMixGen, gammaF, prodEnd_apply, L, R_op, chiralityMatrix] at h1
   all_goals norm_num at h1
 
-/-- ★ **The Yukawa breaks the left-handed lepton sector.** `lhLeptonSector` does not commute with the
+/-- **The Yukawa breaks the left-handed lepton sector.** `lhLeptonSector` does not commute with the
 CCM operator. At `(e₁₀, 0)`: `P` fixes `e_L`, `D` sends it to `e_R` (outside the sector), and `P`
 kills `e_R`. So `D P ≠ P D` at entry `(3, 0)`. Compare `lhLeptonSector_central` for the non-SM witness. -/
 theorem not_commute_lhLeptonSector_diracCCM : ¬ Commute lhLeptonSector diracCCM := by
@@ -173,7 +170,7 @@ theorem not_commute_lhLeptonSector_diracCCM : ¬ Commute lhLeptonSector diracCCM
     Matrix.mul_apply, Fin.sum_univ_four] at h1
   simp [pLH, pLep, e00, e20, e13, e31, e10] at h1
 
-/-! ## §4  CCM's order-one pairing, and the old witness fails it -/
+/-! ## §4  CCM's order-one pairing, and an operator that fails it -/
 
 /-- CCM's left action on `HFGen`: weak on particles, lepton/colour on antiparticles. -/
 noncomputable def bimodLCCM (a : AFinite) : HFGen →ₗ[ℝ] HFGen :=
@@ -183,14 +180,14 @@ noncomputable def bimodLCCM (a : AFinite) : HFGen →ₗ[ℝ] HFGen :=
 noncomputable def bimodRCCM (b : AFinite) : HFGen →ₗ[ℝ] HFGen :=
   prodEnd (R_op (R := ℝ) (piColour b)) (R_op (R := ℝ) (piWeak b))
 
-/-- **Order-one for CCM's pairing.** The tree's `IsOrderOneOpp` instead pairs `(L w, R w)` with
+/-- **Order-one for CCM's pairing.** `IsOrderOneOpp` instead pairs `(L w, R w)` with
 `(R c, L c)`. The two agree on copy 1 and differ in the cross-copy pairing, which is exactly what the
-off-diagonal block feels (§2e). -/
+off-diagonal block feels. -/
 def IsOrderOneCCM (D : HFGen →ₗ[ℝ] HFGen) : Prop :=
   ∀ a b, ringCommutator (ringCommutator D (bimodLCCM a)) (bimodRCCM b) = 0
 
-/-- `[VW]` ★ **The old witness fails CCM's order-one.** At `a = b = (1, 0, 0)` and `p = (0, e₀₀)`, the
-double commutator returns `−e₀₀` in the first summand. So `IsOrderOneOpp` (which the old witness
+/-- **The `ν_L ↔ ν̄_L` operator fails CCM's order-one.** At `a = b = (1, 0, 0)` and `p = (0, e₀₀)`, the
+double commutator returns `−e₀₀` in the first summand. So `IsOrderOneOpp` (which it
 satisfies, `offDiagonalDirac_all`) and `IsOrderOneCCM` are different conditions, and the forbidden
 `ν_L ↔ ν̄_L` term passes only the former. -/
 theorem not_isOrderOneCCM_majoranaLH : ¬ IsOrderOneCCM (mk4 0 majoranaLH_offDiag majoranaLH_offDiag 0) := by

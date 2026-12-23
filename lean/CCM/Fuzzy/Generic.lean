@@ -1,7 +1,7 @@
 import CCM.Fuzzy.Base
 
 /-!
-# Generic facts about even real data: `J`-conjugation, the chiral form, inner fluctuations (link 5)
+# Generic facts about even real data: `J`-conjugation, the chiral form, inner fluctuations
 
 For an even real datum (`RealEvenData`, `J = U · conj`, `U` unitary):
 
@@ -87,14 +87,14 @@ theorem transpose_UhD (h' : X.ε' = 1) : (X.Uᴴ * X.D)ᵀ = X.ε • (X.Uᴴ * 
   rw [transpose_mul, hDt, transpose_conjTranspose', ← conjM_mul, ← hJ, conjM_mul, conjM_conjM, conjM_U,
     Matrix.smul_mul]
 
-/-- ★ **`⟨Jξ, Dη⟩ = ε ⟨Jη, Dξ⟩`.** In KO-dimension 2 (`ε = −1`) the form is antisymmetric. -/
+/-- **`⟨Jξ, Dη⟩ = ε ⟨Jη, Dξ⟩`.** In KO-dimension 2 (`ε = −1`) the form is antisymmetric. -/
 theorem form_symm (h' : X.ε' = 1) (ξ η : ι → ℂ) : X.form ξ η = X.ε * X.form η ξ := by
   rw [form_eq, form_eq, dotProduct_mulVec, ← mulVec_transpose, transpose_UhD X h', smul_mulVec,
     smul_dotProduct, dotProduct_comm, smul_eq_mul]
 
 /-! ### Inner fluctuations -/
 
-/-- ★ **Inner fluctuation.** For `ω` self-adjoint and odd, `D + ω + JωJ⁻¹` is again an even real datum with the
+/-- **Inner fluctuation.** For `ω` self-adjoint and odd, `D + ω + JωJ⁻¹` is again an even real datum with the
 same grading, real structure and KO signs. -/
 def fluct (hε : X.ε * star X.ε = 1) (h' : X.ε' = 1) (h'' : X.ε'' * X.ε'' = 1) (ω : Matrix ι ι ℂ)
     (hω : ωᴴ = ω) (hωG : X.G * ω + ω * X.G = 0) : RealEvenData ι :=
@@ -171,7 +171,7 @@ theorem oneForm_odd {π : α → Matrix ι ι ℂ} {D G : Matrix ι ι ℂ} (hD 
       _ = 0 := by rw [hD, Matrix.zero_mul, Matrix.mul_zero, sub_zero]
   rw [← Matrix.mul_assoc, ha, Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_add, hX, Matrix.mul_zero]
 
-/-- ★ **Order one survives inner fluctuations.** `π x = J π°(t x) J⁻¹` for all `x` makes `JωJ⁻¹` commute with
+/-- **Order one survives inner fluctuations.** `π x = J π°(t x) J⁻¹` for all `x` makes `JωJ⁻¹` commute with
 `π`; order zero and order one make `ω` commute with `π°`. -/
 theorem fluct_orderOne (X : RealEvenData ι) {π : α → Matrix ι ι ℂ} {πo : β → Matrix ι ι ℂ} {D : Matrix ι ι ℂ}
     (t : α → β) (hJ : ∀ x, π x = X.jc (πo (t x)))

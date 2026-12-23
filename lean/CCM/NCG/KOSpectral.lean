@@ -3,29 +3,24 @@ import Mathlib.Analysis.Matrix.Spectrum
 
 /-! # Equal trace ⇒ Murray–von Neumann equivalent, and the level-1 classification of `A_F`'s projections
 
-Step 1 of the `K₀` items left open in `KOClasses.lean` (Brody's go, 12-19).
-
-**Proved** `[LB]` (standard axioms):
+**Proved:**
 * `MvN.symm`; `MvN.trans` (for idempotent ends): MvN is an equivalence on projections of any star monoid.
 * `exists_perm_of_card_eq`: two predicates on a finite type with the same number of solutions are related by
   a permutation (`Equiv.subtypeCongr`).
 * `mvn_diagonal_perm`: `0/1` diagonals related by a permutation `σ` are MvN-equivalent, through
   `v = P_σ diag(d)`.
 * `eigenvalues_idem`: a Hermitian idempotent's eigenvalues satisfy `λ² = λ` (`U* p U` is idempotent);
-  `mvn_diagonal_eigenvalues`: `p ~ diag(λ)` through `v = diag(λ) U*`. Uses the pin's
+  `mvn_diagonal_eigenvalues`: `p ~ diag(λ)` through `v = diag(λ) U*`. Uses Mathlib's
   `Matrix.IsHermitian.spectral_theorem` and `trace_eq_sum_eigenvalues`; the eigenvalue order is not used.
-* ★ `mvn_of_trace_eq`: in `Matrix n n ℂ`, for every finite `n`, Hermitian idempotents with equal trace are
-  MvN-equivalent. This covers `M₃(ℂ)` (the colour factor) and `M₄(ℂ)` (the Mukhanov line's `C₋`).
-* ★ `mvn_iff_coords`: two projections of `A_F` are MvN-equivalent in `A_F` **iff** their coordinates
+* `mvn_of_trace_eq`: in `Matrix n n ℂ`, for every finite `n`, Hermitian idempotents with equal trace are
+  MvN-equivalent. This covers `M₃(ℂ)` (the colour factor) and `M₄(ℂ)`.
+* `mvn_iff_coords`: two projections of `A_F` are MvN-equivalent in `A_F` **iff** their coordinates
   `(λ, Re q, tr m)` agree. With `proj_parts` the level-1 classes are `{0,1} × {0,1} × {0,…,3}` (trace of
   the colour part), and by `pairing_selfAdjoint` the pairing is a function of the class.
 
-`[G]` **Not claimed.**
-* Stabilisation and the quaternionic step: **done 12-19** in `PeelRank`, `ProjMonoid`, `K0AF` (`K₀(A_F) ≃+ ℤ³`
-  with basis `[e₁], [e₂], [f₃]`) and `K0PatiSalam` (`V(C₊) ≃+ ℕ`). The 12-19 `[G]` wording "a quaternionic
-  spectral theorem, found in no Lean library" asked the wrong question: rank-one peeling needs none. And the
-  step was on `A_F`'s own path, not only the Mukhanov line's: `M_k(A_F)` contains `M_k(ℍ)`.
-* That the trace of the colour part is the rank: true, but not stated (the classification is by trace).
+Matrices over `A_F`, which contain `M_k(ℍ)`, are treated in `PeelRank`, `ProjMonoid` and `K0AF`
+(`K₀(A_F) ≃+ ℤ³` with basis `[e₁], [e₂], [f₃]`) by rank-one peeling, which needs no quaternionic spectral theorem.
+The classification is by trace; that the trace is the rank is not stated.
 -/
 
 open Matrix
@@ -154,7 +149,7 @@ theorem mvn_diagonal_eigenvalues {p : Matrix n n ℂ} (hh : p.IsHermitian) (hp :
     calc D * star U * (U * D) = D * (star U * U) * D := by simp only [mul_assoc]
       _ = D := by rw [hsU, mul_one, hDD]
 
-/-- ★ **Step 1.** Hermitian idempotents of `Matrix n n ℂ` with equal trace are Murray–von Neumann
+/-- Hermitian idempotents of `Matrix n n ℂ` with equal trace are Murray–von Neumann
 equivalent. -/
 theorem mvn_of_trace_eq {p q : Matrix n n ℂ} (hph : p.IsHermitian) (hp : IsIdempotentElem p)
     (hqh : q.IsHermitian) (hq : IsIdempotentElem q) (h : p.trace = q.trace) : MvN p q := by
@@ -199,7 +194,7 @@ theorem mvn_of_trace_eq {p q : Matrix n n ℂ} (hph : p.IsHermitian) (hp : IsIde
 
 end Spectral
 
-/-- ★ **The level-1 classification.** Two projections of `A_F` are Murray–von Neumann equivalent in
+/-- **The level-1 classification.** Two projections of `A_F` are Murray–von Neumann equivalent in
 `A_F` exactly when their coordinates `(λ, Re q, tr m)` agree. With `proj_parts` the classes are
 `{0,1} × {0,1} × {tr p₃}`, and by `pairing_selfAdjoint` the pairing is a function of the class. -/
 theorem mvn_iff_coords {p q : AFinite} (hp : IsIdempotentElem p) (hps : star p = p)

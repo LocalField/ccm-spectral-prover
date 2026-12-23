@@ -2,22 +2,19 @@ import CCM.NCG.CCMDirac
 
 /-! # The Majorana block is invisible to one-forms
 
-**Measured first** (`FiniteDim_Model_Construction` §10c–§10d). M2 on `D(Y)`, run with the fixed one-form
-window `span(π(A_F) ∪ {a[D₀, b]})`, has an exact second root for one teacher. It is lepton-only, has
-`Y_ν = 0`, and remains a zero for every one-form window tried. Adding the Majorana operator
-`|ν̄_R⟩⟨ν_R| + h.c.` to the window removes it (§10d). This file proves the structural half: under
+Under
 CCM's action `π = bimodLCCM`, the Majorana block `T` of `diracCCM` **commutes with every `π(a)`**,
 because the algebra acts on `ν_R` and on `ν̄_R` by the same scalar `λ`. So every one-form
 `π(a)·[D, π(b)]` equals `π(a)·[S, π(b)]` with `S` the Yukawa part, and it is block-diagonal with
 **no copy-crossing (Majorana) component**. This is the same fact by which `T` does not fluctuate
 under order-one.
 
-Vacuity witnesses (mandate #8):
+Vacuity witnesses:
 - The forbidden left-handed term `majoranaLH_offDiag` (`ν_L ↔ ν̄_L`) does **not** commute with
   `π((0, 1, 0))`, so commuting with `π` is not automatic for off-diagonal blocks.
 - The one-form of `diracCCM` is **not** zero: the Yukawa channel survives.
 
-§5 (`FiniteDim_Model_Construction` §10e): **the lemma flips on the Pati–Salam algebra**
+§5: **the lemma fails on the Pati–Salam algebra**
 `A_PS = ℍ_L ⊕ ℍ_R ⊕ M₄(ℂ)`. On the embedded `A_F` the PS action is CCM's (`bimodLPS_embedPS`), so `T`
 still commutes there. On all of `A_PS` it does not (`not_commute_majoranaT_bimodLPS`): M₄(ℂ) moves the
 lepton slot, where `ν̄_R` sits, into the colour slots. So one-forms built from `A_PS` can carry the
@@ -63,7 +60,7 @@ theorem colourMat_mul_e02 (l : ℂ) (m : Matrix (Fin 3) (Fin 3) ℂ) :
 
 /-! ## §3  The Majorana block commutes with `π`, so one-forms never see it -/
 
-/-- ★ **`[T, π(a)] = 0` for every `a`.** Both twists vanish, because `ν_R` (weak `λ` slot) and `ν̄_R`
+/-- **`[T, π(a)] = 0` for every `a`.** Both twists vanish, because `ν_R` (weak `λ` slot) and `ν̄_R`
 (colour lepton slot) carry the same `λ`. -/
 theorem commute_majoranaT_bimodLCCM (a : AFinite) :
     ringCommutator majoranaT (bimodLCCM a) = 0 := by
@@ -88,9 +85,9 @@ theorem prodEnd_mul_mk4 (f g A B C D : HFBlock →ₗ[ℝ] HFBlock) :
   refine LinearMap.ext fun p => ?_
   simp [prodEnd, Module.End.mul_apply]
 
-/-- ★★ **One-forms of `diracCCM` have no Majorana component.** `π(a)·[D, π(b)]` is the one-form
+/-- **One-forms of `diracCCM` have no Majorana component.** `π(a)·[D, π(b)]` is the one-form
 of the Yukawa part alone, and it is block-diagonal: its copy-crossing blocks are `0`. So no window
-built from `π(A_F)` and one-forms can contain the `ν_R ↔ ν̄_R` channel (§10d). -/
+built from `π(A_F)` and one-forms can contain the `ν_R ↔ ν̄_R` channel. -/
 theorem oneForm_diracCCM (a b : AFinite) :
     bimodLCCM a * ringCommutator diracCCM (bimodLCCM b)
       = mk4 (L (R := ℝ) (piWeak a) * ringCommutator yukawaE (L (R := ℝ) (piWeak b))) 0 0
@@ -104,7 +101,7 @@ theorem oneForm_diracCCM (a b : AFinite) :
 
 /-! ## §4  Vacuity witnesses -/
 
-/-- `[VW]` **Commuting with `π` is not automatic for an off-diagonal block.** The forbidden
+/-- **Commuting with `π` is not automatic for an off-diagonal block.** The forbidden
 left-handed term `ν_L ↔ ν̄_L` fails it at `a = (0, 1, 0)`: the quaternion unit acts on `ν_L` but
 not on `ν̄_L`. At `p = (0, e₀₀)` the commutator returns `−e₀₀` in the first summand. -/
 theorem not_commute_majoranaLH_bimodLCCM :
@@ -117,7 +114,7 @@ theorem not_commute_majoranaLH_bimodLCCM :
     Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_four] at h1
   simp [weakMat, colourMat, e00] at h1
 
-/-- `[VW]` **The one-form is not zero: the Yukawa channel survives.** At `a = 1`, `b = (0, 1, 0)` and
+/-- **The one-form is not zero: the Yukawa channel survives.** At `a = 1`, `b = (0, 1, 0)` and
 `p = (e₁₀, 0)` (an `e_L` state), the one-form returns `e₃₀` (`e_R`) in the first summand. -/
 theorem oneForm_diracCCM_ne_zero :
     bimodLCCM 1 * ringCommutator diracCCM (bimodLCCM (0, 1, 0)) ≠ 0 := by
@@ -130,7 +127,7 @@ theorem oneForm_diracCCM_ne_zero :
     Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_four] at h1
   simp [weakMat, e10, e13, e31, e00] at h1
 
-/-! ## §5  The Pati–Salam window algebra: the lemma flips (§10e) -/
+/-! ## §5  The Pati–Salam algebra: the lemma fails -/
 
 /-- `A_PS = ℍ_L ⊕ ℍ_R ⊕ M₄(ℂ)`. It reduces to `AFinite` under grading and order-one. -/
 abbrev APS : Type := Quaternion ℝ × Quaternion ℝ × Matrix (Fin 4) (Fin 4) ℂ
@@ -150,7 +147,7 @@ noncomputable def bimodLPS (a : APS) : HFGen →ₗ[ℝ] HFGen :=
 /-- The embedding `A_F → A_PS`: `λ ↦ re λ + (im λ)·i ∈ ℍ_R`, and `(λ, m) ↦ blockdiag(λ, m) ∈ M₄(ℂ)`. -/
 def embedPS (a : AFinite) : APS := (a.2.1, ⟨a.1.re, a.1.im, 0, 0⟩, colourMat a.1 a.2.2)
 
-/-- `re λ + (im λ)·i` is `diag(λ, λ̄)`, because the tree's `qI = diag(i, −i)`. -/
+/-- `re λ + (im λ)·i` is `diag(λ, λ̄)`, because `qI = diag(i, −i)`. -/
 theorem quatM2_ofComplex (l : ℂ) :
     quatM2 (⟨l.re, l.im, 0, 0⟩ : Quaternion ℝ) = !![l, 0; 0, star l] := by
   rw [quatM2_apply]
@@ -161,7 +158,7 @@ theorem weakPSMat_reduce (l : ℂ) (q : Matrix (Fin 2) (Fin 2) ℂ) :
     weakPSMat q !![l, 0; 0, star l] = weakMat l q := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [weakPSMat, weakMat]
 
-/-- ★ **`A_PS` reduces to `A_F`**: on the embedded `A_F`, the Pati–Salam action is CCM's action. -/
+/-- **`A_PS` reduces to `A_F`**: on the embedded `A_F`, the Pati–Salam action is CCM's action. -/
 theorem bimodLPS_embedPS (a : AFinite) : bimodLPS (embedPS a) = bimodLCCM a := by
   simp only [bimodLPS, embedPS, bimodLCCM, quatM2_ofComplex, weakPSMat_reduce, piWeak_apply,
     piColour_apply]
@@ -174,7 +171,7 @@ theorem commute_majoranaT_bimodLPS_embedPS (a : AFinite) :
 noncomputable def e01 : HFBlock := !![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]
 noncomputable def e12 : HFBlock := !![0, 0, 0, 0; 0, 0, 1, 0; 0, 0, 0, 0; 0, 0, 0, 0]
 
-/-- `[VW]` ★ **The lemma flips on `A_PS`.** At `a = (0, 0, e₀₁)`, where M₄(ℂ) moves colour 1 into the
+/-- **The lemma fails on `A_PS`.** At `a = (0, 0, e₀₁)`, where M₄(ℂ) moves colour 1 into the
 lepton slot that `ν̄_R` occupies, and `p = (0, e₁₂)`, the commutator `[T, π_PS(a)]` returns `e₂₀` (`ν_R`)
 in the first summand. So the commuting of §3 is a property of the **SM reduction**, not of the
 carrier. -/

@@ -3,16 +3,15 @@ import CCM.Fuzzy.RealForm
 import CCM.Fuzzy.BMinusL
 import CCM.Fuzzy.Fluct
 
-/-! # The minimal twist of fuzzy (0,4) × F: the B−L fork's branch (iv), first question
+/-! # The minimal twist of fuzzy (0,4) × F
 
-Martinetti, *Twisted Standard Model and its Krein structure* (arXiv:2603.03216; read 12-16,
-`Formalization/References/Martinetti_twisted_SM_Krein_2603.03216.md`). A **minimal twist** (σ-twisted spectral
-triple, fence `twist` (1)) keeps `H` and `D` and enlarges the algebra to `A ⊗ ℂ²`: a twisting operator `T`
+After Martinetti, *Twisted Standard Model and its Krein structure* (arXiv:2603.03216). A **minimal twist** (a σ-twisted
+spectral triple) keeps `H` and `D` and enlarges the algebra to `A ⊗ ℂ²`: a twisting operator `T`
 (self-adjoint, `T² = 1`, commuting with `A`) lets `(x, x')` act as `π(x)P₊ + π(x')P₋` (`rep`), and the twist is the
 flip. It is **expandable** (Def. III.2) when the flip is implemented by some invertible `R`; by Prop III.8 that holds
 iff `{R, T} = 0` and `[R, π(a)] = 0`, and the trace test `Tr π(a)P₊ = Tr π(a)P₋` (eq. 88) is necessary.
 
-`[M8]` **Which `T_F`.** Martinetti's `T_F` (eq. 39) is `+1` on left-handed particles **and** antiparticles: on our
+**Which `T_F`.** Martinetti's `T_F` (eq. 39) is `+1` on left-handed particles **and** antiparticles: on our
 `H_F` it is `Γm` on particles and `−Γm` on antiparticles (`tF_eq_grade`), so neither the grading `Γm` nor the
 particle/antiparticle split `T_pa` (`tPA`), which appears below only as a contrast.
 
@@ -23,39 +22,38 @@ iff `Y` is in the untwisted one).
 
 **§2, `H_F` alone** (one generation, 32 states).
 * `T_F` commutes with `A_F` (`commute_piF_TFm`), `T_F² = 1`, `dim H₊ = dim H₋ = 16` (`card_tF_one`).
-* ★ `trace_piF_mul_TFm`: `Tr π_F(a) T_F = 4 Tr(π_weak(a) χ)` (`= 8(Re q₀ − Re λ)`); at `p_λ` it is `−8`.
-* ★★ `not_expandable_HF`: no invertible `R` exists. (Martinetti's numerical claim, now a theorem.)
-* ★ `idx_HF_pLam`: the double index of `(p_λ, 0)` is `(−8, 0)`, not of the form `(x, −x)`.
+* `trace_piF_mul_TFm`: `Tr π_F(a) T_F = 4 Tr(π_weak(a) χ)` (`= 8(Re q₀ − Re λ)`); at `p_λ` it is `−8`.
+* `not_expandable_HF`: no invertible `R` exists. (Martinetti finds this numerically.)
+* `idx_HF_pLam`: the double index of `(p_λ, 0)` is `(−8, 0)`, not of the form `(x, −x)`.
 
 **§3, our carrier** `V ⊗ (M_N ⊗ H_F)` (Clifford form, `Clifford.lean`; `vacData` is `fuzzyData` regrouped), with
 `T = γ_B ⊗ 1 ⊗ T_F` (`Tcar`) and the model's grading `γ_B ⊗ 1 ⊗ Γm` (`Gcar`, `vacData_G`).
 * `T` commutes with `M_N(ℂ) ⊗ A_F` (`commute_piC_Tcar`) and `T² = 1`.
-* ★★ `carrier_expandable`: `R = iγ^μ ⊗ 1` (self-adjoint, `R² = 1`, `Rcar_*`) implements the flip, for each `μ`.
+* `carrier_expandable`: `R = iγ^μ ⊗ 1` (self-adjoint, `R² = 1`, `Rcar_*`) implements the flip, for each `μ`.
   `carrier_trace_test`: the trace test passes (`Tr γ_B = 0`).
-* ★★ `carrier_idx_zero`: both indices vanish for every pair. Vacuity witness: `idx_HF_pLam`.
+* `carrier_idx_zero`: both indices vanish for every pair. Vacuity witness: `idx_HF_pLam`.
 
-**§4, membership** (the fork's question; the 12-16 review predicted "no, by restriction").
-* ★★ `BL_not_mem_carrier`, `jR_not_mem_carrier`: on our carrier, for **every** twist `γ_B ⊗ T₁` with `T₁² = 1`
+**§4, membership of B−L and `j_R` in the twisted algebra.**
+* `BL_not_mem_carrier`, `jR_not_mem_carrier`: on our carrier, for **every** twist `γ_B ⊗ T₁` with `T₁² = 1`
   (Martinetti's included, `BL_jR_not_mem_Tcar`), neither `1 ⊗ 1 ⊗ (B−L)` nor `1 ⊗ 1 ⊗ j_R` is in the twisted algebra,
   even allowing complex combinations of `M_N(ℂ) ⊗ A_F` (`SC`). The witness functional: `A_F` puts the same `λ` on
   `ν_R` and on every antilepton (`piF_kNuR_eq_kLep`), and has no `↑R → ↓R` entry (`piF_jR_entry`).
 * On `H_F` alone: B−L is out for `T_F` (`BL_not_mem_HF_TF`: `ν_R` and the right-handed antilepton share `T_F = −1`)
   and for `Γm` (`BL_not_mem_HF_grade`); `j_R` is out for every diagonal twist (`jR_not_mem_diagTwist`).
-* `[VW]` `BL_mem_HF_TPA`: the particle/antiparticle twist **does** contain B−L on `H_F` alone (`λ = −3i`,
-  `m = i·1₃` on the antiparticle copy). So membership is a real question; its answer depends on the twist. The
-  12-16 note's "built-in contrast" was this `T_pa`, not Martinetti's `T_F`.
+* `BL_mem_HF_TPA`: the particle/antiparticle twist **does** contain B−L on `H_F` alone (`λ = −3i`,
+  `m = i·1₃` on the antiparticle copy). So the answer depends on the twist.
 
-**§5, the twisted fluctuations of `D_B`** (12-17; closes the `[G]` of the same day).
-* ★★ `oneForm_DB`: for `a = (1 ⊗ A₁, 1 ⊗ A₂)`, `b = (1 ⊗ B₁, 1 ⊗ B₂)` with `T₁² = 1` and `∇_μ`, `B_i` commuting with
+**§5, the twisted fluctuations of `D_B`**
+* `oneForm_DB`: for `a = (1 ⊗ A₁, 1 ⊗ A₂)`, `b = (1 ⊗ B₁, 1 ⊗ B₂)` with `T₁² = 1` and `∇_μ`, `B_i` commuting with
   `T₁`, `a[D_B, b]_σ = Σ_μ (γ^μ ⊗ A₂[∇_μ, B₁]) P₊ + (γ^μ ⊗ A₁[∇_μ, B₂]) P₋`: the copies cross (`twComm_DB` first).
 * `coeff_unique`: such a sum equals a chirality-blind `Σ_μ γ^μ ⊗ Y_μ` only if both copies equal `Y_μ` (partial
   traces against `γ^ν` and `γ^ν γ_B`).
-* ★★ `twisted_fluct_no_BL`: any finite sum of twisted one-forms on our carrier (vacuum `∇_μ`, components anywhere in
+* `twisted_fluct_no_BL`: any finite sum of twisted one-forms on our carrier (vacuum `∇_μ`, components anywhere in
   the complex span of the algebra) that equals `Σ_μ γ^μ ⊗ (F_μ ⊗ (B−L) + Z_μ)`, with `Z_μ` algebra-valued, has every
-  `F_μ = 0`. The refuting test is now a theorem. `[VW]` `oneForm_diag`: diagonal pairs give the ordinary gauge
+  `F_μ = 0`. `oneForm_diag`: diagonal pairs give the ordinary gauge
   fluctuation, so the hypothesis is met.
 
-`[G]` Not here: the `γ_B ⊗ Φ` part (where `σ` comes from), fluctuated `∇_μ` beyond the vacuum, the twisted first-order
+Not here: the `γ_B ⊗ Φ` part (where `σ` comes from), fluctuated `∇_μ` beyond the vacuum, the twisted first-order
 condition, and the Krein product. `idxPlus`/`idxMinus` are
 the trace form of Connes–Moscovici's rank counts; that identification (for projections commuting with the grading)
 is cited, not proved. On a finite carrier the twist is Lipschitz-regular, so this index is the finite rank count, not
@@ -88,14 +86,14 @@ theorem conj_proj {T R R' : Matrix ι ι ℂ} (hRR' : R * R' = 1) (hRT : R * T =
 theorem conj_mul_of_commute {R R' X P : Matrix ι ι ℂ} (hX : R * X = X * R) : R * (X * P) * R' = X * (R * P * R') := by
   simp only [← Matrix.mul_assoc, hX]
 
-/-- ★ **Expandability (Martinetti Prop III.8, the "if" half).** If `R` is invertible, anticommutes with `T` and
+/-- **Expandability (Martinetti Prop III.8, the "if" half).** If `R` is invertible, anticommutes with `T` and
 commutes with the algebra, then `R · R⁻¹` implements the flip `(x, x') ↦ (x', x)`. -/
 theorem rep_flip {T R R' X X' : Matrix ι ι ℂ} (hRR' : R * R' = 1) (hRT : R * T = -(T * R))
     (hX : R * X = X * R) (hX' : R * X' = X' * R) : R * rep T X X' * R' = rep T X' X := by
   rw [rep, Matrix.mul_add, Matrix.add_mul, conj_mul_of_commute hX, conj_mul_of_commute hX', conj_proj hRR' hRT,
     conj_proj hRR' hRT, rep, neg_neg, add_comm]
 
-/-- ★ **The trace test is necessary (eq. 88).** If such an `R` exists, `Tr(X T) = 0` for every algebra element. -/
+/-- **The trace test is necessary (eq. 88).** If such an `R` exists, `Tr(X T) = 0` for every algebra element. -/
 theorem trace_mul_eq_zero_of_flip {T R R' X : Matrix ι ι ℂ} (hR'R : R' * R = 1) (hRR' : R * R' = 1)
     (hRT : R * T = -(T * R)) (hX : R * X = X * R) : trace (X * T) = 0 := by
   have h1 : R * (X * T) * R' = -(X * T) := by
@@ -153,7 +151,7 @@ theorem trace_kron_proj (γ : Matrix V V ℂ) (hγ : γ * γ = 1) (htr : trace �
     trace_kronecker, htr, trace_one, smul_eq_mul]
   ring
 
-/-- ★★ **The double index vanishes on a balanced Clifford factor.** If the twist and the grading share a factor
+/-- **The double index vanishes on a balanced Clifford factor.** If the twist and the grading share a factor
 `γ` with `γ² = 1` and `Tr γ = 0`, and the algebra acts as `1` on it, both indices of every pair vanish. -/
 theorem idx_eq_zero_of_balanced (γ : Matrix V V ℂ) (hγ : γ * γ = 1) (htr : trace γ = 0)
     (T₁ G₁ M M' : Matrix W W ℂ) :
@@ -177,7 +175,7 @@ theorem ptr_smul (c : ℂ) (Z : Matrix (V × W) (V × W) ℂ) : ptr (c • Z) = 
 theorem ptr_sub (Z Z' : Matrix (V × W) (V × W) ℂ) : ptr (Z - Z') = ptr Z - ptr Z' := by
   ext j j'; simp [ptr, Finset.sum_sub_distrib]
 
-/-- ★ **Membership on a balanced factor.** With `γ² = 1`, `Tr γ = 0`, `|V| ≠ 0` and `T₁² = 1`, an element of the
+/-- **Membership on a balanced factor.** With `γ² = 1`, `Tr γ = 0`, `|V| ≠ 0` and `T₁² = 1`, an element of the
 minimal twist built from `1 ⊗ M`, `1 ⊗ M'` equals `1 ⊗ Y` iff `M = M' = Y`. So `1 ⊗ Y` lies in the twisted
 algebra iff `Y` lies in the untwisted one. -/
 theorem rep_eq_one_kron_iff (γ : Matrix V V ℂ) (hγ : γ * γ = 1) (htr : trace γ = 0) (hV : (Fintype.card V : ℂ) ≠ 0)
@@ -236,7 +234,7 @@ noncomputable def twistTF : HFGen →ₗ[ℝ] HFGen :=
 def tF (k : Fin 32) : ℤ :=
   if k.val < 16 then (if (cRow k).val < 2 then 1 else -1) else (if (cCol k).val < 2 then 1 else -1)
 
-/-- `[M8]` `T_F` is `Γm` on particles and `−Γm` on antiparticles: it is **not** the grading. -/
+/-- `T_F` is `Γm` on particles and `−Γm` on antiparticles: it is **not** the grading. -/
 theorem tF_eq_grade (k : Fin 32) : tF k = if k.val < 16 then grade k else -grade k := by revert k; decide
 
 /-- Balanced: `dim H₊ = dim H₋ = 16` (Prop III.8's first necessary condition). -/
@@ -304,7 +302,7 @@ theorem tF_cIdx_zero (i j : Fin 4) : (tF (cIdx 0 i j) : ℂ) = if i.val < 2 then
 theorem tF_cIdx_one (i j : Fin 4) : (tF (cIdx 1 i j) : ℂ) = if j.val < 2 then 1 else -1 := by
   simp only [tF, if_neg (cIdx_one_not_lt i j), cCol_cIdx]; split_ifs <;> simp
 
-/-- ★ **The trace test on `H_F` alone**: `Tr π_F(a) T_F = 4 Tr(π_weak(a) χ)`, which is `8 (Re q₀ − Re λ)`. -/
+/-- **The trace test on `H_F` alone**: `Tr π_F(a) T_F = 4 Tr(π_weak(a) χ)`, which is `8 (Re q₀ − Re λ)`. -/
 theorem trace_piF_mul_TFm (a : AFinite) : trace (piF a * TFm) = 4 * trace (piWeak a * chiralityMatrix) := by
   rw [TFm, trace_piF_mul_diagonal]
   simp only [tF_cIdx_zero, tF_cIdx_one, Fin.sum_univ_four, Matrix.trace, Matrix.diag, mul_chi_apply]
@@ -319,7 +317,7 @@ theorem trace_piF_pLam_TFm : trace (piF pLam * TFm) = -8 := by
   simp [weakMat, chiralityMatrix, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_four]
   norm_num
 
-/-- ★★ **`H_F` alone is not expandable** for Martinetti's `T_F`: no invertible `R` anticommutes with `T_F` and
+/-- **`H_F` alone is not expandable** for Martinetti's `T_F`: no invertible `R` anticommutes with `T_F` and
 commutes with `π_F(A_F)`, because the trace test fails at `p_λ`. -/
 theorem not_expandable_HF :
     ¬ ∃ R R' : Matrix (Fin 32) (Fin 32) ℂ, R' * R = 1 ∧ R * R' = 1 ∧ R * TFm = -(TFm * R) ∧
@@ -336,7 +334,7 @@ theorem proj_diagonal (s : ℂ) (t : Fin 32 → ℂ) :
   · subst h; simp [proj, diagonal_apply]; ring
   · simp [proj, diagonal_apply, h]
 
-/-- ★ **The double index on `H_F` alone** (vacuity witness for §3): `(p_λ, 0) ↦ (−8, 0)`. Not of the form
+/-- **The double index on `H_F` alone** (vacuity witness for §3): `(p_λ, 0) ↦ (−8, 0)`. Not of the form
 `(x, −x)`, so the two indices are independent here. -/
 theorem idx_HF_pLam : idxPlus TFm GF (piF pLam) 0 = -8 ∧ idxMinus TFm GF (piF pLam) 0 = 0 := by
   simp only [idxPlus, idxMinus, rep, Matrix.zero_mul, add_zero, zero_add, TFm, GF, proj_diagonal, Matrix.mul_assoc,
@@ -401,7 +399,7 @@ theorem Tcar_mul_self : Tcar N * Tcar N = 1 := by
   rw [Tcar, ← mul_kronecker_mul, gamB_sq, ← mul_kronecker_mul, Matrix.one_mul, TFm_mul_self, one_kronecker_one,
     one_kronecker_one]
 
-/-- ★★ **Our carrier is expandable**: `R = iγ^μ ⊗ 1` implements the flip on every pair, for each `μ`. -/
+/-- **Our carrier is expandable**: `R = iγ^μ ⊗ 1` implements the flip on every pair, for each `μ`. -/
 theorem carrier_expandable (μ : Fin 4) (M M' : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) :
     Rcar N μ * rep (Tcar N) (1 ⊗ₖ M) (1 ⊗ₖ M') * Rcar N μ = rep (Tcar N) (1 ⊗ₖ M') (1 ⊗ₖ M) :=
   rep_flip (Rcar_mul_self N μ) (Rcar_anticomm N μ) (Rcar_comm N μ M) (Rcar_comm N μ M')
@@ -411,7 +409,7 @@ theorem carrier_trace_test (M : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × F
     trace (((1 : Matrix (Fin 4) (Fin 4) ℂ) ⊗ₖ M) * Tcar N) = 0 := by
   rw [Tcar, one_kron_mul_kron, trace_kronecker, trace_gamB, zero_mul]
 
-/-- ★★ **Both indices vanish on the carrier**, for every pair, against the model's own grading. -/
+/-- **Both indices vanish on the carrier**, for every pair, against the model's own grading. -/
 theorem carrier_idx_zero (M M' : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) :
     idxPlus (Tcar N) (Gcar N) (1 ⊗ₖ M) (1 ⊗ₖ M') = 0 ∧ idxMinus (Tcar N) (Gcar N) (1 ⊗ₖ M) (1 ⊗ₖ M') = 0 :=
   idx_eq_zero_of_balanced gamB gamB_sq trace_gamB _ _ M M'
@@ -486,7 +484,7 @@ theorem rep_diagonal_apply (t : Fin 32 → ℂ) (X X' : Matrix (Fin 32) (Fin 32)
     rep (diagonal t) X X' v u = X v u * ((1 + t u) / 2) + X' v u * ((1 + -1 * t u) / 2) := by
   simp [rep, proj_diagonal, mul_diagonal]
 
-/-- ★ **B−L is not in any diagonal twist of `A_F` on `H_F` that puts `ν_R` and an antilepton in the same
+/-- **B−L is not in any diagonal twist of `A_F` on `H_F` that puts `ν_R` and an antilepton in the same
 sector** (even allowing complex combinations). -/
 theorem BL_not_mem_diagTwist (t : Fin 32 → ℂ) (j : Fin 4) (ht : t kNuR = t (kLep j)) :
     ∀ X ∈ SF, ∀ X' ∈ SF, rep (diagonal t) X X' ≠ XBL := by
@@ -498,7 +496,7 @@ theorem BL_not_mem_diagTwist (t : Fin 32 → ℂ) (j : Fin 4) (ht : t kNuR = t (
   have : (3 : ℂ) * Complex.I = 0 := by linear_combination e2
   simp at this
 
-/-- ★ **Martinetti's `T_F` on `H_F` alone: B−L is out.** `ν_R` and the right-handed antilepton share `T_F = −1`. -/
+/-- **Martinetti's `T_F` on `H_F` alone: B−L is out.** `ν_R` and the right-handed antilepton share `T_F = −1`. -/
 theorem BL_not_mem_HF_TF : ∀ X ∈ SF, ∀ X' ∈ SF, rep TFm X X' ≠ XBL :=
   BL_not_mem_diagTwist _ 2 (by simp [tF, cRow_cIdx, cCol_cIdx, cIdx_zero_lt, cIdx_one_not_lt])
 
@@ -506,7 +504,7 @@ theorem BL_not_mem_HF_TF : ∀ X ∈ SF, ∀ X' ∈ SF, rep TFm X X' ≠ XBL :=
 theorem BL_not_mem_HF_grade : ∀ X ∈ SF, ∀ X' ∈ SF, rep GF X X' ≠ XBL :=
   BL_not_mem_diagTwist _ 0 (by simp [grade, cRow_cIdx, cCol_cIdx, cIdx_zero_lt, cIdx_one_not_lt])
 
-/-- ★ **`j_R` is not in any diagonal twist of `A_F` on `H_F`.** -/
+/-- **`j_R` is not in any diagonal twist of `A_F` on `H_F`.** -/
 theorem jR_not_mem_diagTwist (t : Fin 32 → ℂ) : ∀ X ∈ SF, ∀ X' ∈ SF, rep (diagonal t) X X' ≠ XjR := by
   intro X hX X' hX' h
   have e := congrFun (congrFun h (cIdx 0 3 0)) (cIdx 0 2 0)
@@ -520,8 +518,8 @@ theorem colourMat_aBL : colourMat (-3 * Complex.I) (Complex.I • (1 : Matrix (F
     Complex.I • bMinusL := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [colourMat, bMinusL] <;> ring
 
-/-- `[VW]` **The contrast: the particle/antiparticle twist `T_pa` does contain B−L** on `H_F` alone,
-`rep T_pa (π_F 0) (π_F aBL) = B−L`. So membership is a real question, and the answer depends on the twist. -/
+/-- **The contrast: the particle/antiparticle twist `T_pa` does contain B−L** on `H_F` alone,
+`rep T_pa (π_F 0) (π_F aBL) = B−L`. So the answer depends on the twist. -/
 theorem BL_mem_HF_TPA : rep TPAm (piF 0) (piF aBL) = XBL := by
   ext v u
   obtain ⟨⟨c', i', j'⟩, rfl⟩ := cEquiv.surjective v
@@ -555,7 +553,7 @@ theorem SC_ptr_mem {Z : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) ×
   | add x y _ _ hx hy => rw [ptr_add]; exact SF.add_mem hx hy
   | smul c x _ hx => rw [ptr_smul]; exact SF.smul_mem c hx
 
-/-- ★★ **B−L is not in the minimal twist of our carrier**, for any twist `γ_B ⊗ T₁` with `T₁² = 1`, Martinetti's
+/-- **B−L is not in the minimal twist of our carrier**, for any twist `γ_B ⊗ T₁` with `T₁² = 1`, Martinetti's
 included (`T₁ = 1 ⊗ T_F`), and even allowing complex combinations of the algebra. -/
 theorem BL_not_mem_carrier (hN : N ≠ 0)
     (T₁ : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) (hT : T₁ * T₁ = 1) :
@@ -570,7 +568,7 @@ theorem BL_not_mem_carrier (hN : N ≠ 0)
   have : (Fintype.card (Fin N × Fin N) : ℂ) * (3 * Complex.I) = 0 := by linear_combination e
   simp [hN] at this
 
-/-- ★★ **`j_R` is not in the minimal twist of our carrier** either. -/
+/-- **`j_R` is not in the minimal twist of our carrier** either. -/
 theorem jR_not_mem_carrier (hN : N ≠ 0)
     (T₁ : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) (hT : T₁ * T₁ = 1) :
     ∀ M ∈ SC N, ∀ M' ∈ SC N,
@@ -594,7 +592,7 @@ theorem BL_jR_not_mem_Tcar (hN : N ≠ 0) :
 
 end CarrierMembership
 
-/-! ## §5  The twisted fluctuations of `D_B` (closes the 12-17 `[G]`) -/
+/-! ## §5  The twisted fluctuations of `D_B` -/
 
 section Fluct
 
@@ -647,7 +645,7 @@ theorem DB_comm_one_kron (nab : Fin 4 → Matrix κ κ ℂ) (B : Matrix κ κ �
   simp only [DB, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib, ← mul_kronecker_mul, Matrix.mul_one,
     Matrix.one_mul, kron_sub_right']
 
-/-- ★ **The twisted commutator with `D_B`.** `[D_B, b]_σ = Σ_μ (γ^μ ⊗ [∇_μ, B₁]) P₊ + (γ^μ ⊗ [∇_μ, B₂]) P₋`. -/
+/-- **The twisted commutator with `D_B`.** `[D_B, b]_σ = Σ_μ (γ^μ ⊗ [∇_μ, B₁]) P₊ + (γ^μ ⊗ [∇_μ, B₂]) P₋`. -/
 theorem twComm_DB (nab : Fin 4 → Matrix κ κ ℂ) {T₁ : Matrix κ κ ℂ} (hnab : ∀ μ, nab μ * T₁ = T₁ * nab μ)
     (B₁ B₂ : Matrix κ κ ℂ) :
     twComm (gamB ⊗ₖ T₁) (DB nab) B₁ B₂ = ∑ μ, ((gam μ ⊗ₖ (nab μ * B₁ - B₁ * nab μ)) * proj 1 (gamB ⊗ₖ T₁) +
@@ -663,7 +661,7 @@ theorem twComm_DB (nab : Fin 4 → Matrix κ κ ℂ) {T₁ : Matrix κ κ ℂ} (
     abel
   rw [e, DB_comm_one_kron, DB_comm_one_kron, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
 
-/-- ★★ **The twisted one-form identity.** For `a = (1 ⊗ A₁, 1 ⊗ A₂)`, `b = (1 ⊗ B₁, 1 ⊗ B₂)`, with `T₁² = 1` and
+/-- **The twisted one-form identity.** For `a = (1 ⊗ A₁, 1 ⊗ A₂)`, `b = (1 ⊗ B₁, 1 ⊗ B₂)`, with `T₁² = 1` and
 `∇_μ`, `B_i` commuting with `T₁`: `a[D_B, b]_σ = Σ_μ (γ^μ ⊗ A₂[∇_μ, B₁]) P₊ + (γ^μ ⊗ A₁[∇_μ, B₂]) P₋`. The copies
 cross: `A₂` meets `B₁`. -/
 theorem oneForm_DB (nab : Fin 4 → Matrix κ κ ℂ) {T₁ : Matrix κ κ ℂ} (hT : T₁ * T₁ = 1)
@@ -702,7 +700,7 @@ theorem oneForm_DB (nab : Fin 4 → Matrix κ κ ℂ) {T₁ : Matrix κ κ ℂ} 
     mv _ _ (hC B₂ hB₂ μ), mv _ _ (hC B₂ hB₂ μ)]
   simp only [neg_neg, p11, pmm, p1m, pm1, Matrix.mul_zero, add_zero, zero_add]
 
-/-- `[VW]` **The hypothesis of `twisted_fluct_no_BL` is met.** A diagonal pair `a = (A, A)`, `b = (B, B)` gives the
+/-- **The hypothesis of `twisted_fluct_no_BL` is met.** A diagonal pair `a = (A, A)`, `b = (B, B)` gives the
 ordinary, chirality-blind fluctuation `Σ_μ γ^μ ⊗ A[∇_μ, B]`: the usual gauge sector arises this way. -/
 theorem oneForm_diag (nab : Fin 4 → Matrix κ κ ℂ) {T₁ : Matrix κ κ ℂ} (hT : T₁ * T₁ = 1)
     (hnab : ∀ μ, nab μ * T₁ = T₁ * nab μ) (A B : Matrix κ κ ℂ) (hB : B * T₁ = T₁ * B) :
@@ -755,7 +753,7 @@ theorem ptrΨ (ν μ : Fin 4) (X T₁ : Matrix κ κ ℂ) (s : ℂ) :
     ptr_left, trace_gam_gamB_gam, trace_gam_gamB_gam_gamB, zero_smul, smul_zero, zero_add]
   split_ifs <;> simp [smul_smul]; ring_nf
 
-/-- ★ **The Clifford coefficients are unique.** If `Σ_μ (γ^μ ⊗ X_μ) P₊ + (γ^μ ⊗ X'_μ) P₋ = Σ_μ γ^μ ⊗ Y_μ` (a
+/-- **The Clifford coefficients are unique.** If `Σ_μ (γ^μ ⊗ X_μ) P₊ + (γ^μ ⊗ X'_μ) P₋ = Σ_μ γ^μ ⊗ Y_μ` (a
 chirality-blind field), then `X_μ = X'_μ = Y_μ`. -/
 theorem coeff_unique {T₁ : Matrix κ κ ℂ} (hT : T₁ * T₁ = 1) (X X' Y : Fin 4 → Matrix κ κ ℂ)
     (h : ∑ μ, ((gam μ ⊗ₖ X μ) * proj 1 (gamB ⊗ₖ T₁) + (gam μ ⊗ₖ X' μ) * proj (-1) (gamB ⊗ₖ T₁)) =
@@ -783,7 +781,7 @@ theorem coeff_unique {T₁ : Matrix κ κ ℂ} (hT : T₁ * T₁ = 1) (X X' Y : 
 
 end Fluct
 
-/-! ### On our carrier: closure, and the refuting test -/
+/-! ### On our carrier: closure, and no B−L field -/
 
 section CarrierFluct
 
@@ -861,7 +859,7 @@ theorem kron_sum_right' {ι : Type*} (s : Finset ι) (g : Matrix (Fin 4) (Fin 4)
     ∑ k ∈ s, g ⊗ₖ X k = g ⊗ₖ ∑ k ∈ s, X k := by
   ext p q; simp [kroneckerMap_apply, Matrix.sum_apply, Finset.mul_sum]
 
-/-- ★★ **The refuting test, as a theorem: the twisted fluctuations of `D_B` carry no vector B−L field.** Take any
+/-- **The twisted fluctuations of `D_B` carry no vector B−L field.** Take any
 finite sum `Σ_k a_k [D_B, b_k]_σ` of twisted one-forms on our carrier (Martinetti's `T = γ_B ⊗ 1 ⊗ T_F`, vacuum
 `∇_μ = ad(L_μ) ⊗ 1`, `a_k, b_k` with components anywhere in the complex span of `M_N(ℂ) ⊗ A_F`). If it equals a
 chirality-blind field `Σ_μ γ^μ ⊗ (F_μ ⊗ (B−L) + Z_μ)`, with `Z_μ` any algebra-valued part, then every `F_μ = 0`. -/

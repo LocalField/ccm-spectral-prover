@@ -1,7 +1,7 @@
 import CCM.Fuzzy.RealCovariance
 
 /-!
-# The Higgs field of the real form: doublet coordinates `φ ∈ M_N(ℝ) ⊗ ℍ` (link 5)
+# The Higgs field of the real form: doublet coordinates `φ ∈ M_N(ℝ) ⊗ ℍ`
 
 §1, the finite one-forms. D(Y) acts on the particle copy by `x ↦ Σ c M x N` with `M ∈ {e02, e20, e13, e31}` (L ↔ R rows)
 and `N ∈ {e00, ePc}` (lepton, quark columns); its Majorana and antiparticle parts commute with the algebra. Hence
@@ -82,7 +82,7 @@ theorem ePc_colourMat (l : ℂ) (m : Matrix (Fin 3) (Fin 3) ℂ) (Z : HFBlock) :
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc]; congr 1
   ext i j; fin_cases i <;> fin_cases j <;> simp [ePc, colourMat, Matrix.mul_apply, Fin.sum_univ_four]
 
-/-- ★★ **The finite one-forms.** `π_F(a) [D(Y), π_F(b)] = Ω(P₁(a, b), P₂(a, b))`. -/
+/-- **The finite one-forms.** `π_F(a) [D(Y), π_F(b)] = Ω(P₁(a, b), P₂(a, b))`. -/
 theorem oneForm_F (Y : Yukawa) (a b : AFinite) :
     bimodLCCM a * (diracY Y * bimodLCCM b - bimodLCCM b * diracY Y) = omegaF (P1 a b) (P2 a b) Y := by
   obtain ⟨la, qa, ma⟩ := a; obtain ⟨lb, qb, mb⟩ := b
@@ -205,7 +205,7 @@ noncomputable def PsiH (N : ℕ) (Y : Yukawa) :
 /-- `φ^†`: `(φ^†)_ij = (φ_ji)*`. -/
 def qdag (φ : Matrix (Fin N) (Fin N) (Quaternion ℝ)) : Matrix (Fin N) (Fin N) (Quaternion ℝ) := fun i j => star (φ j i)
 
-/-- ★ **The Higgs field at doublet coordinates** `φ ∈ M_N(ℝ) ⊗ ℍ`: `H(φ) = Ψ(φ^†, φ)`. -/
+/-- **The Higgs field at doublet coordinates** `φ ∈ M_N(ℝ) ⊗ ℍ`: `H(φ) = Ψ(φ^†, φ)`. -/
 noncomputable def higgsPhi (N : ℕ) (Y : Yukawa) (φ : Matrix (Fin N) (Fin N) (Quaternion ℝ)) :=
   PsiH N Y (qdag φ, φ)
 
@@ -325,12 +325,12 @@ theorem PsiH_mem (Y : Yukawa) (p : Matrix (Fin N) (Fin N) (Quaternion ℝ) × Ma
     show _ = _ ⊗ₖ omegaQ Y (_, _)
     congr 3 <;> simp [iq_one, iq_zero]
 
-/-- ★ **`H(φ)` lies in the real Higgs carrier.** -/
+/-- **`H(φ)` lies in the real Higgs carrier.** -/
 theorem higgsPhi_mem (Y : Yukawa) (φ : Matrix (Fin N) (Fin N) (Quaternion ℝ)) :
     higgsPhi N Y φ ∈ higgsReal N (diracY Y) :=
   PsiH_mem Y _
 
-/-- ★★ **It fills**: every Hermitian element of the real Higgs carrier is `H(φ)`. -/
+/-- **It fills**: every Hermitian element of the real Higgs carrier is `H(φ)`. -/
 theorem exists_higgsPhi (Y : Yukawa) {H : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ}
     (hH : H ∈ higgsReal N (diracY Y)) (hS : Hᴴ = H) : ∃ φ, higgsPhi N Y φ = H := by
   obtain ⟨⟨φ₁, φ₂⟩, rfl⟩ := higgsReal_le_range Y hH
@@ -403,7 +403,7 @@ theorem higgsPhi_eq_zero {Y : Yukawa} (hY : Y.nu ≠ 0 ∨ Y.e ≠ 0 ∨ Y.u ≠
   rw [higgsPhi, PsiH_apply, if_pos rfl] at this
   exact this
 
-/-- ★★ **`φ ↦ H(φ)` is injective** as soon as one of `Y_ν, Y_e, Y_u, Y_d` is nonzero. -/
+/-- **`φ ↦ H(φ)` is injective** as soon as one of `Y_ν, Y_e, Y_u, Y_d` is nonzero. -/
 theorem higgsPhi_injective {Y : Yukawa} (hY : Y.nu ≠ 0 ∨ Y.e ≠ 0 ∨ Y.u ≠ 0 ∨ Y.d ≠ 0) :
     Function.Injective (higgsPhi N Y) := fun φ ψ h => by
   have : higgsPhi N Y (φ - ψ) = 0 := by rw [higgsPhi_sub, h, sub_self]
@@ -411,7 +411,7 @@ theorem higgsPhi_injective {Y : Yukawa} (hY : Y.nu ≠ 0 ∨ Y.e ≠ 0 ∨ Y.u �
 
 /-! ### At the model's coordinates -/
 
-/-- ★★ **The real form's Higgs fields at `D_F = modelOp θ`**: `H(φ)` lands in the real Higgs carrier, is Hermitian,
+/-- **The real form's Higgs fields at `D_F = modelOp θ`**: `H(φ)` lands in the real Higgs carrier, is Hermitian,
 fills its Hermitian part, and (for one nonzero Yukawa) the coordinates `φ` are faithful. -/
 theorem higgsPhi_model (θ : Fin 10 → ℝ) :
     (∀ φ : Matrix (Fin N) (Fin N) (Quaternion ℝ),

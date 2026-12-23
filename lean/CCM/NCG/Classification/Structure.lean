@@ -1,7 +1,7 @@
 import CCM.NCG.Classification.Units
 
 /-!
-# Uniform consequences of the CCM conditions for the entries `dc D u v` (link 3)
+# Uniform consequences of the CCM conditions for the entries `dc D u v`
 
 Four of the six conditions say something about every entry at once:
 * `dc_eq_zero_of_grade` (odd for `Γm`): entries between units of equal grading vanish;

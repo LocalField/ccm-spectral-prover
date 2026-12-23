@@ -1,5 +1,5 @@
 -- CCM — aggregator root for the formal layer of the CCM (Chamseddine–Connes–Marcolli) finite spectral triple.
--- Every module under CCM/ is imported here (checked against the tree 2026-12-19), so this root also checks that they
+-- Every module under CCM/ is imported here, so this root also checks that they
 -- elaborate together with no name collisions.
 import CCM.FiniteDim.Gibbs
 import CCM.FiniteDim.KMSCentralBlind

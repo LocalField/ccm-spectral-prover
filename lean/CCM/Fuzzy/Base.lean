@@ -1,7 +1,7 @@
 import CCM.Fuzzy.Product
 
 /-!
-# The fuzzy type-(0,4) base, uniformly in `N` (link 5)
+# The fuzzy type-(0,4) base, uniformly in `N`
 
 `V = ℂ⁴` carries anti-Hermitian `γ^μ` with `(γ^μ)² = −1` (the matrices of `model/spectral/fuzzy.py`'s
 `clifford_04`, copied literally), `γ_B = γ¹γ²γ³γ⁴` and `C_B = γ¹γ³`. On `M_N(ℂ)` (vectorised row-major)
@@ -101,7 +101,7 @@ theorem conjM_sum {ι κ α : Type*} [Fintype α] (f : α → Matrix ι κ ℂ) 
 
 /-! ## §3  The base datum -/
 
-/-- ★ **The fuzzy `(0,4)` geometry is an even real datum of KO-dimension 4**, for every `N` and every
+/-- **The fuzzy `(0,4)` geometry is an even real datum of KO-dimension 4**, for every `N` and every
 anti-Hermitian `L_μ`. -/
 noncomputable def baseData (N : ℕ) (L : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hL : ∀ μ, (L μ)ᴴ = -L μ) :
     RealEvenData (Fin 4 × (Fin N × Fin N)) where

@@ -1,31 +1,20 @@
 import CCM.NCG.DoubledKO
 
-/-! # The left-handed lepton sector is a superselection sector under `Γm`
+/-! # The left-handed lepton sector under a left-handed Majorana coupling
 
-**Measured first** (`FiniteDim_Model_Construction` §10a, 2026-10-03). After the switch to the mixed
-grading `Γm`, the windowed KMS certificate missed exactly one direction of `H`, and that direction is
-the projector onto the **left-handed lepton** sector of both summands. Numerically it commutes with
-the CC-doubled algebra, with **all 76** `Γm`-admissible Dirac operators, with `swapJ` and with `Γm`.
-No window built from the triple's own operators (`1`, `H`, `D`, the one-forms `[D, a]`, `J`) sees it;
-an operator from outside the triple does. Under the old `gammaGen` it did not commute with `D`, which is
-why the shipped model had no such blind direction.
-
-This file proves the centrality for the CC-doubled algebra, `swapJ`, `Γm` and the Lean witness `D`.
-"All 76 admissible `D`" stays a measurement: the admissible space is not characterised in Lean.
-Combined with `FiniteDim.isEpsKMSOn_conjTwist_mul_iff`, a chemical potential for this sector is
+For the Dirac operator `mk4 0 Y Y 0`, whose only term is the coupling `ν_L ↔ ν̄_L`, the projector onto the **left-handed
+lepton** sector of both summands commutes with the CC-doubled algebra, with `swapJ`, with `Γm` and with `D`
+(`lhLeptonSector_central`), and it is not a scalar. Combined with `FiniteDim.isEpsKMSOn_conjTwist_mul_iff`
+(`KMSCentralBlind.lean`), a chemical potential for this sector is
 invisible to any windowed KMS certificate on these operators.
 
 Mechanism: `D` is odd for `Γm`, which sends the copy-1 left-handed leptons (`Γm = +1`) to the
 copy-2 left-handed leptons (`Γm = −1`). So `D` moves the sector's two halves into each other and never
 out of it.
 
-`[G]` **RESOLVED 2026-10-03 as an ARTIFACT (`computations/ncg_lepton_block_audit.py`; build plan
-§2e).** `Γm` is correct: it matches CCM's `γ_F` on all 32 states. The sector became superselected
-because (a) the model's `D` was off-diagonal only, with the Yukawa (`S`) block zero by ansatz,
-(b) the off-diagonal block used the tree's twisted order-one pairing instead of CCM's `(π, π°)`, and
-(c) `[D, ℂ_F] = 0` and `JD = DJ` were not imposed. Under the CCM conditions the `S` block is exactly
-the Yukawa pattern (`ν_L ↔ ν_R`, `e_L ↔ e_R`, colour-diagonal quarks), which breaks this sector, and
-the off-diagonal block is `ν_R ↔ ν̄_R` only. The theorems below remain true, about the old witness.
+This is a property of that operator, not of the Chamseddine–Connes–Marcolli triple, where the coupling `ν_L ↔ ν̄_L` is
+not allowed (`not_isCCMDirac_majoranaLH`) and the Yukawa terms `ν_L ↔ ν_R`, `e_L ↔ e_R` move states out of the sector.
+The numerical comparison is `computations/ncg_lepton_block_audit.py`.
 -/
 
 namespace Compatibility.NCG
@@ -114,7 +103,7 @@ theorem pLep_mul_e00_mul (X : HFBlock) : pLep * (e00 * X) = e00 * X := by rw [�
 theorem e00_mul_pLH_mul (X : HFBlock) : e00 * (pLH * X) = e00 * X := by rw [← mul_assoc, e00_mul_pLH]
 theorem e00_mul_pLep_mul (X : HFBlock) : e00 * (pLep * X) = e00 * X := by rw [← mul_assoc, e00_mul_pLep]
 
-/-- Commutes with the Lean Dirac witness `mk4 0 Y Y 0`. Both sides reduce to `e₀₀ x e₀₀` because
+/-- Commutes with the Dirac operator `mk4 0 Y Y 0`. Both sides reduce to `e₀₀ x e₀₀` because
 `pLH` and `pLep` both fix `e₀₀` from either side. -/
 theorem commute_lhLeptonSector_majoranaLH :
     Commute lhLeptonSector (mk4 0 majoranaLH_offDiag majoranaLH_offDiag 0) := by
@@ -123,7 +112,7 @@ theorem commute_lhLeptonSector_majoranaLH :
       pLH_mul_e00_mul, pLep_mul_e00_mul, e00_mul_pLH_mul, e00_mul_pLep_mul, e00_mul_pLH, e00_mul_pLep,
       pLH_mul_e00, pLep_mul_e00]
 
-/-- `[VW]` **A nontrivial charge.** `P` is not a scalar: at `(1, 0)` it returns `(e₀₀, 0)`, whose
+/-- **A nontrivial charge.** `P` is not a scalar: at `(1, 0)` it returns `(e₀₀, 0)`, whose
 `(1,1)` entry is `0` while its `(0,0)` entry is `1`. -/
 theorem lhLeptonSector_not_scalar (c : ℝ) : lhLeptonSector ≠ c • 1 := by
   intro h
@@ -133,8 +122,9 @@ theorem lhLeptonSector_not_scalar (c : ℝ) : lhLeptonSector ≠ c • 1 := by
   rw [← h1] at h0
   norm_num at h0
 
-/-- ★★ **The left-handed lepton sector is central for the whole real spectral triple** on the
-witness: the CC-doubled algebra, the real structure, the grading `Γm`, and the Dirac operator.
+/-- **The left-handed lepton sector is central** for the CC-doubled algebra, the real structure, the grading `Γm`, and
+the Dirac operator
+`mk4 0 Y Y 0`.
 With `FiniteDim.isEpsKMSOn_conjTwist_mul_iff` this makes its chemical potential invisible to every
 windowed KMS certificate built from these operators. -/
 theorem lhLeptonSector_central :
@@ -147,9 +137,9 @@ theorem lhLeptonSector_central :
     commute_lhLeptonSector_gammaMixGen, commute_lhLeptonSector_majoranaLH⟩
 
 
-/-! ## Deprecated names (renamed 2026-10-03)
+/-! ## Deprecated names
 
-The witness is the forbidden `ν_L ↔ ν̄_L` term, not a Yukawa (`FiniteDim_Model_Construction` §2e). The old names stay as aliases so nothing downstream breaks. -/
+The operator is the term `ν_L ↔ ν̄_L`, not a Yukawa coupling. The old name is kept as an alias. -/
 
 @[deprecated commute_lhLeptonSector_majoranaLH (since := "2026-10-03")] alias commute_lhLeptonSector_yukawa := commute_lhLeptonSector_majoranaLH
 

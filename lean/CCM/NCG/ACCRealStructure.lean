@@ -2,20 +2,20 @@ import CCM.NCG.PatiSalamCut
 
 /-! # `J` on all of `ACC`: the left action conjugates to the right action
 
-Mukhanov note §2(c), owed since 12-09: in `PatiSalamCut.lean`, `M₂(ℍ)` acts on the weak rows of particles and `M₄(ℂ)`
+In `PatiSalamCut.lean`, `M₂(ℍ)` acts on the weak rows of particles and `M₄(ℂ)`
 on antiparticles, and `J` exchanges particles and antiparticles. That matches Chamseddine–Connes–Mukhanov's `H(+)`
-(where `C₊` acts) and `H(−)` (where `C₋` acts), exchanged by `J`. `bimodRPS_embedPS` covered only the embedded `A_F`;
-this file states it for all of `ACC`.
+(where `C₊` acts) and `H(−)` (where `C₋` acts), exchanged by `J`. `bimodRPS_embedPS` covers the embedded `A_F`;
+this file covers all of `ACC`.
 
 * `quatM2_star`, `m2hMat_star`: the quaternionic representation intertwines `star` with conjugate transpose.
   (`CCM.Fuzzy.quatM2_star` in `Fuzzy/OrderOne.lean` states the same; this copy keeps the file off the fuzzy model.
   A file that opens both namespaces and imports both gets an ambiguous name.)
 * `bimodRCC`: `ACC`'s right action, `M₄(ℂ)` on the right of particles and `M₂(ℍ)` on the right of antiparticles.
-* ★ `swapJ_bimodLCC`: `J ∘ π_CC(a) ∘ J⁻¹ = π°_CC(a*)` for every `a ∈ ACC` (`J = swapJ`, an involution, so `J⁻¹ = J`).
+* `swapJ_bimodLCC`: `J ∘ π_CC(a) ∘ J⁻¹ = π°_CC(a*)` for every `a ∈ ACC` (`J = swapJ`, an involution, so `J⁻¹ = J`).
   In particular `J` carries the `M₄(ℂ)` action on antiparticles to the right action on particles.
 * `bimodRCC_eq_bimodRPS`: on block-diagonal `Q` it is the Pati–Salam right action, as `bimodLCC_eq_bimodLPS` is for
   the left.
-* `commute_bimodLCC_bimodRCC` (12-16 review): order zero on all of `ACC`, the first relation in CCMu's §3.4 list
+* `commute_bimodLCC_bimodRCC`: order zero on all of `ACC`, the first relation in Chamseddine–Connes–Mukhanov's list
   (`C` commutes with `JCJ⁻¹`). Order **one** on `ACC` fails with `diracCCM` (`orderOne_selects_AF`;
   `CCM.Fuzzy.not_isOrderOnePSOn_bMinusL` for the B−L direction).
 -/
@@ -42,7 +42,7 @@ theorem m2hMat_star (Q : Matrix (Fin 2) (Fin 2) (Quaternion ℝ)) : m2hMat (star
 noncomputable def bimodRCC (a : ACC) : HFGen →ₗ[ℝ] HFGen :=
   prodEnd (R_op (R := ℝ) a.2) (R_op (R := ℝ) (m2hMat a.1))
 
-/-- ★ **`J` conjugates `ACC`'s left action to its right action**, for all of `ACC`. -/
+/-- **`J` conjugates `ACC`'s left action to its right action**, for all of `ACC`. -/
 theorem swapJ_bimodLCC (a : ACC) : swapJ ∘ₗ bimodLCC a ∘ₗ swapJ = bimodRCC (star a) := by
   refine LinearMap.ext fun p => Prod.ext ?_ ?_
   · show (a.2 * (p.1)ᴴ)ᴴ = p.1 * (star a).2

@@ -3,7 +3,7 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Data.Complex.Basic
 
 /-!
-# Products of even real spectral data, in matrix form (link 5)
+# Products of even real spectral data, in matrix form
 
 An even real "triple datum" on a finite index type: a Dirac matrix `D`, a grading `G`, and a real structure
 `J = U ∘ conj` (antilinear, stored as the unitary part `U`), with KO signs `J² = ε`, `JD = ε′DJ`, `JG = ε″GJ`, and `U` unitary.
@@ -50,7 +50,7 @@ structure RealEvenData (ι : Type*) [Fintype ι] [DecidableEq ι] where
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- ★ **Products of even real data.** `D = D_B ⊗ 1 + G_B ⊗ D_F`, `G = G_B ⊗ G_F`, `J = J_B ⊗ J_F`. -/
+/-- **Products of even real data.** `D = D_B ⊗ 1 + G_B ⊗ D_F`, `G = G_B ⊗ G_F`, `J = J_B ⊗ J_F`. -/
 def RealEvenData.prod (B : RealEvenData ι) (F : RealEvenData κ) (hs : B.ε'' * F.ε' = B.ε') :
     RealEvenData (ι × κ) where
   D := B.D ⊗ₖ (1 : Matrix κ κ ℂ) + B.G ⊗ₖ F.D

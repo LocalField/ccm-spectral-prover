@@ -8,33 +8,30 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 /-! # The slash-gamma Clifford algebras onto the algebra's factors: `Cl(0,5) ↠ C₋`, `Cl(5,0) ↠ C₊`
 
 Chamseddine–Connes–Mukhanov: in dimension 4 the five slash gammas of each sign generate `C₊ ⊕ C₋ = M₂(ℍ) ⊕ M₄(ℂ)`,
-the algebra `ACC` that `PatiSalamCut.lean` cuts to `A_F` (Mukhanov note §2(a) and §4 item 1, Brody's 10-18 vote for
-Lean infrastructure first).
+the algebra `ACC` that `PatiSalamCut.lean` cuts to `A_F`.
 
 **The targets are the algebra's factors.** `Cminus` is `ACC`'s `M₄(ℂ)` and `Cplus` its `M₂(ℍ)` (`ACC_eq`).
-`[G]` They live in the **algebra**: the slash gammas are `Γ_A ∈ A ⊗ C`, not the fuzzy base's `γ^μ`, which are `D`'s
-gammas (Mukhanov note §2(d), the 10-18 fence). So the generators here are chosen fresh, not taken from `gam`.
+They live in the **algebra**: the slash gammas are `Γ_A ∈ A ⊗ C`, not the fuzzy base's `γ^μ`, which are `D`'s
+gammas. So the generators here are defined separately, not taken from `gam`.
 
 **`Cl(0,5) → C₋`** (`cliffMinus`; generators square to `−1`): `slashMinus A = i·E_A`, with `E_A` the Pauli products
 `σ₁⊗τ₁, σ₂⊗τ₁, σ₃⊗τ₁, 1⊗τ₂, 1⊗τ₃` (index `2a + b`).
-* ★ `cliffMinus_surjective`. The image contains `i·1 = −Γ₀Γ₁Γ₂Γ₃Γ₄`, so it is closed under complex scalars; every
+* `cliffMinus_surjective`. The image contains `i·1 = −Γ₀Γ₁Γ₂Γ₃Γ₄`, so it is closed under complex scalars; every
   matrix unit is a σ-unit times a τ-unit (`single_eq_uσ_mul_vτ`), and each of those is a short `Γ`-expression.
-* ★ `cliffMinusEquiv : Cl(0,5) ≃ₐ[ℝ] M₄(ℂ)` (12-16 review). Injectivity from dimensions: `finrank Cl(Q) = 32` for
-  any form on `ℝ⁵` (`finrank_clifford_five`, through `CliffordAlgebra.equivExterior` and the pin's
-  `Module.Basis.ExteriorAlgebra`, indexed by `Finset (Fin 5)`), and `finrank_ℝ M₄(ℂ) = 32`. The 12-15 note that the
-  pin had no dimension count was wrong: that grep searched for `finrank`, and the count comes from a basis
-  (`Mathlib/LinearAlgebra/ExteriorAlgebra/Basis.lean`).
+* `cliffMinusEquiv : Cl(0,5) ≃ₐ[ℝ] M₄(ℂ)`. Injectivity from dimensions: `finrank Cl(Q) = 32` for
+  any form on `ℝ⁵` (`finrank_clifford_five`, through `CliffordAlgebra.equivExterior` and Mathlib's
+  `Module.Basis.ExteriorAlgebra`, indexed by `Finset (Fin 5)`), and `finrank_ℝ M₄(ℂ) = 32`.
 * `cliffMinus_star`: a `*`-hom for Mathlib's Clifford `star` (reverse ∘ involute, `star (ι v) = −ι v`), matching
-  CCMu's `(Γ_A)* = κ Γ_A` at `κ = −1` (`slashMinus_conjTranspose`).
+  Chamseddine–Connes–Mukhanov's `(Γ_A)* = κ Γ_A` at `κ = −1` (`slashMinus_conjTranspose`).
 
 **`Cl(5,0) → C₊`, a quotient** (`cliffPlus`; generators square to `+1`): `diag(1, −1)`, `[[0, 1], [1, 0]]` and
 `[[0, q], [−q, 0]]` for `q = i, j, k`.
-* ★ `cliffPlus_surjective`: `M₂(ℍ)` is a quotient of `Cl(5,0)`, not an isomorphic copy (32 real dimensions against
-  16; `[cited]` the standard table gives `Cl(5,0) ≅ M₂(ℍ) ⊕ M₂(ℍ)`, not proved here).
+* `cliffPlus_surjective`: `M₂(ℍ)` is a quotient of `Cl(5,0)`, not an isomorphic copy (32 real dimensions against
+  16; the standard table gives `Cl(5,0) ≅ M₂(ℍ) ⊕ M₂(ℍ)`, not proved here).
 * `cliffPlus_volume`: the volume element `ω = e₀e₁e₂e₃e₄` maps to `−1`. So `cliffPlus` kills `1 + ω` and factors
-  through `Cl(5,0)/(1 + ω)`. (`[cited]`: `ω` is central with `ω² = 1`, since `n = 5` is odd; not proved here.)
-* `cliffPlus_reverse`: CCMu's adjoint at `κ = +1` is `(Γ_A)* = Γ_A` (`slashPlus_conjTranspose`), and the Clifford
-  involution it matches is **reversion**, not Mathlib's `star`. `[VW]` `cliffPlus_star_ne`: with `star` the
+  through `Cl(5,0)/(1 + ω)`. (`ω` is central with `ω² = 1`, since `n = 5` is odd; not proved here.)
+* `cliffPlus_reverse`: the adjoint at `κ = +1` is `(Γ_A)* = Γ_A` (`slashPlus_conjTranspose`), and the Clifford
+  involution it matches is **reversion**, not Mathlib's `star`. `cliffPlus_star_ne`: with `star` the
   generator `e₀` fails.
 -/
 
@@ -146,7 +143,7 @@ theorem I_one_eq : Complex.I • (1 : Cminus) =
   ext i j
   fin_cases i <;> fin_cases j <;> simp [slashMinus]
 
-/-- ★ **`Cl(0,5)` maps onto the algebra's `M₄(ℂ)`.** -/
+/-- **`Cl(0,5)` maps onto the algebra's `M₄(ℂ)`.** -/
 theorem cliffMinus_surjective : Function.Surjective cliffMinus := by
   set S := cliffMinus.range
   have hΓ : ∀ A, slashMinus A ∈ S := fun A => ⟨_, cliffMinus_ι A⟩
@@ -220,7 +217,7 @@ instance finiteDimensional_clifford_five (Q : QuadraticForm ℝ (Fin 5 → ℝ))
     FiniteDimensional ℝ (CliffordAlgebra Q) :=
   LinearEquiv.finiteDimensional (CliffordAlgebra.equivExterior Q).symm
 
-/-- `finrank_ℝ M₄(ℂ) = 32`. The `have` bridges the `Module ℝ ℂ` instance path (`RangeDimension.lean`, `[G]`). -/
+/-- `finrank_ℝ M₄(ℂ) = 32`. The `have` bridges the `Module ℝ ℂ` instance path (see `RangeDimension.lean`). -/
 theorem finrank_Cminus : Module.finrank ℝ Cminus = 32 := by
   have h : Module.finrank ℝ ℂ = 2 := Complex.finrank_real_complex
   rw [Module.finrank_matrix]
@@ -233,11 +230,11 @@ theorem cliffMinus_injective : Function.Injective cliffMinus := by
     ((finrank_clifford_five Qminus).trans finrank_Cminus.symm) (f := cliffMinus.toLinearMap)).mpr
     cliffMinus_surjective
 
-/-- ★ **`Cl(0,5) ≅ M₄(ℂ)`**, the algebra's `C₋`. -/
+/-- **`Cl(0,5) ≅ M₄(ℂ)`**, the algebra's `C₋`. -/
 noncomputable def cliffMinusEquiv : CliffordAlgebra Qminus ≃ₐ[ℝ] Cminus :=
   AlgEquiv.ofBijective cliffMinus ⟨cliffMinus_injective, cliffMinus_surjective⟩
 
-/-- CCMu's `(Γ_A)* = κ Γ_A` at `κ = −1`: the generators are skew-adjoint. -/
+/-- Chamseddine–Connes–Mukhanov's `(Γ_A)* = κ Γ_A` at `κ = −1`: the generators are skew-adjoint. -/
 theorem slashMinus_conjTranspose (A : Fin 5) : (slashMinus A)ᴴ = -slashMinus A := by
   fin_cases A <;> (ext i j; fin_cases i <;> fin_cases j <;> simp [slashMinus, Matrix.conjTranspose_apply])
 
@@ -317,7 +314,7 @@ theorem single_plus_eq :
       (simp [slashPlus, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply];
         try (ext <;> simp <;> norm_num)))
 
-/-- ★ **`M₂(ℍ)` is a quotient of `Cl(5,0)`.** -/
+/-- **`M₂(ℍ)` is a quotient of `Cl(5,0)`.** -/
 theorem cliffPlus_surjective : Function.Surjective cliffPlus := by
   set S := cliffPlus.range
   have hΓ : ∀ A, slashPlus A ∈ S := fun A => ⟨_, cliffPlus_ι A⟩
@@ -370,13 +367,14 @@ theorem cliffPlus_volume :
 
 /-! ## §3  The adjoint at `κ = +1` is reversion -/
 
-/-- CCMu's `(Γ_A)* = κ Γ_A` at `κ = +1`: the generators are self-adjoint (quaternionic conjugate transpose). -/
+/-- Chamseddine–Connes–Mukhanov's `(Γ_A)* = κ Γ_A` at `κ = +1`: the generators are self-adjoint (quaternionic
+conjugate transpose). -/
 theorem slashPlus_conjTranspose (A : Fin 5) : (slashPlus A)ᴴ = slashPlus A := by
   fin_cases A <;> (refine Matrix.ext fun i j => ?_; fin_cases i <;> fin_cases j <;>
     (simp [slashPlus, qtI, qtJ, qtK, Matrix.conjTranspose_apply]; try (ext <;> simp)))
 
 /-- A real multiple of a self-adjoint `M₂(ℍ)` matrix is self-adjoint. Entrywise, because `StarModule ℝ ℍ` does not
-synthesize under this stack's `Module ℝ _` instance path (`RangeDimension.lean`, `[G]`). -/
+synthesize under this stack's `Module ℝ _` instance path (see `RangeDimension.lean`). -/
 theorem conjTranspose_real_smul_of_self (r : ℝ) {M : Cplus} (h : Mᴴ = M) : (r • M)ᴴ = r • M := by
   refine Matrix.ext fun i j => ?_
   have := congrFun (congrFun h i) j
@@ -401,7 +399,7 @@ theorem cliffPlus_reverse (x : CliffordAlgebra Qplus) :
   | mul a b ha hb => rw [CliffordAlgebra.reverse.map_mul, map_mul, map_mul, ha, hb, Matrix.conjTranspose_mul]
   | add a b ha hb => rw [map_add, map_add, map_add, ha, hb, Matrix.conjTranspose_add]
 
-/-- `[VW]` Mathlib's Clifford `star` is **not** CCMu's adjoint at `κ = +1`: it fails on `e₀`. -/
+/-- Mathlib's Clifford `star` is **not** the adjoint at `κ = +1`: it fails on `e₀`. -/
 theorem cliffPlus_star_ne :
     cliffPlus (star (CliffordAlgebra.ι Qplus (Pi.single 0 1))) ≠
       (cliffPlus (CliffordAlgebra.ι Qplus (Pi.single 0 1)))ᴴ := by

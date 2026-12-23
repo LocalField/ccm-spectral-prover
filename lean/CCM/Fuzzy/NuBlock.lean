@@ -3,8 +3,6 @@ import CCM.Fuzzy.RealForm
 /-!
 # The `ν_R` blocks of the real-form gauge field and the commutant zero modes of `D_∇`
 
-Prereg `real_form_scan.md` §13 (mechanism SUPPORTED on the scan, §13.5). This file proves the algebraic half.
-
 * §1 `piF_col`, `piFo_col`: `ν_R` (unit 8 = copy 1, (↑R, lepton)) and `ν̄_R` (unit 18 = copy 2, (lepton, ↑R)) are
   eigenvectors of every `π_F(a)` and every `π_F°(b)`, with eigenvalue the ℂ-component (`a.1`, `b.1`).
 * §2 `physMap_psi_mulVec_nu`: on `M_N ⊗ e_ν` the real-form gauge field `∇ = ψ(M) + Jψ(M)J⁻¹` (`physMap`) acts as
@@ -15,7 +13,7 @@ Prereg `real_form_scan.md` §13 (mechanism SUPPORTED on the scan, §13.5). This 
   `eight_le_finrank_ker` (`N ≥ 1`, anti-Hermitian `a_μ`: `Y = 1` gives the 8 structural zeros) and
   `eight_mul_le_finrank_ker` (jointly diagonalisable `a_μ`: `≥ 8N`, i.e. `8(N − 1)` beyond the structural 8).
 
-What is NOT here: the near-zero (approximate-commutant) version, and why the `a_μ` commute at strong coupling.
+Not here: the near-zero (approximate-commutant) version, and when the `a_μ` commute.
 -/
 
 open Matrix Compatibility.NCG Module
@@ -68,7 +66,7 @@ private theorem ccoef_smul_cu (c : ℂ) (k f : Fin 32) : ccoef f (c • cu k) = 
   · simp [h]
   · simp [h, Ne.symm h]
 
-/-- ★ **The column of `π_F(a)` at `ν` is `a.1 · e_ν`.** -/
+/-- **The column of `π_F(a)` at `ν` is `a.1 · e_ν`.** -/
 theorem piF_col (a : AFinite) {k : Fin 32} (hk : IsNu k) (f : Fin 32) :
     piF a f k = if f = k then a.1 else 0 := by
   show ccoef f (bimodLCCM a (cu k)) = _
@@ -76,7 +74,7 @@ theorem piF_col (a : AFinite) {k : Fin 32} (hk : IsNu k) (f : Fin 32) :
   · rw [bimodL_cu_8, ccoef_smul_cu]
   · rw [bimodL_cu_18, ccoef_smul_cu]
 
-/-- ★ **The column of `π_F°(b)` at `ν` is `b.1 · e_ν`.** -/
+/-- **The column of `π_F°(b)` at `ν` is `b.1 · e_ν`.** -/
 theorem piFo_col (b : AFinite) {k : Fin 32} (hk : IsNu k) (f : Fin 32) :
     piFo b f k = if f = k then b.1 else 0 := by
   show ccoef f (bimodRCCM b (cu k)) = _
@@ -90,7 +88,7 @@ theorem piFo_col (b : AFinite) {k : Fin 32} (hk : IsNu k) (f : Fin 32) :
 def nuVec (k : Fin 32) (Y : Matrix (Fin N) (Fin N) ℂ) : (Fin N × Fin N) × Fin 32 → ℂ :=
   fun x => if x.2 = k then Y x.1.1 x.1.2 else 0
 
-/-- ★★ **On `M_N ⊗ e_ν`, `∇ = ψ(M) + Jψ(M)J⁻¹` acts as `Y ↦ aY + Yaᴴ`, `a = M.map Prod.fst`.** -/
+/-- **On `M_N ⊗ e_ν`, `∇ = ψ(M) + Jψ(M)J⁻¹` acts as `Y ↦ aY + Yaᴴ`, `a = M.map Prod.fst`.** -/
 theorem physMap_psi_mulVec_nu (M : Matrix (Fin N) (Fin N) AFinite) {k : Fin 32} (hk : IsNu k)
     (Y : Matrix (Fin N) (Fin N) ℂ) :
     physMap N (psi N M) *ᵥ nuVec k Y = nuVec k (M.map Prod.fst * Y + Y * (M.map Prod.fst)ᴴ) := by
@@ -132,7 +130,7 @@ theorem kron_mulVec_fiber {κ : Type*} [Fintype κ] (G : Matrix (Fin 4) (Fin 4) 
   obtain ⟨α, p⟩ := x
   simp only [mulVec, dotProduct, kroneckerMap_apply, Fintype.sum_prod_type, Finset.mul_sum, mul_assoc]
 
-/-- ★★ **Commutant zero modes.** If each `Z α` solves `a_μY + Ya_μᴴ = 0` for all `μ`, then
+/-- **Commutant zero modes.** If each `Z α` solves `a_μY + Ya_μᴴ = 0` for all `μ`, then
 `Σ_α e_α ⊗ vec(Z α) ⊗ e_ν` is in the kernel of `D_∇ = Σ γ^μ ⊗ ∇_μ`. -/
 theorem cliffD_nu_mulVec (M : Fin 4 → Matrix (Fin N) (Fin N) AFinite) {k : Fin 32} (hk : IsNu k)
     (Z : Fin 4 → Matrix (Fin N) (Fin N) ℂ) (hZ : ∀ α, Z α ∈ nuComm (fun μ => (M μ).map Prod.fst)) :
@@ -186,7 +184,7 @@ theorem nuEmbed_injective (A : Fin 4 → Matrix (Fin N) (Fin N) ℂ) : Function.
     if_true, Pi.zero_apply] at h
   simpa using h
 
-/-- ★★ **`dim ker D_∇ ≥ 8 · dim C(a)`**, `a_μ = (M μ).map Prod.fst` (2 neutrino units × 4 spinor components). -/
+/-- **`dim ker D_∇ ≥ 8 · dim C(a)`**, `a_μ = (M μ).map Prod.fst` (2 neutrino units × 4 spinor components). -/
 theorem finrank_ker_ge (M : Fin 4 → Matrix (Fin N) (Fin N) AFinite) :
     8 * finrank ℂ (nuComm (fun μ => (M μ).map Prod.fst)) ≤
       finrank ℂ (LinearMap.ker (toLin' (cliffD (fun μ => physMap N (psi N (M μ))) 0))) := by
@@ -204,7 +202,7 @@ theorem finrank_ker_ge (M : Fin 4 → Matrix (Fin N) (Fin N) AFinite) :
   simp only [Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hinj
   omega
 
-/-- ★ **The 8 structural zeros.** For anti-Hermitian `a_μ` and `N ≥ 1`, `Y = 1` solves every condition. -/
+/-- **The 8 structural zeros.** For anti-Hermitian `a_μ` and `N ≥ 1`, `Y = 1` solves every condition. -/
 theorem eight_le_finrank_ker (M : Fin 4 → Matrix (Fin N) (Fin N) AFinite) (hN : 0 < N)
     (ha : ∀ μ, ((M μ).map Prod.fst)ᴴ = -(M μ).map Prod.fst) :
     8 ≤ finrank ℂ (LinearMap.ker (toLin' (cliffD (fun μ => physMap N (psi N (M μ))) 0))) := by
@@ -219,7 +217,7 @@ theorem eight_le_finrank_ker (M : Fin 4 → Matrix (Fin N) (Fin N) AFinite) (hN 
   have := finrank_ker_ge M
   omega
 
-/-- ★★ **The `8N` count.** If the `a_μ` are anti-Hermitian and jointly diagonalisable, `a_μ = U·diag(d_μ)·U⁻¹`,
+/-- **The `8N` count.** If the `a_μ` are anti-Hermitian and jointly diagonalisable, `a_μ = U·diag(d_μ)·U⁻¹`,
 then `dim ker D_∇ ≥ 8N`: the 8 structural zeros plus `8(N − 1)` commutant zero modes. -/
 theorem eight_mul_le_finrank_ker (M : Fin 4 → Matrix (Fin N) (Fin N) AFinite)
     (ha : ∀ μ, ((M μ).map Prod.fst)ᴴ = -(M μ).map Prod.fst) {U : Matrix (Fin N) (Fin N) ℂ} (hU : IsUnit U.det)

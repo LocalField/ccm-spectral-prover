@@ -1,23 +1,12 @@
 import CCM.FiniteDim.Gibbs
 
-/-! # ModularFlow — the modular flow `σ_t = ρ^{it}·(·)·ρ^{−it}` on `Mₙ(ℂ)` (Layer T, session T1b)
+/-! # ModularFlow — the modular flow `σ_t = ρ^{it}·(·)·ρ^{−it}` on `Mₙ(ℂ)`
 
-Design: `FiniteDim_TomitaUmegaki_Map.md` §1 T1; `Prover_Job_Board` queue item 1's own text
-("the first *actual* KMS instance in-tree: `σ_t = ρ^{it}·(·)·ρ^{−it}` on `Mₙ(ℂ)`").
+`Gibbs.lean` builds only the analytic *endpoint* `modularConj ρ a = ρ a ρ⁻¹`. This file constructs
+the flow `σ` and proves that its value at `−i` is `modularConj` (`modularFlow_neg_I`).
 
-**The gap this closes, stated precisely.** `Gibbs.lean` builds only the analytic *endpoint*
-`modularConj ρ a = ρ a ρ⁻¹` and says so (`:26`, "deliberately not here: the flow
-`σ_t = ρ^{it}·(·)·ρ^{−it}`"). `KMSDock.lean` then asserts in prose that `modularConj` "is the
-modular endpoint `σ_{−i}` of the state" — a claim with **no referent**, because no `σ` existed.
-`CondensedKMS`'s `isKMS` is a `Prop` stub for the same reason, and `KMSWindow` calls its twist
-*declared*. This file constructs `σ` and proves the identification, turning that docstring into
-`modularFlow_neg_I` — a theorem.
-
-**Construction, and why it dodges the flagged obstacle.** `Gibbs.lean:26` also parks
-`Matrix.PosDef.rpow` as "unconfirmed upstream", and it is genuinely absent at the pin (grepped:
-the only `rpow` in the matrix files is scalar, in `Analysis/Matrix/Normed.lean`). It is not
-needed. `ρ^{iz}` is built the same way `Matrix.IsHermitian.cfc` itself is — conjugating a diagonal
-by `hρ.eigenvectorUnitary` — with a **ℂ-valued** function of the eigenvalues rather than a
+**Construction.** `ρ^{iz}` is built the same way `Matrix.IsHermitian.cfc` itself is — conjugating a
+diagonal by `hρ.eigenvectorUnitary` — with a **ℂ-valued** function of the eigenvalues rather than a
 ℝ-valued one, which is the only reason the `cfc` wrapper (typed `ℝ → ℝ`) cannot express it:
 
   `ρ^{iz} := conjStarAlgAut U (diagonal (fun i ↦ exp (z·i·log λᵢ)))`.
@@ -30,11 +19,8 @@ locus, and `σ_{−i} = modularConj` is a corollary rather than a definition.
 `conjStarAlgAut U` being a `StarAlgEquiv` supplies the group law, `σ_0 = id`, and the unitarity
 transport by `map_mul`/`map_one`/`map_star` — no matrix computation survives into those proofs.
 
-`[G]` **Liveness (§4).** A flow that is the identity would satisfy every theorem here vacuously,
-and that is not a hypothetical: by §8's η-dial identity, `H = 0` ⟹ tracial Gibbs state ⟹
-`σ ≡ id` ⟹ β invisible. `modularConj_ne_id` exhibits a state and an observable the flow actually
-moves, on the `PhaseTransition.lean` "anti-dead-BRST" pattern. Without it this file is
-`order_zero_general` with a modular vocabulary.
+**Non-triviality (§4).** The identity flow (the case `ρ = 1`, or `H = 0`) would satisfy every
+theorem here. `modularConj_ne_id` exhibits a state and an observable the flow actually moves.
 -/
 
 namespace Compatibility.FiniteDim
@@ -162,11 +148,8 @@ theorem modularFlow_mul {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (z : ℂ) (a b :
     by noncomm_ring, modularPow_neg_mul, Matrix.mul_one]
   noncomm_ring
 
-/-- **THE IDENTIFICATION: `σ_{−i} = modularConj`.**
-
-`KMSDock.lean`'s docstring asserts that `modularConj (gibbs hH β)` "is the modular endpoint
-`σ_{−i}` of the state"; `Gibbs.lean`'s §T1 calls `modularConj` "the modular flow's analytic
-endpoint". Both were prose about a `σ` that did not exist. This is that sentence, proved. -/
+/-- **The identification: `σ_{−i} = modularConj`.** The modular endpoint of `Gibbs.lean` is the value
+at `−i` of the constructed flow. -/
 theorem modularFlow_neg_I {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (a : Matrix n n ℂ) :
     modularFlow hρ (-Complex.I) a = modularConj ρ a := by
   have hinv : modularPow hρ (-(-Complex.I)) = ρ⁻¹ := by
@@ -177,8 +160,8 @@ theorem modularFlow_neg_I {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (a : Matrix n 
 
 /-! ## 3. The Gibbs state is KMS for the constructed flow
 
-`trace_kms` (T2) is already proved against `modularConj`. With §2's identification it becomes a
-statement about `σ`, which is what "the twist is *constructed*, not declared" means. -/
+`trace_kms` is proved against `modularConj`. With §2's identification it becomes a
+statement about `σ`. -/
 
 /-- **The KMS identity at the constructed flow**: `φ(ab) = φ(b·σ_{−i}(a))` for `φ = Tr(ρ ·)`. -/
 theorem trace_kms_modularFlow {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (a b : Matrix n n ℂ) :
@@ -186,20 +169,17 @@ theorem trace_kms_modularFlow {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (a b : Mat
   rw [modularFlow_neg_I hρ a]
   exact trace_kms (Matrix.isUnit_iff_isUnit_det _ |>.mp hρ.isUnit) a b
 
-/-- The Gibbs state is KMS for **its own** constructed modular flow. This is the finite-dimensional
-instance queue item 1 asked for: a genuine `σ_t`, and a state that is KMS with respect to it. -/
+/-- The Gibbs state is KMS for **its own** constructed modular flow. -/
 theorem gibbs_trace_kms_modularFlow [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) (β : ℝ)
     (a b : Matrix n n ℂ) :
     stateOf (gibbs hH β) (a * b)
       = stateOf (gibbs hH β) (b * modularFlow (gibbs_posDef hH β) (-Complex.I) a) :=
   trace_kms_modularFlow (gibbs_posDef hH β) a b
 
-/-! ## 4. Liveness `[G]` — the flow is not the identity
+/-! ## 4. The flow is not the identity
 
-Everything above is satisfied by `σ ≡ id` (take `ρ = 1`). That degenerate case is *live* here, not
-hypothetical: §8's η-dial identity says a genuinely unitary recurrence forces `H = 0`, hence a
-tracial Gibbs state, hence `σ ≡ id` and an invisible `β`. So the discriminating witness is
-required, on the `PhaseTransition.lean` anti-dead-BRST pattern. -/
+Everything above is satisfied by `σ ≡ id` (take `ρ = 1`). That case does occur: `H = 0` gives the
+tracial Gibbs state, hence `σ ≡ id`. So a witness that the flow moves something is needed. -/
 
 /-- A positive definite `2×2` state with distinct eigenvalues. -/
 theorem posDef_diag_one_two : (diagonal ![(1 : ℂ), 2]).PosDef := by
@@ -219,7 +199,7 @@ theorem commute_of_modularConj_eq_self {ρ a : Matrix n n ℂ} (hρ : ρ.PosDef)
 
 /-- **The modular flow genuinely moves an observable.** With `ρ = diag(1,2)` and `a = e₀₁`,
 `ρa` and `aρ` differ at entry `(0,1)` (`1` versus `2`), so `a` is not fixed. Hence `σ` is not the
-identity flow and every theorem above has discriminating content. -/
+identity flow. -/
 theorem modularConj_ne_id :
     modularConj (diagonal ![(1 : ℂ), 2]) !![0, 1; 0, 0] ≠ !![(0 : ℂ), 1; 0, 0] := by
   intro h
@@ -238,22 +218,17 @@ theorem modularFlow_ne_id :
 
 `matLog_gibbs` says `log ρ_β = −β·H − (log Z)·1`, so `ρ_β^{it} = exp(−i(βt)H)` up to a scalar
 phase that cancels under conjugation: **the modular flow of the Gibbs state and the Hamiltonian
-evolution are the same flow, with the clock rescaled by β.** That gives β a referent neither
-`KMSBridge.invTemp τ = τ.im` nor `Training_Dynamics_Spec`'s `β ∝ B/η` supplies — β is the *step
-size* of the recurrence, which is the form an implementation actually exposes.
+evolution are the same flow, with the clock rescaled by β.**
 
-The construction below stays inside `H`'s eigenbasis throughout. `gibbs` is a `cfc` **of `H`**
-(`Gibbs.lean:55`), so `e^{−iwH}` and the Gibbs state are built from the *same* `eigenvectorUnitary`
-and no two-eigenbasis transport is needed — the cost that made `trace_cfc_mul_cfc` the expensive
-part of S3 simply does not arise here.
+The construction below stays inside `H`'s eigenbasis throughout. `gibbs` is a `cfc` **of `H`**, so `e^{−iwH}` and the
+Gibbs state are built from the *same* `eigenvectorUnitary`
+and no two-eigenbasis transport is needed.
 
-`[D]` **Scope, stated rather than blurred.** What is proved is the identity at the *analytic
+**Scope.** What is proved is the identity at the *analytic
 endpoint*, which is where the KMS content sits. The all-real-times statement
 `modularFlow ρ_β t = hamFlow hH (βt)` additionally needs `modularPow (gibbs …)` — defined through
-`gibbs`'s own `eigenvectorUnitary` — transported into `H`'s, i.e. exactly the eigenbasis-choice
-lemma this section is built to dodge. Endpoint first; the all-times version is a separate step.
-**Done 2026-10-15** in `ModularFlowAllTimes.lean` (`modularFlow_gibbs_eq_hamFlow_all`), with no eigenbasis
-lemma: a spectral function is a Lagrange polynomial in the matrix, hence basis-free. -/
+`gibbs`'s own `eigenvectorUnitary` — transported into `H`'s, and is not
+proved here. -/
 
 /-- The Hamiltonian spectral phase `μ ↦ exp(−i·w·μ)`. -/
 noncomputable def hamPhase (mu : ℝ) (w : ℂ) : ℂ :=
@@ -315,7 +290,7 @@ noncomputable def hamFlow {H : Matrix n n ℂ} (hH : H.IsHermitian) (w : ℂ)
     (a : Matrix n n ℂ) : Matrix n n ℂ :=
   hamPow hH w * a * hamPow hH (-w)
 
-/-- **β IS THE RATE.** One unit of *modular* time for the Gibbs state at inverse temperature `β`
+/-- **β is the rate.** One unit of *modular* time for the Gibbs state at inverse temperature `β`
 is `β` units of *Hamiltonian* time:
 
   `σ^{ρ_β}_{−i} = σ^{H}_{−iβ}`.
@@ -340,10 +315,9 @@ theorem modularFlow_gibbs_eq_hamFlow [Nonempty n] {H : Matrix n n ℂ} (hH : H.I
 /-- **The textbook KMS condition, at inverse temperature β, for the Hamiltonian dynamics**:
 `φ(ab) = φ(b · σ^H_{−iβ}(a))` for `φ = Tr(ρ_β ·)`.
 
-This is the statement queue item 1 was actually after. `gibbs_trace_kms_modularFlow` says the
+`gibbs_trace_kms_modularFlow` says the
 Gibbs state is KMS for *its own* modular flow — true, but the flow was indexed by the state. Here
-the flow is indexed by `H` alone and **β appears only as the imaginary time**, which is where the
-physics puts it and where an implementation would read it off. -/
+the flow is indexed by `H` alone and **β appears only as the imaginary time**. -/
 theorem gibbs_kms_hamFlow [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) (β : ℝ)
     (a b : Matrix n n ℂ) :
     stateOf (gibbs hH β) (a * b)

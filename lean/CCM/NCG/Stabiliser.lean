@@ -3,16 +3,16 @@ import CCM.NCG.Moduli
 /-!
 # The stabiliser of a generic `D(Y)`, one generation
 
-**Prediction (written before this file).** For generic `Y` (all five couplings nonzero), the node phases fixing `D(Y)`
+For generic `Y` (all five couplings nonzero), the node phases fixing `D(Y)`
 are exactly `(s, w, s, s, w, w)` with `s = ±1` and `|w| = 1`: a `U(1)` on the quark nodes times `ℤ/2` on the lepton nodes.
 More strongly, *any* symmetry of the triple fixing `D(Y)` acts on every lepton line by one sign (`ν̄_R` included) and on
 the quark lines by one phase. The sign is forced because `J` pairs `ν_R` with `ν̄_R` and the Majorana edge joins them, so
 the `ν_R` scalar equals its own conjugate. Vacuity witness: with `Y_R = 0` the lepton phase `i` fixes `D(Y)`.
 
 * `rotY_eq_self_iff`: the stabiliser inside the node phases.
-* ★ `stabiliser_lines`: every symmetry `U` (`IsTripleSym`) with `U D(Y) = D(Y) U` acts by a sign `s = ±1` on the lepton
+* `stabiliser_lines`: every symmetry `U` (`IsTripleSym`) with `U D(Y) = D(Y) U` acts by a sign `s = ±1` on the lepton
   lines `ν_R, e_R, ν_L, e_L, ν̄_R` and by one unit phase `w` on the quark lines `u_R, d_R, u_L, d_L` (colour 1).
-* `stab_needs_majorana` `[VW]`: without the Majorana term, lepton number survives (phase `i`).
+* `stab_needs_majorana`: without the Majorana term, lepton number survives (phase `i`).
 
 That every symmetry is a node phase, so that the symmetry group is exactly the 6-torus, is proved in
 `SymmetryTorus.lean` (`isTripleSym_iff`, `tripleSymEquiv`; the full stabiliser as a group, `tripleStabEquiv`).
@@ -35,7 +35,7 @@ theorem eq_of_mul_star_eq_one {a b : ℂ} (hb : star b * b = 1) (h : a * star b 
 theorem coeff_eq_one {c z : ℂ} (hz : z ≠ 0) (h : c * z = z) : c = 1 :=
   mul_right_cancel₀ hz (h.trans (one_mul z).symm)
 
-/-- ★ **The stabiliser among node phases**: for generic `Y`, `rot u Y = Y` iff the lepton nodes share a sign and the
+/-- **The stabiliser among node phases**: for generic `Y`, `rot u Y = Y` iff the lepton nodes share a sign and the
 quark nodes share a phase. -/
 theorem rotY_eq_self_iff {u : Fin 6 → ℂ} (hu : IsUnitPhase u) {Y : Yukawa} (hY : IsGeneric Y) :
     rotY u Y = Y ↔ (u 2 = 1 ∨ u 2 = -1) ∧ u 0 = u 2 ∧ u 3 = u 2 ∧ u 4 = u 1 ∧ u 5 = u 1 := by
@@ -91,7 +91,7 @@ theorem eq_one_or_neg_one_of_self_conj {c : ℂ} (h : star c = c) (hn : ‖c‖ 
   · left; rw [← hre, h1]; simp
   · right; rw [← hre, h1]; simp
 
-/-- ★ **The stabiliser of a generic `D(Y)`, on the node lines.** -/
+/-- **The stabiliser of a generic `D(Y)`, on the node lines.** -/
 theorem stabiliser_lines {U : HFGen →ₗ[ℝ] HFGen} (hU : IsTripleSym U) {Y : Yukawa} (hY : IsGeneric Y)
     (h : U * diracY Y = diracY Y * U) :
     ∃ s w : ℂ, (s = 1 ∨ s = -1) ∧ ‖w‖ = 1 ∧
@@ -178,7 +178,7 @@ theorem stabiliser_lines {U : HFGen →ₗ[ℝ] HFGen} (hU : IsTripleSym U) {Y :
 /-- The lepton phase `i`. -/
 noncomputable def leptonI : Fin 6 → ℂ := ![Complex.I, 1, Complex.I, Complex.I, 1, 1]
 
-/-- `[VW]` With `Y_R = 0` the lepton phase `i` (not `±1`) fixes `D(Y)`, so the sign in `stabiliser_lines` comes from
+/-- With `Y_R = 0` the lepton phase `i` (not `±1`) fixes `D(Y)`, so the sign in `stabiliser_lines` comes from
 the Majorana term. -/
 theorem stab_needs_majorana (nu e u d : ℂ) :
     IsUnitPhase leptonI ∧ rotY leptonI ⟨nu, e, u, d, 0⟩ = ⟨nu, e, u, d, 0⟩ ∧ leptonI 2 ≠ 1 ∧ leptonI 2 ≠ -1 := by

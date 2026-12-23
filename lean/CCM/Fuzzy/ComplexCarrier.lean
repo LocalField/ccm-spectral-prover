@@ -1,10 +1,10 @@
 import CCM.Fuzzy.RealForm
 
 /-!
-# The complex model's gauge carrier `u(N) ⊕ u(N) ⊕ u(2N) ⊕ u(3N)` (CLAIMS: carrier, measured → proved)
+# The complex model's gauge carrier `u(N) ⊕ u(N) ⊕ u(2N) ⊕ u(3N)`
 
-The complex model `M_N(ℂ) ⊗ A_F` has gauge carrier `fiberAlg N = span_ℂ {L(m) ⊗ π_F(a)}` (`Gauge.lean`). Its
-anti-Hermitian part was measured at real dimension 15 (N = 1) and 60 (N = 2). This file proves `15N²` for every N.
+The complex model `M_N(ℂ) ⊗ A_F` has gauge carrier `fiberAlg N = span_ℂ {L(m) ⊗ π_F(a)}` (`Gauge.lean`). This
+file proves that its anti-Hermitian part has real dimension `15N²` for every N.
 
 * §1 `piF_apply'`: `π_F(a)` is `X ⊗ 1` on each copy (`X = π_weak(a)` on copy 0, `π_colour(a)` on copy 1).
   `finrank_piFSpan`: the complex span of `π_F(A_F)` has dimension 15. Over ℂ the scalar `λ` and its conjugate `λ̄`
@@ -12,7 +12,7 @@ anti-Hermitian part was measured at real dimension 15 (N = 1) and 60 (N = 2). Th
 * §2 `finrank_fiberAlg`: `fiberAlg N ≅ M_N(span_ℂ π_F(A_F))`, so `dim_ℂ = 15N²`.
 * §3 `finrank_skew_of_star_closed`: for a star-closed complex space of matrices, the anti-Hermitian part has real
   dimension equal to the complex dimension (the Hermitian part is `i` times it).
-  ★ `finrank_skewFiber`: the anti-Hermitian part of `fiberAlg N` has real dimension `15N²`.
+  `finrank_skewFiber`: the anti-Hermitian part of `fiberAlg N` has real dimension `15N²`.
 -/
 
 open Matrix Compatibility.NCG Module
@@ -212,7 +212,7 @@ theorem piFSpan_eq_range : piFSpan = LinearMap.range (blkL ∘ₗ pairL) := by
       | apply Submodule.sub_mem
       | apply Submodule.smul_mem
 
-/-- ★ **The complex span of `π_F(A_F)` has dimension 15** (`ℂ ⊕ ℂ ⊕ M₂(ℂ) ⊕ M₃(ℂ)`). -/
+/-- **The complex span of `π_F(A_F)` has dimension 15** (`ℂ ⊕ ℂ ⊕ M₂(ℂ) ⊕ M₃(ℂ)`). -/
 theorem finrank_piFSpan : finrank ℂ piFSpan = 15 := by
   have hinj : Function.Injective (blkL ∘ₗ pairL) := by
     rw [LinearMap.coe_comp]; exact blkL_injective.comp pairL_injective
@@ -280,7 +280,7 @@ theorem fiberAlg_eq_range : fiberAlg N = LinearMap.range (psiW N) := by
     rw [hsum]
     exact Submodule.sum_mem _ fun i _ => Submodule.sum_mem _ fun j _ => kron_mem_fiberAlg _ (M i j).2
 
-/-- ★ **`dim_ℂ fiberAlg N = 15 N²`.** -/
+/-- **`dim_ℂ fiberAlg N = 15 N²`.** -/
 theorem finrank_fiberAlg (N : ℕ) : finrank ℂ (fiberAlg N) = 15 * N * N := by
   rw [fiberAlg_eq_range, LinearMap.finrank_range_of_inj psiW_injective]
   show finrank ℂ (Fin N → Fin N → piFSpan) = _
@@ -353,7 +353,7 @@ theorem finrank_skew_of_star_closed {ι : Type*} [Fintype ι] [DecidableEq ι] (
     push_cast
     ring
   haveI : Module.Finite ℂ (Matrix ι ι ℂ) := inferInstanceAs (Module.Finite ℂ (ι → ι → ℂ))
-  -- `Module ℝ ℂ` is shadowed by the Lie-algebra path in this import context (`RangeDimension.lean`, [G])
+  -- `Module ℝ ℂ` is shadowed by the Lie-algebra path in this import context (see `RangeDimension.lean`)
   haveI : Module.Finite ℝ ℂ := Complex.instFiniteDimensionalReal
   haveI : Module.Finite ℝ (Matrix ι ι ℂ) := Module.Finite.trans ℂ (Matrix ι ι ℂ)
   have e := (LinearEquiv.ofBijective g ⟨hinj, hsurj⟩).finrank_eq
@@ -368,8 +368,8 @@ noncomputable def skewFiber (N : ℕ) :
     Submodule ℝ (Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ) :=
   (fiberAlg N).restrictScalars ℝ ⊓ skewSub _
 
-/-- ★★ **The complex model's anti-Hermitian gauge carrier has real dimension `15N²`**
-(`u(N) ⊕ u(N) ⊕ u(2N) ⊕ u(3N)`; measured 15 at N = 1 and 60 at N = 2). -/
+/-- **The complex model's anti-Hermitian gauge carrier has real dimension `15N²`**
+(`u(N) ⊕ u(N) ⊕ u(2N) ⊕ u(3N)`). -/
 theorem finrank_skewFiber (N : ℕ) : finrank ℝ (skewFiber N) = 15 * N * N := by
   rw [skewFiber, finrank_skew_of_star_closed _ (fun x hx => fiberAlg_star hx), finrank_fiberAlg]
 
@@ -477,8 +477,8 @@ theorem skewFiberU_eq : skewFiberU N = (fiberAlgU N).restrictScalars ℝ ⊓ ske
     LinearMap.mem_ker, trFC_apply]
   tauto
 
-/-- ★★ **The unimodular cut in the complex model**: the anti-Hermitian carrier with `Tr_{H_F} A = 0` has real
-dimension `14N²`, a cut of `N²` (measured 14 at N = 1 and 56 at N = 2). -/
+/-- **The unimodular cut in the complex model**: the anti-Hermitian carrier with `Tr_{H_F} A = 0` has real
+dimension `14N²`: the condition removes `N²`. -/
 theorem finrank_skewFiberU (N : ℕ) : finrank ℝ (skewFiberU N) = 14 * N * N := by
   rw [skewFiberU_eq, finrank_skew_of_star_closed _ (fun x hx => fiberAlgU_star hx), finrank_fiberAlgU]
 

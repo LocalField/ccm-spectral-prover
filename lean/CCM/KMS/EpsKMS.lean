@@ -4,11 +4,8 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # ε-KMS on a finite window
 
-Split out of `Compatibility/HarmonicMaass/KMSWindow.lean` (agent-workspace, Goedel-Prover
-`51fe846`). Only the predicate and its three generic lemmas are carried. The `Cert` bundle that
-ties it to the mock-modular `FiniteSpectral.Witness` and the Hecke window stays behind: the CCM
-triple does not use it. The namespace is inherited unchanged so declaration names (and the
-Python correspondence tests that cite them) still match; see `PROVENANCE.md`.
+The predicate `IsEpsKMSOn` and three generic lemmas. The namespace `Compatibility.HarmonicMaass.KMSWindow` comes from
+earlier work; see `PROVENANCE.md`.
 -/
 
 namespace Compatibility.HarmonicMaass.KMSWindow

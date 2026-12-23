@@ -3,12 +3,10 @@ import CCM.NCG.OrderOneCCM
 /-!
 # The CCM Dirac family `D(Y)`, `Y ∈ ℂ⁵ ≅ ℝ¹⁰`
 
-Harness step 0 (`harness/README.md`). Until now only one point of the admissible space, `diracCCM`
-(`Y_e = Y_R = 1`), was a Lean object, and the space itself lived in
-`computations/ncg_ccm_dirac_space.py`. This file defines the whole family `diracY Y` and proves the
+This file defines the whole family `diracY Y` and proves the
 CCM condition set for every `Y`.
 
-**Coordinates** (match the authority's basis `A[0..7]`, `B[0..1]`):
+**Coordinates** (match the basis `A[0..7]`, `B[0..1]` of `computations/ncg_ccm_dirac_space.py`):
 `Y = (ν, e, u, d, R)`, one complex coupling each. Rows of a block are `↑L, ↓L, ↑R, ↓R`; columns are
 `lepton, colour 1–3`.
 * `ν`: `ν_L ↔ ν_R` (rows 0 ↔ 2, lepton column), `e`: `e_L ↔ e_R` (rows 1 ↔ 3, lepton column);
@@ -22,14 +20,8 @@ Each copy-1 term `x ↦ c M x N` determines its copy-2 partner `y ↦ c̄ Nᴴ y
 `diracY_diracCCM`: at `Y = (0, 1, 0, 0, 1)` this is `diracCCM`, verbatim.
 
 **Main result** `isCCMDirac_diracY`: every `diracY Y` satisfies the full CCM condition set `IsCCMDirac`
-(the six conditions the authority checks). Self-adjointness, `ℂ`-linearity and `[D, π(ℂ_F)] = 0` had no
-Lean statement before, not even for `diracCCM` (`isCCMDirac_diracCCM` now covers it).
-
-**What is proved and what is computed.** Proved: family ⊆ condition set. `[computed]` The other
-inclusion: the authority finds the condition set exactly 10-dimensional, and the 10 generators of this
-family span the model's stored basis (`admissible_basis_ccm.npz`; ranks 10, 10, combined 10). The
-characterisation "every admissible `D` is some `diracY Y`" is therefore an exact computation, not yet a
-Lean theorem.
+(the six conditions that `ncg_ccm_dirac_space.py` checks). The converse, that every operator satisfying the
+conditions is some `diracY Y`, is `isCCMDirac_iff` in `Classification/Main.lean`.
 -/
 
 namespace Compatibility.NCG
@@ -101,7 +93,7 @@ theorem diracY_apply (Y : Yukawa) (p : HFGen) : diracY Y p =
         star Y.d • (ePc * p.2 * e31) + Y.d • (ePc * p.2 * e13))) := by
   simp [diracY, yukS, yukSbar, majT, majTadj, mk4_apply]
 
-/-- **Consistency with the existing point**: `D(0, 1, 0, 0, 1) = diracCCM`. -/
+/-- **Consistency with `CCMDirac.lean`**: `D(0, 1, 0, 0, 1) = diracCCM`. -/
 theorem diracY_diracCCM : diracY ⟨0, 1, 0, 0, 1⟩ = diracCCM := by
   refine LinearMap.ext fun p => ?_
   rw [diracY_apply, diracCCM_apply]
@@ -134,7 +126,7 @@ theorem isCLinearGen_diracY (Y : Yukawa) : IsCLinearGen (diracY Y) := by
   simp only [diracY_apply, Prod.smul_fst, Prod.smul_snd, Prod.smul_mk, Matrix.mul_smul, Matrix.smul_mul,
     smul_add, smul_comm Complex.I]
 
-/-! ## §3  Self-adjointness (the authority's `D = Dᵀ` in real coordinates) -/
+/-! ## §3  Self-adjointness (`D = Dᵀ` in real coordinates) -/
 
 theorem frobPair_add_left (a b c : HFBlock) : frobPair (a + b) c = frobPair a c + frobPair b c := by
   simp [frobPair, Matrix.conjTranspose_add, Matrix.add_mul, Matrix.trace_add]
@@ -160,7 +152,7 @@ theorem frobPairGen_diracY (Y : Yukawa) (p q : HFGen) :
   simp only [Complex.star_def, Complex.conj_conj]
   ring
 
-/-- Self-adjointness as the authority states it: `D = Dᵀ` in real coordinates, i.e. symmetric for the
+/-- Self-adjointness: `D = Dᵀ` in real coordinates, i.e. symmetric for the
 real part of the Frobenius pairing. -/
 def IsSelfAdjointGen (D : HFGen →ₗ[ℝ] HFGen) : Prop :=
   ∀ p q : HFGen, (frobPairGen (D p) q).re = (frobPairGen p (D q)).re
@@ -173,7 +165,7 @@ theorem isSelfAdjointGen_diracY (Y : Yukawa) : IsSelfAdjointGen (diracY Y) := fu
 /-- The weak-index matrix of `λ ∈ ℂ_F`: `weakMat λ (diag(λ, λ̄)) = diag(λ, λ̄, λ, λ̄)`. -/
 noncomputable def weakCF (l : ℂ) : HFBlock := weakMat l !![l, 0; 0, star l]
 
-/-- CCM's `ℂ_F ⊂ A_F`, `λ ↦ (λ, λ, 0)`, acting as the authority's `lam_mats`: left multiplication by
+/-- CCM's `ℂ_F ⊂ A_F`, `λ ↦ (λ, λ, 0)`, acting by left multiplication by
 `weakCF λ` on particles and by `colourMat λ 0` on antiparticles. -/
 noncomputable def piCF (l : ℂ) : HFGen →ₗ[ℝ] HFGen :=
   prodEnd (L (R := ℝ) (weakCF l)) (L (R := ℝ) (colourMat l 0))
@@ -228,7 +220,7 @@ theorem colourCF_mul_e02 : colourMat l 0 * (e02 * X) = l • (e02 * X) := by
 
 end CF
 
-/-- ★ **`[D(Y), π(ℂ_F)] = 0`** for every `Y` and every `λ ∈ ℂ`. -/
+/-- **`[D(Y), π(ℂ_F)] = 0`** for every `Y` and every `λ ∈ ℂ`. -/
 theorem commute_piCF_diracY (Y : Yukawa) (l : ℂ) : diracY Y * piCF l = piCF l * diracY Y := by
   refine LinearMap.ext fun p => Prod.ext ?_ ?_ <;>
     simp only [Module.End.mul_apply, diracY_apply, piCF, prodEnd_apply, L, LinearMap.mulLeft_apply,
@@ -294,7 +286,7 @@ theorem isOrderOneCCM_yukY (Y : Yukawa) : IsOrderOneCCM (yukY Y) := by
       mul_assoc, e00_mul_colourMat_mul, ePc_mul_colourMat_mul]
     abel
 
-/-- ★ **`IsOrderOneCCM (diracY Y)`** for every `Y`. -/
+/-- **`IsOrderOneCCM (diracY Y)`** for every `Y`. -/
 theorem isOrderOneCCM_diracY (Y : Yukawa) : IsOrderOneCCM (diracY Y) := by
   intro a b
   have hT := commute_majY_bimodLCCM Y a
@@ -307,8 +299,8 @@ theorem isOrderOneCCM_diracY (Y : Yukawa) : IsOrderOneCCM (diracY Y) := by
 
 /-! ## §6  The full condition set -/
 
-/-- **The CCM condition set**, exactly the six conditions the authority checks
-(`ncg_ccm_dirac_space.check_full`): self-adjoint, `ℂ`-linear, odd for `Γm`, `JD = DJ`,
+/-- **The CCM condition set**, the six conditions that
+`ncg_ccm_dirac_space.check_full` checks: self-adjoint, `ℂ`-linear, odd for `Γm`, `JD = DJ`,
 `[D, π(ℂ_F)] = 0`, and order-one for CCM's pairing. -/
 structure IsCCMDirac (D : HFGen →ₗ[ℝ] HFGen) : Prop where
   selfAdjoint : IsSelfAdjointGen D
@@ -318,8 +310,8 @@ structure IsCCMDirac (D : HFGen →ₗ[ℝ] HFGen) : Prop where
   commuteCF : ∀ l : ℂ, D * piCF l = piCF l * D
   orderOne : IsOrderOneCCM D
 
-/-- ★★ **Every member of the family satisfies the full CCM condition set.** So a trained `θ ∈ ℝ¹⁰`
-yields a CCM Dirac operator by theorem, not by measurement. -/
+/-- **Every member of the family satisfies the full CCM condition set.** So a trained `θ ∈ ℝ¹⁰`
+yields a CCM Dirac operator. -/
 theorem isCCMDirac_diracY (Y : Yukawa) : IsCCMDirac (diracY Y) where
   selfAdjoint := isSelfAdjointGen_diracY Y
   cLinear := isCLinearGen_diracY Y
@@ -328,23 +320,23 @@ theorem isCCMDirac_diracY (Y : Yukawa) : IsCCMDirac (diracY Y) where
   commuteCF := commute_piCF_diracY Y
   orderOne := isOrderOneCCM_diracY Y
 
-/-- The three conditions `CCMDirac.lean` had not stated for `diracCCM` follow too. -/
+/-- `diracCCM` satisfies the full condition set. -/
 theorem isCCMDirac_diracCCM : IsCCMDirac diracCCM := diracY_diracCCM ▸ isCCMDirac_diracY ⟨0, 1, 0, 0, 1⟩
 
-/-- `[VW]` The set is not vacuous: the old witness `ν_L ↔ ν̄_L` fails it (it fails order-one). -/
+/-- The set is not vacuous: the `ν_L ↔ ν̄_L` operator fails it (it fails order-one). -/
 theorem not_isCCMDirac_majoranaLH : ¬ IsCCMDirac (mk4 0 majoranaLH_offDiag majoranaLH_offDiag 0) :=
   fun h => not_isOrderOneCCM_majoranaLH h.orderOne
 
 /-! ## §7  The model's coordinates -/
 
 /-- The model's coordinates `θ ∈ ℝ¹⁰` (`model/spectral/admissible_basis_ccm.npz`, ordered `ν, u, e, d, R`)
-as couplings. `[computed]` The model's basis is exactly this signed permutation of the Lean generators
-(`harness/theta_to_Y.json`, residual `2e-16`): `Y_f = θ_{2k+1} − i θ_{2k}` for the Yukawas,
+as couplings. The model's basis is this signed permutation of the Lean generators
+(`modelTriples_eq`, `ModelBasis.lean`): `Y_f = θ_{2k+1} − i θ_{2k}` for the Yukawas,
 `Y_R = θ₉ + i θ₈`. -/
 def yukawaOfTheta (θ : Fin 10 → ℝ) : Yukawa :=
   ⟨⟨θ 1, -θ 0⟩, ⟨θ 5, -θ 4⟩, ⟨θ 3, -θ 2⟩, ⟨θ 7, -θ 6⟩, ⟨θ 9, θ 8⟩⟩
 
-/-- ★ **Every point the model can train to is a CCM Dirac operator.** -/
+/-- **Every point the model can train to is a CCM Dirac operator.** -/
 theorem isCCMDirac_theta (θ : Fin 10 → ℝ) : IsCCMDirac (diracY (yukawaOfTheta θ)) :=
   isCCMDirac_diracY _
 

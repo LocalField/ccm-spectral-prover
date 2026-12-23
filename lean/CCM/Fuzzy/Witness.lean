@@ -1,15 +1,15 @@
 import CCM.Fuzzy.Fluct
 
 /-!
-# The product's order one is exactly the finite factor's (link 5, `§11 P1` vacuity witness)
+# The product's order one is exactly the finite factor's
 
 `product_orderOne_iff`: for any `ℂ`-linear `D_F` and `N ≥ 1`, the Clifford-form vacuum
 `Σ γ^μ ⊗ ad(L_μ) ⊗ 1 + γ_B ⊗ 1 ⊗ D_F` satisfies order one for all of `M_N(ℂ) ⊗ A_F` **iff** `D_F` satisfies CCM's
 order one (`IsOrderOneCCM`). The backward direction is `vac_orderOne`. The forward direction takes
 `m = n = 1`, where the base drops out and only `γ_B ⊗ 1 ⊗ [[D_F, π_F(a)], π°_F(b)]` is left.
 
-`product_orderOne_fails_majoranaLH`: with the non-SM `ν_L ↔ ν̄_L` operator in place of `D(θ)` (`fuzzy.py`'s P1
-witness), the product fails order one. So the product condition is exactly as selective as the finite one.
+`product_orderOne_fails_majoranaLH`: with the non-SM `ν_L ↔ ν̄_L` operator in place of `D(θ)` (the same witness as
+in `fuzzy.py`), the product fails order one. So the product condition is exactly as selective as the finite one.
 -/
 
 open Matrix Compatibility.NCG
@@ -53,7 +53,7 @@ theorem isOrderOneCCM_of_fmat {D : HFGen →ₗ[ℝ] HFGen} (hC : IsCLinearGen D
     exact sub_eq_zero.mpr (h a b)
   exact eq_zero_of_dc hT fun u v => congrFun (congrFun e v) u
 
-/-- ★★ **The product satisfies order one iff the finite factor does.** -/
+/-- **The product satisfies order one iff the finite factor does.** -/
 theorem product_orderOne_iff (L : Fin 4 → Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ) {D : HFGen →ₗ[ℝ] HFGen}
     (hC : IsCLinearGen D) :
     (∀ m n a b, Commute (cliffD (vacNab L) (vacPhi (N + 1) D) * piC m a - piC m a * cliffD (vacNab L) (vacPhi (N + 1) D))
@@ -87,7 +87,7 @@ theorem isCLinearGen_majoranaLH : IsCLinearGen (mk4 0 majoranaLH_offDiag majoran
   intro p
   refine Prod.ext ?_ ?_ <;> simp [Matrix.mul_smul, Matrix.smul_mul]
 
-/-- ★ **Vacuity witness (`fuzzy.py` P1).** With the forbidden `ν_L ↔ ν̄_L` operator in place of `D(θ)`, the product
+/-- **Vacuity witness.** With the forbidden `ν_L ↔ ν̄_L` operator in place of `D(θ)`, the product
 fails order one, for every `N ≥ 1` and every `L_μ`. -/
 theorem product_orderOne_fails_majoranaLH (L : Fin 4 → Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ) :
     ¬ ∀ m n a b, Commute (cliffD (vacNab L) (vacPhi (N + 1) (mk4 0 majoranaLH_offDiag majoranaLH_offDiag 0)) * piC m a -

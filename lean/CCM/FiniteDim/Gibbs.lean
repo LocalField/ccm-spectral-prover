@@ -2,9 +2,7 @@ import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
-/-! # Gibbs — the finite-dimensional Gibbs state and exact KMS (Layer T, session S1)
-
-Design: `Formalization/Concept_Maps/FiniteDim_TomitaUmegaki_Map.md` §1 (T0–T2), rev 3.
+/-! # Gibbs — the finite-dimensional Gibbs state and exact KMS
 
 In finite dimension the Tomita–Takesaki apparatus collapses to matrix algebra: the modular
 flow's analytic endpoint `σ_{−i}` is the *polynomial* map `modularConj ρ a = ρ a ρ⁻¹`, and the
@@ -12,20 +10,13 @@ KMS condition is trace cyclicity — no analytic continuation, no unbounded oper
 constructs the equilibrium state (`gibbs`, T0), the modular objects (T1), and proves the
 KMS identity (`trace_kms`, T2) plus uniqueness on a full matrix block (`kms_unique`, T3).
 
-**No wall here.** `Z β = ∑ᵢ exp(−β·λᵢ)` is a finite sum: it converges for every `β`, so the
-Bost–Connes `β = 1` phase wall (`bc_partition_summable_iff`) is *provably absent* at finite
-dimension. That is the point of the map's §0 — the wall re-enters only along the
-`FiniteSpectral.RefinementChain` limit, and `kms_unique` says precisely why: on a full block the
-KMS state is unique at every `β`, so there is nothing to coexist.
+**No phase transition here.** `Z β = ∑ᵢ exp(−β·λᵢ)` is a finite sum: it converges for every `β`, so
+there is no analogue of the Bost–Connes transition at `β = 1`. `kms_unique` says why: on a full block
+the KMS state is unique at every `β`, so there is nothing to coexist.
 
-`β` is deliberately a bare real here; downstream it is instantiated at `KMSBridge.invTemp τ`
-(`= τ.im`), which is what makes the spine variable parametrize a *state* and not only the `E₂*`
-correction term. The `KMSWindow`/`CondensedKMS` docking lives in `FiniteDim.KMSDock` so this
-file stays free of the `Enclosures` import cost.
-
-Deliberately **not** here (map §0, §1 T1): the flow `σ_t = ρ^{it}·(·)·ρ^{−it}` (Phase 1 needs
-only the endpoint), `Matrix.PosDef.rpow` (unconfirmed upstream), and `Matrix.exp` (the Gibbs
-state is *defined* through the cfc, so exp-vs-cfc agreement is never needed).
+Deliberately **not** here: the flow `σ_t = ρ^{it}·(·)·ρ^{−it}` (this file needs only the endpoint; the
+flow is in `ModularFlow.lean`), and `Matrix.exp` (the Gibbs state is *defined* through the continuous
+functional calculus, so agreement of the two is never needed).
 -/
 
 namespace Compatibility.FiniteDim
@@ -41,8 +32,8 @@ section GibbsState
 
 variable {H : Matrix n n ℂ} (hH : H.IsHermitian) (β : ℝ)
 
-/-- **Partition function** at inverse temperature `β`: an honest finite sum over the spectrum.
-No summability hypothesis, and no phase wall — every term is positive and finite. -/
+/-- **Partition function** at inverse temperature `β`: a finite sum over the spectrum.
+No summability hypothesis, and no phase transition — every term is positive and finite. -/
 noncomputable def Z : ℝ := ∑ i, Real.exp (-β * hH.eigenvalues i)
 
 theorem Z_pos [Nonempty n] : 0 < Z hH β :=
@@ -57,7 +48,7 @@ noncomputable def gibbs : Matrix n n ℂ :=
 
 /-! ### Trace of a functional-calculus matrix
 
-The one piece of glue the map budgets for: `Tr ∘ cfc f = ∑ f ∘ eigenvalues`. Proved by
+`Tr ∘ cfc f = ∑ f ∘ eigenvalues`. Proved by
 descending to `IsHermitian.cfc` (the explicit triple product `U · diagonal · U*`) and cycling
 the unitary through the trace. -/
 
@@ -84,7 +75,7 @@ theorem gibbs_trace_one [Nonempty n] : (gibbs hH β).trace = 1 := by
     inv_mul_cancel₀ (Z_ne_zero hH β), Complex.ofReal_one]
 
 /-- The Gibbs density is **positive definite** — hence faithful, hence invertible. The proof is
-the whole content of the η-dial reading: positivity of `x ↦ exp(−βx)` on the spectrum, nothing
+just positivity of `x ↦ exp(−βx)` on the spectrum, nothing
 else. -/
 theorem gibbs_posDef [Nonempty n] : (gibbs hH β).PosDef := by
   have hcfc : (cfc (fun x : ℝ => Real.exp (-β * x)) H).PosDef := by
@@ -100,12 +91,12 @@ end GibbsState
 
 /-! ## T1 — the modular objects, algebraically
 
-The modular flow `σ_t(a) = ρ^{it} a ρ^{−it}` is *not* defined: the KMS identity needs only its
+The modular flow `σ_t(a) = ρ^{it} a ρ^{−it}` is *not* defined in this file: the KMS identity needs only its
 analytic endpoint `σ_{−i}`, which is polynomial in `(ρ, ρ⁻¹)`. That is `modularConj`. -/
 
 /-- **Modular conjugation** — the analytic endpoint `σ_{−i}` of the modular flow of the state
-`Tr(ρ ·)`, as a polynomial map. This is the "declared twist" of `KMSWindow.IsEpsKMSOn` made
-constructive. -/
+`Tr(ρ ·)`, as a polynomial map. It supplies the twist that `KMSWindow.IsEpsKMSOn` takes as an
+argument. -/
 noncomputable def modularConj (ρ a : Matrix n n ℂ) : Matrix n n ℂ := ρ * a * ρ⁻¹
 
 /-- **GNS inner product** of the state `Tr(ρ ·)` with cyclic vector `Ω = 1`. -/
@@ -119,7 +110,7 @@ omit [DecidableEq n] in
 
 @[simp] theorem modularConj_apply (ρ a : Matrix n n ℂ) : modularConj ρ a = ρ * a * ρ⁻¹ := rfl
 
-/-! ## T2 — the marquee: exact KMS is trace cyclicity -/
+/-! ## T2 — exact KMS is trace cyclicity -/
 
 /-- **Finite-dimensional KMS identity.** For any invertible density `ρ`, the state
 `φ = Tr(ρ ·)` satisfies `φ(ab) = φ(b · Δ(a))` with `Δ(a) = ρ a ρ⁻¹` — *exactly*, for all `a, b`,
@@ -152,7 +143,7 @@ theorem gibbs_trace_kms [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) (
 
 /-! ## T3 — uniqueness on a full matrix block
 
-The precise finite-dimensional statement of "no phase wall below the limit": at fixed `(ρ)` the
+The precise finite-dimensional statement of "no phase transition below the limit": at fixed `(ρ)` the
 KMS condition pins the state up to normalization, so the KMS state space of a full block is a
 singleton at *every* `β`. Phase coexistence needs the infinite-volume limit. -/
 
@@ -183,12 +174,8 @@ theorem eq_scalar_of_central {C : Matrix n n ℂ} (hC : ∀ a : Matrix n n ℂ, 
 /-- **T3 — uniqueness of the KMS state on a full matrix block.** A state `Tr(F ·)` satisfying the
 KMS condition for the modular twist of an invertible density `ρ`, and normalized to the same
 trace, *is* `Tr(ρ ·)`. So at finite dimension the KMS state space of a full block is a singleton
-at **every** `β`: type I, no phase coexistence, no wall. The Bost–Connes transition is a
-strictly infinite-volume phenomenon, entering only along `FiniteSpectral.RefinementChain`.
-
-This is also the map's §9 statement "extend ≡ recognize" as a matrix-algebra theorem: the
-*recognized* object (anything satisfying the KMS predicate) provably equals the *constructed*
-one (the explicit Gibbs density). -/
+at **every** `β`: type I, no phase coexistence, no phase
+transition. Anything satisfying the KMS condition equals the explicit density. -/
 theorem kms_unique {ρ F : Matrix n n ℂ} (hρ : IsUnit ρ.det) (hρtr : ρ.trace = 1)
     (hFtr : F.trace = 1)
     (hF : ∀ a b : Matrix n n ℂ, stateOf F (a * b) = stateOf F (b * modularConj ρ a)) :
@@ -213,8 +200,7 @@ theorem kms_unique {ρ F : Matrix n n ℂ} (hρ : IsUnit ρ.det) (hρtr : ρ.tra
     exact this
   rw [hFc, hc1, one_smul]
 
-/-- The Gibbs state is the **unique** KMS state at `(H, β)` on a full matrix block: the
-constructed equilibrium is the only recognized one. -/
+/-- The Gibbs state is the **unique** KMS state at `(H, β)` on a full matrix block. -/
 theorem gibbs_unique [Nonempty n] {H : Matrix n n ℂ} (hH : H.IsHermitian) (β : ℝ)
     {F : Matrix n n ℂ} (hFtr : F.trace = 1)
     (hF : ∀ a b : Matrix n n ℂ,

@@ -5,24 +5,23 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Lean referents for the model's coordinates, sampler and constant-mode reduction (real form)
+# The model's coordinates, sampler and constant-mode reduction (real form)
 
-Three statements the model relies on that `CLAIMS.md` carried as measured or "not in Lean".
+Three statements the PyTorch model relies on.
 
-* §1 ★ **The sampler bridge.** A `*`-subalgebra of matrices is closed (a finite-dimensional subspace), so it is closed
+* §1 **The sampler bridge.** A `*`-subalgebra of matrices is closed (a finite-dimensional subspace), so it is closed
   under `exp` (Mathlib's `NormedSpace.exp_mem`); `exp X` is unitary when `X` is anti-Hermitian. `exp_gauge_unitary`:
   for anti-Hermitian `X` in the real carrier, `u = exp X` is a unitary of the carrier, so `real_gauge_covariance` applies
   to the unitaries the model samples; `exp_gauge_unitary_complex` is the same for the complex carrier, where the tests
   sample.
-* §2 ★★ **The record's gauge coordinates** (`record_real.py`). `vacNab_eq_physMap`: for real antisymmetric `L`,
+* §2 **The record's gauge coordinates** (`record_real.py`). `vacNab_eq_physMap`: for real antisymmetric `L`,
   `ad(L) ⊗ 1 = ψ(L·1) + Jψ(L·1)J⁻¹`, so the real antisymmetric part of `Tr_{H_F} A` is a shift of `L` (`tau_scal`:
   `τ(L·1) = 32 L`). `recNab_injective` and `recNab_surjective`: `(L, M) ↦ ad(L) ⊗ 1 + ψ(M) + Jψ(M)J⁻¹`, with `L` real
   antisymmetric and `M` skew with `Re τ(M) = 0` (`recCut`), is injective and reaches every `∇` the unrestricted pair
   `(L, M)` reaches. So the record's tuple is a coordinate system for `∇`, not an over-parametrisation.
-* §3 ★ **Constant modes.** `specAction_kr1`: fields `1_K ⊗ x` have `K`-fold spectral action. `constNab_eq`,
+* §3 **Constant modes.** `specAction_kr1`: fields `1_K ⊗ x` have `K`-fold spectral action. `constNab_eq`,
   `constPhi_eq`: at `L = 0`, `A_μ = ψ(1_N ⊗ a_μ)`, `H = H(1_N ⊗ q)`, the fluctuated fields are `1_{N²} ⊗` one-site
-  fields. `constMode_action`: `S_N = N² · S_site`, and `constMode_action_scaling`: `S_N = N² · S_1`, the reduction
-  prereg §12.1 used.
+  fields. `constMode_action`: `S_N = N² · S_site`, and `constMode_action_scaling`: `S_N = N² · S_1`.
 -/
 
 open Matrix Compatibility.NCG NormedSpace
@@ -32,12 +31,12 @@ namespace CCM.Fuzzy
 
 variable {N : ℕ}
 
-/-! ## §1  ★ The sampler bridge: `exp X` stays in the carrier -/
+/-! ## §1  The sampler bridge: `exp X` stays in the carrier -/
 
 section Exp
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- `ℝ` acts continuously on `ℂ`. Instance search does not find this at the pin: `NormedSpace ℝ ℂ` resolves through
+/-- `ℝ` acts continuously on `ℂ`. Instance search does not find this: `NormedSpace ℝ ℂ` resolves through
 `NormedSpace.complexToReal`, whose scalar action does not match `ℂ`'s own at reducible transparency. -/
 theorem continuousSMul_real_complex : ContinuousSMul ℝ ℂ :=
   ⟨by simpa only [Complex.real_smul] using (Complex.continuous_ofReal.comp continuous_fst).mul continuous_snd⟩
@@ -58,19 +57,19 @@ theorem exp_unitary_of_skew {X : Matrix ι ι ℂ} (hX : Xᴴ = -X) : exp X * (e
 
 end Exp
 
-/-- ★ **The sampler bridge.** For anti-Hermitian `X` in the real carrier, `u = exp X` lies in the carrier and is unitary:
+/-- **The sampler bridge.** For anti-Hermitian `X` in the real carrier, `u = exp X` lies in the carrier and is unitary:
 the hypotheses of `real_gauge_covariance`. -/
 theorem exp_gauge_unitary {X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hX : X ∈ realAlg N)
     (hXs : Xᴴ = -X) : exp X ∈ realAlg N ∧ exp X * (exp X)ᴴ = 1 :=
   ⟨exp_mem_starSub (realAlgStar N) hX, exp_unitary_of_skew hXs⟩
 
-/-- ★ The same for the complex carrier `L(M_N(ℂ)) ⊗ π_F(A_F)`, where the tests sample `u = matrix_exp(A)`
+/-- The same for the complex carrier `L(M_N(ℂ)) ⊗ π_F(A_F)`, where the tests sample `u = matrix_exp(A)`
 (`test_gauge_covariance_of_the_carrier`, `test_product_action_gauge_invariant_order_one_and_witness`). -/
 theorem exp_gauge_unitary_complex {X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ}
     (hX : X ∈ fiberAlg N) (hXs : Xᴴ = -X) : exp X ∈ fiberAlg N ∧ exp X * (exp X)ᴴ = 1 :=
   ⟨exp_mem_starSub (fiberAlgStar N) hX, exp_unitary_of_skew hXs⟩
 
-/-! ## §2  ★★ The record's gauge coordinates -/
+/-! ## §2  The record's gauge coordinates -/
 
 /-- `L·1_{A_F}` for a real matrix `L`. -/
 noncomputable def scal (m : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) AFinite := fun i j => m i j • (1 : AFinite)
@@ -115,7 +114,7 @@ theorem jF_psi_scal (m : Matrix (Fin N) (Fin N) ℝ) :
     ← mul_kronecker_mul, Tm_kron, Matrix.mul_assoc, Tm_conjTranspose, Tm_mul_self, Matrix.mul_one, Matrix.mul_one,
     UF_conjTranspose, UF_mul_self]
 
-/-- ★ **`ad(L) ⊗ 1 = ψ(L·1) + Jψ(L·1)J⁻¹`** for real antisymmetric `L`: the base Dirac field is itself a physical gauge
+/-- **`ad(L) ⊗ 1 = ψ(L·1) + Jψ(L·1)J⁻¹`** for real antisymmetric `L`: the base Dirac field is itself a physical gauge
 field of the real carrier. -/
 theorem vacNab_eq_physMap (Lr : Fin 4 → Matrix (Fin N) (Fin N) ℝ) (hLr : ∀ μ, (Lr μ)ᵀ = -Lr μ) (μ : Fin 4) :
     vacNab (realL Lr) μ = physMap N (psi N (scal (Lr μ))) := by
@@ -159,7 +158,7 @@ theorem recNab_eq {L : Matrix (Fin N) (Fin N) ℝ} (hL : Lᵀ = -L) (M : Matrix 
   have := vacNab_eq_physMap (fun _ => L) (fun _ => hL) 0
   rw [recNab, map_add, map_add, ← this]; rfl
 
-/-- ★★ **The record's coordinates are injective.** -/
+/-- **The record's coordinates are injective.** -/
 theorem recNab_injective {L L' : Matrix (Fin N) (Fin N) ℝ} {M M' : Matrix (Fin N) (Fin N) AFinite} (hL : Lᵀ = -L)
     (hL' : L'ᵀ = -L') (hM : M ∈ recCut N) (hM' : M' ∈ recCut N) (h : recNab L M = recNab L' M') :
     L = L' ∧ M = M' := by
@@ -184,7 +183,7 @@ theorem recNab_injective {L L' : Matrix (Fin N) (Fin N) ℝ} {M M' : Matrix (Fin
   rw [hZ, hLL, sub_self, scal_zero, zero_add] at hz
   exact sub_eq_zero.mp hz
 
-/-- ★★ **The record's coordinates reach every `∇`.** Any real antisymmetric `L` and skew `M` give the same `∇` as
+/-- **The record's coordinates reach every `∇`.** Any real antisymmetric `L` and skew `M` give the same `∇` as
 `L + X` and `M − X·1`, with `X = Re τ(M) / 32`, and `M − X·1` lies in the record's cut. -/
 theorem recNab_surjective {L : Matrix (Fin N) (Fin N) ℝ} {M : Matrix (Fin N) (Fin N) AFinite} (hL : Lᵀ = -L)
     (hM : M ∈ skewSub (Matrix (Fin N) (Fin N) AFinite)) :
@@ -199,7 +198,7 @@ theorem recNab_surjective {L : Matrix (Fin N) (Fin N) ℝ} {M : Matrix (Fin N) (
     norm_num; ring
   · rw [recNab_eq hL', recNab_eq hL, scal_add, show scal L + scal X + (M - scal X) = scal L + M by abel]
 
-/-! ## §3  ★ Constant modes: `S_N = N² · S_1` -/
+/-! ## §3  Constant modes: `S_N = N² · S_1` -/
 
 section Kr1
 variable {K ι : Type*} [Fintype K] [DecidableEq K] [Fintype ι] [DecidableEq ι]
@@ -234,7 +233,7 @@ omit [DecidableEq ι] in
 theorem hkin_kr1 (μ : Fin 4) : hkin (fun μ => (1 : Matrix K K ℂ) ⊗ₖ n μ) (1 ⊗ₖ f) μ = 1 ⊗ₖ hkin n f μ := by
   simp only [hkin, kr1_mul, kr1_sub]
 
-/-- ★ **Fields `1_K ⊗ x` have `K`-fold spectral action**, for any fields and any `g`. -/
+/-- **Fields `1_K ⊗ x` have `K`-fold spectral action**, for any fields and any `g`. -/
 theorem specAction_kr1 (g : ℂ) :
     specAction g (cliffD (fun μ => (1 : Matrix K K ℂ) ⊗ₖ n μ) (1 ⊗ₖ f)) =
       Fintype.card K * specAction g (cliffD n f) := by
@@ -318,13 +317,13 @@ theorem constPhi_eq (Y : Yukawa) (q : Quaternion ℝ) (D : HFGen →ₗ[ℝ] HFG
     constPhi N Y q D = (1 : Matrix (Fin N × Fin N) (Fin N × Fin N) ℂ) ⊗ₖ sitePhi Y q D := by
   rw [constPhi, vacPhi, higgsPhi_diagonal_const, jF_kr1, ← kronecker_add, ← kronecker_add, sitePhi]
 
-/-- ★ **Constant modes: `S_N = N² · S_site`.** -/
+/-- **Constant modes: `S_N = N² · S_site`.** -/
 theorem constMode_action (g : ℂ) (a : Fin 4 → AFinite) (Y : Yukawa) (q : Quaternion ℝ) (D : HFGen →ₗ[ℝ] HFGen) :
     specAction g (cliffD (constNab N a) (constPhi N Y q D)) =
       (N * N : ℂ) * specAction g (cliffD (siteNab a) (sitePhi Y q D)) := by
   rw [constNab_eq, constPhi_eq, specAction_kr1, Fintype.card_prod, Fintype.card_fin]; push_cast; ring
 
-/-- ★ **`S_N = N² · S_1`** at every constant mode: the reduction of prereg §12.1. -/
+/-- **`S_N = N² · S_1`** at every constant mode. -/
 theorem constMode_action_scaling (g : ℂ) (a : Fin 4 → AFinite) (Y : Yukawa) (q : Quaternion ℝ)
     (D : HFGen →ₗ[ℝ] HFGen) :
     specAction g (cliffD (constNab N a) (constPhi N Y q D)) =

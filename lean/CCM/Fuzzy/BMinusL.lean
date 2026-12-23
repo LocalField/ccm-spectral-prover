@@ -1,12 +1,11 @@
 import CCM.Fuzzy.UnimodularGauge
 import CCM.NCG.PatiSalamCut
 
-/-! # B−L: the colour-preserving direction the Mukhanov redesign adds, and its carrier trace
+/-! # B−L: a colour-preserving direction of `M₂(ℍ) × M₄(ℂ)`, and its carrier trace
 
-Under Chamseddine–Connes–Mukhanov (`ACC = M₂(ℍ) × M₄(ℂ)`, `PatiSalamCut.lean`), colour sits inside the algebra's
-`M₄(ℂ)` with the lepton as a fourth colour. The current embedding puts the lepton on slot 0 and the colours on slots
-1–3 (`colourMat`). The condensed direction of the scan, the central colour mode `(0, 0, i·1₃)`, then stops being
-central:
+In the algebra `ACC = M₂(ℍ) × M₄(ℂ)` of Chamseddine–Connes–Mukhanov (`PatiSalamCut.lean`), colour sits inside
+`M₄(ℂ)` with the lepton as a fourth colour: the lepton is slot 0 and the colours are slots 1–3 (`colourMat`). The
+central colour mode `(0, 0, i·1₃)` of `A_F` then stops being central:
 
     colourMat 0 (i·1₃) = diag(0, i, i, i) = ¾ · i·1₄ + ¼ · i·diag(−3, 1, 1, 1)
 
@@ -19,31 +18,27 @@ central:
 * the second is along `bMinusL` (`¼` of the squared norm, `frob_shares`). It is traceless (`trace_bMinusL`) and
   commutes with every `colourMat λ m` (`commute_bMinusL_colourMat`), so with colour `SU(3)`;
 * the two parts are orthogonal (`trace_scalar_mul_bMinusL`);
-* `[VW]` vacuity witness: `i·1₄`, equal lepton and colour phases, has no B−L component (`trace_bMinusL_mul_scalar`),
+* vacuity witness: `i·1₄`, equal lepton and colour phases, has no B−L component (`trace_bMinusL_mul_scalar`),
   while `colourMat 0 (i·1₃)` has one (`trace_bMinusL_mul_colour`).
 
-**§2, the carrier-trace lemma.** The cut the model actually imposes is on the carrier, `Tr_H A_μ = 0` (the 11-01 global
-cut, `trace_gauge_invariant`), not on `M₄(ℂ)`. `traceCC a` is the trace of `ACC`'s action on the same `ℂ³²` as
+**§2, the carrier trace.** The unimodularity condition the model imposes is on the carrier, `Tr_H A_μ = 0`
+(`trace_gauge_invariant`), not on `M₄(ℂ)`. `traceCC a` is the trace of `ACC`'s action on the same `ℂ³²` as
 `traceT` (`traceCC_eq`: `4 Tr (m2hMat Q) + 4 Tr m`).
-* ★★ `traceCC_bMinusL`: B−L has carrier trace `0`, so the global cut keeps it; `traceCC_scalar`: the trace part has
-  `16 i`, so the cut removes it.
-* `traceCC_colourMat`: on colour, `ACC` and the current `A_F` have the same carrier trace, `Tr π_CC(0, colourMat 0 m) =
+* `traceCC_bMinusL`: B−L has carrier trace `0`, so the trace condition keeps it; `traceCC_scalar`: the trace part has
+  `16 i`, so the condition removes it.
+* `traceCC_colourMat`: on colour, `ACC` and `A_F` have the same carrier trace, `Tr π_CC(0, colourMat 0 m) =
   Tr π_F(0, 0, m)`.
-* ★ `traceT_centralColour_split`: the condensed direction's carrier trace lies wholly in the trace part,
-  `12 i = ¾ · 16 i + ¼ · 0`; and `trace_psi_centralColour_eq` ties it to the 11-01 fuzzy carrier, `Tr_H = N² · 12 i`.
+* `traceT_centralColour_split`: the central colour mode's carrier trace lies wholly in the trace part,
+  `12 i = ¾ · 16 i + ¼ · 0`; and `trace_psi_centralColour_eq` ties it to the fuzzy carrier, `Tr_H = N² · 12 i`.
 
-**§3, ★★ the order-one cut removes it** (12-16 review). `B − L` lives in `ACC`, not in `A_F`
+**§3, the order-one condition removes it.** `B − L` lives in `ACC`, not in `A_F`
 (`bMinusL_not_mem_AF`: `(0, 0, i·bMinusL)` is outside `range embedPS`, because `embedPS` puts `A_F`'s `λ` both on
 `ℍ_R` and on the lepton slot). So by `orderOne_selects_AF`, `diracCCM` is not order-one on `A_F ∪ {i·bMinusL}`
-(`not_isOrderOnePSOn_bMinusL`). The cut that `PatiSalamCut.lean` uses to carry `ACC` to `A_F` therefore removes this
-direction. B−L is "a direction to run" only if the redesign does **not** impose order one with `diracCCM` on all of
-`ACC`. That fork is Brody's (Mukhanov note §3): keep the cut (gauge content stays `A_F`'s), drop it (Chamseddine–
-Connes–van Suijlekom's inner fluctuations without the first-order condition, `[cited]`, not read here), or change
-`D_F`.
+(`not_isOrderOnePSOn_bMinusL`): the condition that `PatiSalamCut.lean` uses to cut `ACC` down to `A_F` removes this
+direction.
 
-`[G]` What this does not say: that the dynamics chooses B−L. The current model's colour-preserving traceless direction
-(hypercharge) was not chosen classically under the cut; this is a direction to run, not a fix. Nor is the redesign
-built: `ACC`-valued fields on the fuzzy base, and the finite two-sided relation, are owed.
+This file is algebra only. It says nothing about which direction the dynamics selects, and `ACC`-valued fields on the
+fuzzy base are not constructed.
 -/
 
 open Matrix Compatibility.NCG
@@ -70,7 +65,7 @@ theorem commute_bMinusL_colourMat (lam : ℂ) (m : Matrix (Fin 3) (Fin 3) ℂ) :
   fin_cases i <;> fin_cases j <;> simp [bMinusL, colourMat, Matrix.mul_apply, diagonal]
   ring
 
-/-- ★ **The split**: `colourMat 0 (i·1₃) = ¾ · i·1₄ + ¼ · i·bMinusL` (`= ¾ · i·(B − L)` in physical units). -/
+/-- **The split**: `colourMat 0 (i·1₃) = ¾ · i·1₄ + ¼ · i·bMinusL` (`= ¾ · i·(B − L)` in physical units). -/
 theorem colourMat_centralColour_split :
     colourMat 0 (Complex.I • (1 : Matrix (Fin 3) (Fin 3) ℂ)) =
       (3 / 4 : ℂ) • (Complex.I • (1 : Matrix (Fin 4) (Fin 4) ℂ)) + (1 / 4 : ℂ) • (Complex.I • bMinusL) := by
@@ -109,18 +104,18 @@ theorem frob_shares :
   rw [frob_scalar, frob_bMinusL]
   constructor <;> norm_num
 
-/-- `[VW]` `i·1₄` (equal lepton and colour phases) has no B−L component. -/
+/-- `i·1₄` (equal lepton and colour phases) has no B−L component. -/
 theorem trace_bMinusL_mul_scalar : trace (bMinusL * (Complex.I • (1 : Matrix (Fin 4) (Fin 4) ℂ))) = 0 := by
   simp [Matrix.trace, Fin.sum_univ_four, bMinusL, diagonal]
   ring
 
-/-- The condensed direction `colourMat 0 (i·1₃)` does have one. -/
+/-- The central colour mode `colourMat 0 (i·1₃)` does have one. -/
 theorem trace_bMinusL_mul_colour :
     trace (bMinusL * colourMat 0 (Complex.I • (1 : Matrix (Fin 3) (Fin 3) ℂ))) = 3 * Complex.I := by
   simp [Matrix.trace, Fin.sum_univ_four, bMinusL, colourMat, diagonal, Matrix.mul_apply]
   ring
 
-/-! ## §2  The carrier-trace lemma -/
+/-! ## §2  The carrier trace -/
 
 /-- The block `prodEnd (L X) (L Y)` uses on the copy of `k`. -/
 noncomputable def lmatXY (X Y : HFBlock) (k : Fin 32) : HFBlock := if k.val < 16 then X else Y
@@ -178,24 +173,24 @@ theorem traceCC_m4 (m : Matrix (Fin 4) (Fin 4) ℂ) : traceCC ((0, m) : ACC) = 4
   rw [traceCC_eq]
   simp [m2hMat_zero]
 
-/-- ★★ **The carrier-trace lemma.** B−L has carrier trace `0`: the global cut `Tr_H A = 0` keeps it. -/
+/-- **B−L has carrier trace `0`**: the condition `Tr_H A = 0` keeps it. -/
 theorem traceCC_bMinusL : traceCC ((0, Complex.I • bMinusL) : ACC) = 0 := by
   rw [traceCC_m4, Matrix.trace_smul, trace_bMinusL]
   simp
 
-/-- The trace part has carrier trace `16 i`: the global cut removes it. -/
+/-- The trace part has carrier trace `16 i`: the condition removes it. -/
 theorem traceCC_scalar : traceCC ((0, Complex.I • (1 : Matrix (Fin 4) (Fin 4) ℂ)) : ACC) = 16 * Complex.I := by
   rw [traceCC_m4, Matrix.trace_smul, Matrix.trace_one]
   simp
   ring
 
-/-- On colour, the redesign and the current model have the same carrier trace. -/
+/-- On colour, `ACC` and `A_F` have the same carrier trace. -/
 theorem traceCC_colourMat (m : Matrix (Fin 3) (Fin 3) ℂ) :
     traceCC ((0, colourMat 0 m) : ACC) = traceT ((0, 0, m) : AFinite) := by
   rw [traceCC_m4, traceT_colour]
   simp [Matrix.trace, Fin.sum_univ_four, Fin.sum_univ_three, colourMat]
 
-/-- ★ **The condensed direction's carrier trace lies wholly in the trace part**: `12 i = ¾ · 16 i + ¼ · 0`. -/
+/-- **The central colour mode's carrier trace lies wholly in the trace part**: `12 i = ¾ · 16 i + ¼ · 0`. -/
 theorem traceT_centralColour_split :
     traceT ((0, 0, Complex.I • (1 : Matrix (Fin 3) (Fin 3) ℂ)) : AFinite) =
       (3 / 4 : ℂ) * traceCC ((0, Complex.I • (1 : Matrix (Fin 4) (Fin 4) ℂ)) : ACC) +
@@ -204,7 +199,7 @@ theorem traceT_centralColour_split :
   simp [Matrix.trace, Fin.sum_univ_four, colourMat]
   ring
 
-/-- On the 11-01 fuzzy carrier: the constant central colour mode has `Tr_H = N² ·` its `ACC` carrier trace. -/
+/-- On the fuzzy carrier: the constant central colour mode has `Tr_H = N² ·` its `ACC` carrier trace. -/
 theorem trace_psi_centralColour_eq (N : ℕ) :
     trace (psi N (centralColour N)) =
       (N : ℂ) * N * traceCC ((0, colourMat 0 (Complex.I • (1 : Matrix (Fin 3) (Fin 3) ℂ))) : ACC) := by
@@ -212,7 +207,7 @@ theorem trace_psi_centralColour_eq (N : ℕ) :
   simp [Matrix.trace]
   ring
 
-/-! ## §3  The order-one cut removes B−L -/
+/-! ## §3  The order-one condition removes B−L -/
 
 /-- `B − L` is not in `A_F`: `embedPS` puts `λ` on `ℍ_R` as well as on the lepton slot, so a zero `ℍ_R` part forces
 a zero lepton entry, while `i·bMinusL` has `−3i` there. -/
@@ -226,7 +221,7 @@ theorem bMinusL_not_mem_AF : ((0, 0, Complex.I • bMinusL) : APS) ∉ Set.range
   rw [this] at h3
   simp at h3
 
-/-- ★★ **The order-one cut removes B−L**: `diracCCM` is not order-one on `A_F ∪ {i·bMinusL}`. -/
+/-- **The order-one condition removes B−L**: `diracCCM` is not order-one on `A_F ∪ {i·bMinusL}`. -/
 theorem not_isOrderOnePSOn_bMinusL :
     ¬ IsOrderOnePSOn diracCCM (insert ((0, 0, Complex.I • bMinusL) : APS) (Set.range embedPS)) := by
   intro h

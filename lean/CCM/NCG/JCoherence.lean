@@ -1,14 +1,12 @@
 import CCM.NCG.Doubling
 import CCM.NCG.RangeDimension
 
-/-! # `J`/`J_inv` coherence is forced, and the invariant route is a theorem
+/-! # `J_inv` is the inverse of `J`, and a real structure forces equal ranks
 
 `JRealStructure` (`SpinorBimodule` §4) and `JRealStructureGen` (`Doubling` §2) take `J` and `J_inv` as two
-arguments, with no *separate* clause relating them. The tree read that as a coherence gap (`RealStructure` §8
-`[G]`, `Doubling` §5 `[∥]` (i), the `RangeDimension` header), and held the invariant route at `[∥]` because it
-"needs `J` invertible". No new clause is needed:
+arguments, with no *separate* clause relating them. No such clause is needed:
 
-* **The clause at `b = 1` is the coherence.** `π` and `π'` are unital, so `bimodL π 1 = 1` and
+* **The clause at `b = 1`.** `π` and `π'` are unital, so `bimodL π 1 = 1` and
   `bimodR π' (star 1) = 1`, and the `J`-compatibility clause (Connes' axiom `J π(b) J⁻¹ = π'°(b*)`, the
   one clause of `JRealStructure`) reads `J ∘ J_inv = 1` at `b = 1` (`comp_inv_eq_id_of_JRealStructure`). Order
   zero is a separate theorem, `order_zero_of_JRealStructure`.
@@ -16,26 +14,22 @@ arguments, with no *separate* clause relating them. The tree read that as a cohe
   two-sided (`LinearMap.comp_eq_id_comm`), and `J_inv ∘ J = 1` (`inv_comp_eq_id_of_JRealStructure`). Every
   witness is a linear equivalence (`JRealStructure.toLinearEquiv`). The same holds on the doubled carrier.
 
-Consequences, proved below:
+Consequences:
 
-* ★★ **The invariant route** (`finrank_range_eq_of_JRealStructure`). For the definition as it stands, a real
+* **Equal ranks** (`finrank_range_eq_of_JRealStructure`). A real
   structure forces `finrank ℝ (range π) = finrank ℝ (range π')`: conjugation by `J` is a linear automorphism of
   `End_ℝ(HFBlock)` carrying `span L(π A)` onto `span R(π' A)`.
-* ★ **A second proof that `(piWeak, piColour)` admits no real structure**, by dimension
+* **A second proof that `(piWeak, piColour)` admits no real structure**, by dimension
   (`not_JRealStructure_piWeak_piColour_of_finrank`, from `finrank_range_piWeak_ne_piColour`'s `6 ≠ 20`), beside
-  the kernel route `not_JRealStructure_piWeak_piColour`.
-* ★ **The single-block predicate is inhabited** for every `π`: `(π, piOp π)` with
-  `J = J_inv = conjTransposeJ` (`jRealStructure_conjTransposeJ`). Until this file the tree had no witness for
-  `JRealStructure`.
+  the kernel argument `not_JRealStructure_piWeak_piColour`.
+* **The single-block predicate is inhabited** for every `π`: `(π, piOp π)` with
+  `J = J_inv = conjTransposeJ` (`jRealStructure_conjTransposeJ`).
 
-`[G]` Vacuity check for the invariant route (mandate #8 (iv)): its hypothesis holds for `(π, piOp π)` and fails
+Vacuity check: the hypothesis of the rank statement holds for `(π, piOp π)` and fails
 for `(piWeak, piColour)`, so the implication is neither empty nor free.
 
-`[G]` Instance path: importing `RangeDimension` brings in the `Module ℝ ℂ` shadow (its header `[G]`), so the
+Instance path: importing `RangeDimension` brings in a second `Module ℝ ℂ` path (see its header), so the
 finiteness instances below are built with the same `haveI` as there.
-
-Checked first as a scratch probe (agent-workspace `Formalization/References/ncg_j_coherence_probe.lean`), then
-landed on Brody's go, 2026-12-15. Standard axioms only.
 -/
 
 namespace Compatibility.NCG
@@ -66,7 +60,7 @@ theorem bimodRGen_star_one : bimodRGen π' (star 1) = LinearMap.id := by
   rw [bimodR_star_one]
   exact LinearMap.ext fun x => rfl
 
-/-- ★ **The `J`-compatibility clause at `b = 1` is `J ∘ J_inv = 1`.** -/
+/-- **The `J`-compatibility clause at `b = 1` is `J ∘ J_inv = 1`.** -/
 theorem comp_inv_eq_id_of_JRealStructure {J J_inv : HFBlock →ₗ[ℝ] HFBlock}
     (hJ : JRealStructure π π' J J_inv) : J ∘ₗ J_inv = LinearMap.id := by
   have h := hJ 1
@@ -90,7 +84,7 @@ instance finiteHFGen : Module.Finite ℝ HFGen := by
   haveI : Module.Finite ℝ ℂ := Complex.instFiniteDimensionalReal
   infer_instance
 
-/-- ★ **`J_inv ∘ J = 1` follows**: in finite dimension a right inverse is two-sided. -/
+/-- **`J_inv ∘ J = 1` follows**: in finite dimension a right inverse is two-sided. -/
 theorem inv_comp_eq_id_of_JRealStructure {J J_inv : HFBlock →ₗ[ℝ] HFBlock}
     (hJ : JRealStructure π π' J J_inv) : J_inv ∘ₗ J = LinearMap.id :=
   (LinearMap.comp_eq_id_comm ℝ HFBlock).mp (comp_inv_eq_id_of_JRealStructure π π' hJ)
@@ -112,7 +106,7 @@ noncomputable def JRealStructureGen.toLinearEquiv {J J_inv : HFGen →ₗ[ℝ] H
   LinearEquiv.ofLinear J J_inv (comp_inv_eq_id_of_JRealStructureGen π π' hJ)
     (inv_comp_eq_id_of_JRealStructureGen π π' hJ)
 
-/-! ## §3  The invariant route -/
+/-! ## §3  Equal ranks -/
 
 /-- Left multiplication, as a linear map into `End`. -/
 noncomputable def mulLeftEnd : HFBlock →ₗ[ℝ] Module.End ℝ HFBlock := LinearMap.mul ℝ HFBlock
@@ -136,8 +130,8 @@ theorem mulRightEnd_injective : Function.Injective mulRightEnd := by
   intro x y h
   simpa [mulRightEnd] using LinearMap.congr_fun h 1
 
-/-- ★★ **The invariant route, for `JRealStructure` as defined.** A real structure forces the two legs to have
-images of equal real dimension. Formerly `[∥]` (i) in `Doubling` §5 and `RealStructure` §8. -/
+/-- **Equal ranks.** A real structure forces the two legs to have
+images of equal real dimension. -/
 theorem finrank_range_eq_of_JRealStructure {J J_inv : HFBlock →ₗ[ℝ] HFBlock}
     (hJ : JRealStructure π π' J J_inv) :
     Module.finrank ℝ (LinearMap.range π.toLinearMap) =
@@ -177,22 +171,21 @@ theorem finrank_range_eq_of_JRealStructure {J J_inv : HFBlock →ₗ[ℝ] HFBloc
       exact this
   rw [← hL, ← hR, ← hmap, LinearEquiv.finrank_map_eq]
 
-/-- ★ **`(piWeak, piColour)` admits no real structure, by dimension**: with `6 ≠ 20`
-(`finrank_range_piWeak_ne_piColour`). A second proof of `not_JRealStructure_piWeak_piColour`, by the invariant
-route instead of the kernel route. -/
+/-- **`(piWeak, piColour)` admits no real structure, by dimension**: with `6 ≠ 20`
+(`finrank_range_piWeak_ne_piColour`). A second proof of `not_JRealStructure_piWeak_piColour`, by dimension
+instead of kernels. -/
 theorem not_JRealStructure_piWeak_piColour_of_finrank (J J_inv : HFBlock →ₗ[ℝ] HFBlock) :
     ¬ JRealStructure piWeak piColour J J_inv := fun hJ =>
   finrank_range_piWeak_ne_piColour (finrank_range_eq_of_JRealStructure piWeak piColour hJ)
 
 /-! ## §4  Not vacuous: a single-block witness -/
 
-/-- ★ **`JRealStructure` is inhabited, for every `π`**: the pair `(π, piOp π)` with
+/-- **`JRealStructure` is inhabited, for every `π`**: the pair `(π, piOp π)` with
 `J = J_inv = conjTransposeJ`. Conjugating a left multiplication by `(·)ᴴ` gives a right multiplication, the
 one-block core of `jRealStructureGen_swapJ`.
 
-`[G]` Like `jRealStructureGen_swapJ`, it holds for **every** `π`, with `π' = piOp π` derived from `π`. So it
-shows the predicate is inhabitable; it is calibration, not a selector, and says nothing about a real structure
-for the physical pair (`Doubling` §5 `[G]`). -/
+Like `jRealStructureGen_swapJ`, it holds for **every** `π`, with `π' = piOp π` derived from `π`. So it
+shows only that the predicate can hold, and does not select an embedding. -/
 theorem jRealStructure_conjTransposeJ (π : AFinite →ₐ[ℝ] HFBlock) :
     JRealStructure π (piOp π) conjTransposeJ conjTransposeJ := by
   intro b

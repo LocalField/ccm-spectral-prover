@@ -2,9 +2,10 @@ import CCM.Fuzzy.RecordFrame
 import CCM.Fuzzy.ModelBridge
 
 /-!
-# Decoding a real record into Lean (harness: product membership)
+# Decoding a saved model state into Lean
 
-A real record (`model/spectral/record_real.py`, format `ccm-fuzzy-real-record/1`) stores, per direction μ:
+A saved state of the real-form model (a "real record", `model/spectral/record_real.py`, format
+`ccm-fuzzy-real-record/1`) stores, per direction μ:
 `L_μ` above the diagonal, `A_μ` as coordinates in the bases `upper` (each pair i < j) and `diag` (each i), and `τ_μ`
 (i ≤ j); once: θ and the doublet φ. It *defines* the fields by
 `M_ij = Σ c_r·upper_r + τ_ij·w` (i < j), `M_ii = Σ d_r·diag_r + τ_ii·w`, `M_ji = −★M_ij`,
@@ -18,10 +19,10 @@ states.
 
 * `vecAF`, `starVec`: elements of `A_F` from generator coordinates, and `★` on coordinates (`star_vecAF`);
   `traceT_vecAF`: the trace from the table.
-* ★★ `recM_mem`: for **every** choice of coordinates, the decoded `M` is skew with `Re τ(M) = 0` (the record's cut).
+* `recM_mem`: for **every** choice of coordinates, the decoded `M` is skew with `Re τ(M) = 0` (the record's cut).
   `tau_recM`: `Tr_{H_F} A = i·τ` on and above the diagonal, as the record states.
 * `psi_even`, `higgsReal_odd`: carrier elements are even, Higgs-carrier elements odd.
-* ★★ `RealRecord.admissible`: every record's (∇, Φ) is an admissible field configuration, so `RealRecord.datum` is an
+* `RealRecord.admissible`: every record's (∇, Φ) is an admissible field configuration, so `RealRecord.datum` is an
   even real datum of KO-dimension 2. A per-record verdict instantiates these at the record's exact numbers.
 -/
 
@@ -116,7 +117,7 @@ theorem recM_skew (up : Fin N → Fin N → Fin 22 → ℚ) (dg : Fin N → Fin 
   · rw [if_neg (lt_irrefl _), if_pos rfl, star_vecAF, dgEntry_skew, vecAF_neg]
   · rw [if_pos h, if_neg (not_lt.2 h.le), if_neg h.ne', neg_neg]
 
-/-- ★ **The record's `Tr_{H_F} A = i·τ`**, on and above the diagonal. -/
+/-- **The record's `Tr_{H_F} A = i·τ`**, on and above the diagonal. -/
 theorem tau_recM (up : Fin N → Fin N → Fin 22 → ℚ) (dg : Fin N → Fin 12 → ℚ) (τ : Fin N → Fin N → ℚ) {i j : Fin N}
     (hij : i ≤ j) : tau N (recM up dg τ) i j = Complex.I * (τ i j : ℝ) := by
   show traceT (recM up dg τ i j) = _
@@ -124,7 +125,7 @@ theorem tau_recM (up : Fin N → Fin N → Fin 22 → ℚ) (dg : Fin N → Fin 1
   · simp only [recM, if_pos h]; exact traceT_vecAF_upEntry _ _
   · simp only [recM, if_neg (lt_irrefl _)]; exact traceT_vecAF_dgEntry _ _
 
-/-- ★★ **Every record decodes into the record's cut**: `M` skew with `Re τ(M) = 0`, for any coordinates. -/
+/-- **Every record decodes into the record's cut**: `M` skew with `Re τ(M) = 0`, for any coordinates. -/
 theorem recM_mem (up : Fin N → Fin N → Fin 22 → ℚ) (dg : Fin N → Fin 12 → ℚ) (τ : Fin N → Fin N → ℚ) :
     recM up dg τ ∈ recCut N := by
   refine ⟨recM_skew up dg τ, fun i j => ?_⟩
@@ -169,7 +170,7 @@ theorem higgsReal_odd {D : HFGen →ₗ[ℝ] HFGen} (hD : IsCCMDirac D)
   | add a b _ _ ha hb => rw [Matrix.mul_add, Matrix.add_mul, add_add_add_comm, ha, hb, add_zero]
   | smul c a _ ha => rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_add, ha, smul_zero]
 
-/-! ## §4  ★★ Records -/
+/-! ## §4  Records -/
 
 /-- A real record's exact data at matrix size `N`. -/
 structure RealRecord (N : ℕ) where
@@ -215,7 +216,7 @@ theorem Lmat_antisymm (μ : Fin 4) : (r.Lmat μ)ᵀ = -r.Lmat μ := by
 
 theorem M_mem (μ : Fin 4) : r.M μ ∈ recCut N := recM_mem _ _ _
 
-/-- ★★ **Every record is an admissible field configuration.** -/
+/-- **Every record is an admissible field configuration.** -/
 theorem admissible : (fiberMF N).Fields r.nab r.Phi := by
   have hD := isCCMDirac_modelOp r.theta
   have hH := (higgsPhi_model (N := N) r.theta).1 r.phi
@@ -225,7 +226,7 @@ theorem admissible : (fiberMF N).Fields r.nab r.Phi := by
       rwa [mem_skewSub, star_eq_conjTranspose] at this)
     (fun μ => psi_even _) _ hH.2 (higgsReal_odd hD hH.1)
 
-/-- ★★ **The record's operator** `D_A = Σ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ`, an even real datum of KO-dimension 2. -/
+/-- **The record's operator** `D_A = Σ γ^μ ⊗ ∇_μ + γ_B ⊗ Φ`, an even real datum of KO-dimension 2. -/
 noncomputable def datum : RealEvenData (Fin 4 × ((Fin N × Fin N) × Fin 32)) :=
   cliffordData (fiberMF N) r.nab r.Phi r.admissible
 

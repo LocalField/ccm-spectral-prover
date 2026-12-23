@@ -1,26 +1,25 @@
 import CCM.NCG.K0AF
 import CCM.NCG.PatiSalamCut
 
-/-! # Projection monoids of the Mukhanov line's algebras: `C₊ = M₂(ℍ)`, `ACC`, `A_PS` (stage C₊)
+/-! # Projection monoids of `C₊ = M₂(ℍ)`, `ACC` and `A_PS`
 
-Stage C₊ of `Formalization/References/k0_AF_generators_design.md` (agent-workspace; Brody's go 12-19). `ℍ` is
-Hamilton's quaternions (fence `blackboard-H`). `C₊ = M₂(ℍ)` and `C₋ = M₄(ℂ)` are the slash-gamma Clifford algebras
+`ℍ` is
+Hamilton's quaternions. `C₊ = M₂(ℍ)` and `C₋ = M₄(ℂ)` are the slash-gamma Clifford algebras
 of Chamseddine–Connes–Mukhanov (`SlashClifford.lean`); `ACC = M₂(ℍ) × M₄(ℂ)`, and `A_PS = ℍ × ℍ × M₄(ℂ)` after the
 grading cut (`PatiSalamCut.lean`).
 
-**Proved** `[LB]` (standard axioms or fewer):
+**Proved:**
 * `flat`/`unflat` (`M_κι(M_n(D)) ≅ M_{(κ×n)(ι×n)}(D)`), compatible with products and `ᴴ`.
-* ★ `rankVEquiv : VMon (M_n(D)) ≃+ ℕ` for `D ∈ {ℂ, ℍ}`, `n > 0`; so `V(C₊) ≃+ ℕ` and `V(C₋) ≃+ ℕ`.
-* ★ `cplus_level1_classes`: a projection of `C₊` has real trace `0`, `1` or `2` (`reTr_le_card`, from
+* `rankVEquiv : VMon (M_n(D)) ≃+ ℕ` for `D ∈ {ℂ, ℍ}`, `n > 0`; so `V(C₊) ≃+ ℕ` and `V(C₋) ≃+ ℕ`.
+* `cplus_level1_classes`: a projection of `C₊` has real trace `0`, `1` or `2` (`reTr_le_card`, from
   `diag_le_one`); with `mvnRect_iff_reTr` these are its three level-one classes. `quat_witness` (`PeelRank`) is a
   class-`1` projection of `C₊` that is neither diagonal nor complex.
-* ★ `prodVEquiv : VMon (A × B) ≃+ VMon A × VMon B` for star rings (`Proj.rel_iff_prod`; surjectivity by padding
-  each factor with a zero block, `Proj.rel_sum_zeroAt`); ★ `rankDEquiv : VMon D ≃+ ℕ`.
-* ★ `VACCEquiv : VMon ACC ≃+ ℕ × ℕ` and ★ `VAPSEquiv : VMon APS ≃+ ℕ × ℕ × ℕ`.
+* `prodVEquiv : VMon (A × B) ≃+ VMon A × VMon B` for star rings (`Proj.rel_iff_prod`; surjectivity by padding
+  each factor with a zero block, `Proj.rel_sum_zeroAt`); `rankDEquiv : VMon D ≃+ ℕ`.
+* `VACCEquiv : VMon ACC ≃+ ℕ × ℕ` and `VAPSEquiv : VMon APS ≃+ ℕ × ℕ × ℕ`.
 
-This closes the gap that the Mukhanov note's owed item 6 names (classifying the projections of `C₊` before the
-Pati–Salam pairing can be read on classes). `[G]` **Not claimed:** the `A_PS` pairing and its finite Poincaré
-duality (owed item 6 itself), `K₀` groups of these algebras (the Grothendieck step is as in `K0AF` and not
+**Not claimed:** the `A_PS` pairing and its finite Poincaré
+duality, and the `K₀` groups of these algebras (the Grothendieck step is as in `K0AF` and not
 repeated here).
 -/
 
@@ -131,7 +130,7 @@ theorem rankV_e00 (hn : 0 < n) :
   · intro b _ hb; simp [Ne.symm hb]
   · simp
 
-/-- ★ `V(M_n(D)) ≃+ ℕ` for `D ∈ {ℂ, ℍ}` and `n > 0`: in particular `V(C₊) = V(M₂(ℍ)) ≃+ ℕ` and
+/-- `V(M_n(D)) ≃+ ℕ` for `D ∈ {ℂ, ℍ}` and `n > 0`: in particular `V(C₊) = V(M₂(ℍ)) ≃+ ℕ` and
 `V(C₋) = V(M₄(ℂ)) ≃+ ℕ`. -/
 noncomputable def rankVEquiv (hn : 0 < n) : VMon (Matrix (Fin n) (Fin n) D) ≃+ ℕ :=
   AddEquiv.ofBijective rankV ⟨rankV_injective, fun k =>
@@ -157,7 +156,7 @@ theorem reTr_le_card {m : Type} [Fintype m] [DecidableEq m] {p : Matrix m m D} (
 
 end MatrixFactor
 
-/-- ★ **The level-one classes of `C₊ = M₂(ℍ)`** (Hamilton's quaternions): every projection has real trace
+/-- **The level-one classes of `C₊ = M₂(ℍ)`** (Hamilton's quaternions): every projection has real trace
 `0`, `1` or `2`, and two projections are MvN-equivalent iff their real traces agree (`mvnRect_iff_reTr`).
 `quat_witness` is a class-`1` projection that is neither diagonal nor complex. -/
 theorem cplus_level1_classes {c : Matrix (Fin 2) (Fin 2) (Quaternion ℝ)} (hc : IsStarProjection c) :
@@ -289,7 +288,7 @@ theorem prodV_surjective : Function.Surjective (prodV : VMon (A × B) →+ VMon 
   · exact Quotient.sound ((Proj.Rel.of_eq_submatrix ((Proj.zeroAt X.ι).sum Y) W.snd (Equiv.refl _)
       (by ext (a | a) (b | b) <;> rfl)).symm.trans (Proj.rel_zeroAt_sum Y X.ι))
 
-/-- ★ `V(A × B) ≃+ V(A) × V(B)` for star rings. -/
+/-- `V(A × B) ≃+ V(A) × V(B)` for star rings. -/
 noncomputable def prodVEquiv : VMon (A × B) ≃+ VMon A × VMon B :=
   AddEquiv.ofBijective prodV ⟨prodV_injective, prodV_surjective⟩
 
@@ -324,7 +323,7 @@ theorem rankDV_mk (P : Proj D) : ((rankDV ⟦P⟧ : ℕ) : ℝ) = reTr P.p := by
 
 theorem one_isProj : IsStarProjection (1 : D) := ⟨IsIdempotentElem.one, by simp [IsSelfAdjoint]⟩
 
-/-- ★ `V(D) ≃+ ℕ` for `D ∈ {ℂ, ℍ}`. -/
+/-- `V(D) ≃+ ℕ` for `D ∈ {ℂ, ℍ}`. -/
 noncomputable def rankDEquiv : VMon D ≃+ ℕ :=
   AddEquiv.ofBijective rankDV ⟨fun a b => Quotient.inductionOn₂ a b fun P Q h =>
       Quotient.sound ((Proj.rel_iff_reTr P Q).mpr (by rw [← rankDV_mk, ← rankDV_mk, h])),
@@ -340,12 +339,12 @@ noncomputable def rankDEquiv : VMon D ≃+ ℕ :=
 
 end DivFactor
 
-/-- ★ `V(ACC) = V(M₂(ℍ) × M₄(ℂ)) ≃+ ℕ × ℕ` (`ACC = C₊ ⊕ C₋`, the Mukhanov line's algebra). -/
+/-- `V(ACC) = V(M₂(ℍ) × M₄(ℂ)) ≃+ ℕ × ℕ` (`ACC = C₊ ⊕ C₋`). -/
 noncomputable def VACCEquiv : VMon ACC ≃+ ℕ × ℕ :=
   prodVEquiv.trans (AddEquiv.prodCongr (rankVEquiv (D := Quaternion ℝ) (by norm_num))
     (rankVEquiv (D := ℂ) (by norm_num)))
 
-/-- ★ `V(A_PS) = V(ℍ × ℍ × M₄(ℂ)) ≃+ ℕ × ℕ × ℕ`. -/
+/-- `V(A_PS) = V(ℍ × ℍ × M₄(ℂ)) ≃+ ℕ × ℕ × ℕ`. -/
 noncomputable def VAPSEquiv : VMon APS ≃+ ℕ × ℕ × ℕ :=
   prodVEquiv.trans (AddEquiv.prodCongr (rankDEquiv (D := Quaternion ℝ))
     (prodVEquiv.trans (AddEquiv.prodCongr (rankDEquiv (D := Quaternion ℝ))

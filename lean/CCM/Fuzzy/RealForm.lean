@@ -2,11 +2,11 @@ import CCM.Fuzzy.Gauge
 import CCM.Fuzzy.SkewDim
 
 /-!
-# The real form `M_N(ℝ) ⊗ A_F` of the fuzzy `(0,4) × F` model (link 5)
+# The real form `M_N(ℝ) ⊗ A_F` of the fuzzy `(0,4) × F` model
 
 Chamseddine–Connes take `C^∞(M, A_F)` with **real-valued** functions. The fuzzy analogue is the algebra `M_N(ℝ) ⊗ A_F`
 with real antisymmetric `L_μ`. The complex model `M_N(ℂ) ⊗ A_F` instead has the complexified gauge algebra
-`u(N) ⊕ u(N) ⊕ u(2N) ⊕ u(3N)` (dimension `15N²`, measured), where the scalar `i` crosses the tensor product.
+`u(N) ⊕ u(N) ⊕ u(2N) ⊕ u(3N)` (dimension `15N²`, `ComplexCarrier.lean`), where the scalar `i` crosses the tensor product.
 
 * §1 `real*`: the axiom theorems of the complex model, specialised to real `L_μ` and real algebra elements
   (KO 2, order zero, order one, `J`-opposite).
@@ -53,7 +53,7 @@ theorem realL_anti {Lr : Fin 4 → Matrix (Fin N) (Fin N) ℝ} (hLr : ∀ μ, (L
 section Special
 variable (Lr : Fin 4 → Matrix (Fin N) (Fin N) ℝ) (hLr : ∀ μ, (Lr μ)ᵀ = -Lr μ)
 
-/-- ★ The real-form model is an even real datum of KO-dimension 2 (`fuzzyModel` at real `L`). -/
+/-- The real-form model is an even real datum of KO-dimension 2 (`fuzzyModel` at real `L`). -/
 noncomputable def realModel (θ : Fin 10 → ℝ) := fuzzyModel N (realL Lr) (realL_anti hLr) θ
 
 theorem real_orderZero (m n : Matrix (Fin N) (Fin N) ℝ) (a b : AFinite) : Commute (piC (rc m) a) (piCo (rc n) b) :=
@@ -206,7 +206,7 @@ theorem bimodLCCM_eq_zero {a : AFinite} (h : bimodLCCM a = 0) : a = 0 := by
 theorem piF_eq_zero {a : AFinite} (h : piF a = 0) : a = 0 :=
   bimodLCCM_eq_zero (eq_zero_of_dc (fun p => bimodLCCM_csmul a Complex.I p) fun u v => congrFun (congrFun h v) u)
 
-/-- ★ `π_F` is injective. -/
+/-- `π_F` is injective. -/
 theorem piF_injective : Function.Injective piF := fun a b h => by
   have : piFL (a - b) = 0 := by rw [map_sub]; exact sub_eq_zero.mpr h
   exact sub_eq_zero.mp (piF_eq_zero this)
@@ -219,7 +219,7 @@ theorem psi_apply (M : Matrix (Fin N) (Fin N) AFinite) (a b c d : Fin N) (f g : 
   · simp [hbd, ite_and, Finset.sum_ite_eq, Finset.sum_ite_eq']
   · simp [hbd]
 
-/-- ★ `ψ` is injective. -/
+/-- `ψ` is injective. -/
 theorem psi_injective : Function.Injective (psi N) := by
   intro M M' h
   have h0 : psi N (M - M') = 0 := by rw [map_sub, h, sub_self]
@@ -261,7 +261,7 @@ noncomputable def skewRealEquiv (N : ℕ) : skewSub (Matrix (Fin N) (Fin N) AFin
       rw [psi_conjTranspose, map_neg, hM, ← star_eq_conjTranspose]
       exact (mem_skewSub _).1 hX⟩
 
-/-- ★★ **The anti-Hermitian real carrier has dimension `12N² + N`** (`u(N) ⊕ sp(N) ⊕ u(3N)`). -/
+/-- **The anti-Hermitian real carrier has dimension `12N² + N`** (`u(N) ⊕ sp(N) ⊕ u(3N)`). -/
 theorem finrank_skewReal (N : ℕ) : finrank ℝ (skewReal N) = 12 * N * N + N := by
   rw [← (skewRealEquiv N).finrank_eq]; exact finrank_skew_matrix_AF N
 
@@ -383,7 +383,7 @@ theorem skewRealU_eq_map : skewRealU N = (Ktau N).map (psi N) := by
   · rintro ⟨M, ⟨hM, hK⟩, rfl⟩
     exact ⟨⟨⟨M, rfl⟩, psi_mem_skew hM⟩, (trF_psi_eq_zero_iff M).2 hK⟩
 
-/-- ★★ **The unimodular cut**: `dim = 11N² + N`, i.e. `Tr_{H_F} A = 0` removes `N²` (`13 → 12` at `N = 1`). -/
+/-- **The unimodular cut**: `dim = 11N² + N`, i.e. `Tr_{H_F} A = 0` removes `N²` (`13 → 12` at `N = 1`). -/
 theorem finrank_skewRealU (N : ℕ) : finrank ℝ (skewRealU N) = 11 * N * N + N := by
   rw [skewRealU_eq_map, ← (Submodule.equivMapOfInjective _ psi_injective _).finrank_eq, finrank_Ktau]
 
@@ -471,7 +471,7 @@ noncomputable def physMap (N : ℕ) :
       Complex.conj_ofReal, smul_add, Complex.coe_smul, Complex.coe_smul]
     rfl
 
-/-- ★★ **No `J`-kernel in the real form.** `A + JAJ⁻¹ = 0` with `A` anti-Hermitian in the real carrier forces
+/-- **No `J`-kernel in the real form.** `A + JAJ⁻¹ = 0` with `A` anti-Hermitian in the real carrier forces
 `A = 0`. (In the complex model `A = i·1` is a kernel element.) -/
 theorem phys_injective {X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N) × Fin 32) ℂ} (hX : X ∈ skewReal N)
     (h0 : physMap N X = 0) : X = 0 := by
@@ -498,7 +498,7 @@ theorem phys_injective {X : Matrix ((Fin N × Fin N) × Fin 32) ((Fin N × Fin N
       simpa using this
   rw [hMz, map_zero]
 
-/-- ★★★ **The physical dimensions of the real form**: `12N² + N` without and `11N² + N` with the unimodular
+/-- **The physical dimensions of the real form**: `12N² + N` without and `11N² + N` with the unimodular
 condition. The cut of `N²` is genuine (no `J`-kernel absorbs it). -/
 theorem finrank_phys_skewReal (N : ℕ) : finrank ℝ ((skewReal N).map (physMap N)) = 12 * N * N + N := by
   have hinj : Function.Injective ((physMap N).domRestrict (skewReal N)) := fun X Y h => by

@@ -8,22 +8,22 @@ import Mathlib.Algebra.Star.Prod
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
-# Real dimension of skew-adjoint matrices over a real star module (link 5, real form)
+# Real dimension of skew-adjoint matrices over a real star module
 
 `finrank_skewMatrix`: for a finite-dimensional real star module `B`,
 
     dim_ℝ {M ∈ M_N(B) : M* = −M} · 2 = N(N − 1) · dim_ℝ B + 2N · dim_ℝ {b : b* = −b}.
 
 A skew matrix is a free choice of the strictly upper entries plus a skew diagonal (`skewMatEquiv`). With
-`B = A_F = ℂ × ℍ × M₃(ℂ)` (`finrank_AFinite = 24`, `finrank_skew_AFinite = 13`) this is `12N² + N`, which is
-`dim (u(N) ⊕ sp(N) ⊕ u(3N))` (`finrank_skew_matrix_AFinite`). With `B = ℂ` it is `N²`, which is `dim u(N)`.
+`B = A_F = ℂ × ℍ × M₃(ℂ)` (`finrank_AFinite = 24`, `finrank_skew_AF = 13`) this is `12N² + N`, which is
+`dim (u(N) ⊕ sp(N) ⊕ u(3N))` (`finrank_skew_matrix_AF`). With `B = ℂ` it is `N²`, which is `dim u(N)`.
 -/
 
 open Matrix Module
 
 namespace CCM.Fuzzy
 
-/-- Real scalars pass through the quaternion conjugation (not provided by the Mathlib pin). -/
+/-- Real scalars pass through the quaternion conjugation (Mathlib has no such instance here). -/
 instance quaternion_starModule : StarModule ℝ (Quaternion ℝ) where
   star_smul r q := by ext <;> simp
 
@@ -88,7 +88,7 @@ noncomputable def skewMatEquiv (N : ℕ) :
 
 variable [FiniteDimensional ℝ B]
 
-/-- ★ **`dim skew M_N(B) · 2 = N(N − 1) dim B + 2N dim skew B`.** -/
+/-- **`dim skew M_N(B) · 2 = N(N − 1) dim B + 2N dim skew B`.** -/
 theorem finrank_skewMatrix (N : ℕ) :
     finrank ℝ (skewSub (Matrix (Fin N) (Fin N) B)) * 2 =
       N * (N - 1) * finrank ℝ B + 2 * N * finrank ℝ (skewSub B) := by
@@ -174,7 +174,7 @@ theorem finrank_skew_AF : finrank ℝ (skewSub AF) = 13 := by
   rw [finrank_skewSub_prod, finrank_skewSub_prod, finrank_skew_complex, finrank_skew_quaternion,
     finrank_skew_matrix_complex]
 
-/-- ★★ **`dim_ℝ {M ∈ M_N(A_F) : M* = −M} = 12N² + N`**, the dimension of `u(N) ⊕ sp(N) ⊕ u(3N)`. -/
+/-- **`dim_ℝ {M ∈ M_N(A_F) : M* = −M} = 12N² + N`**, the dimension of `u(N) ⊕ sp(N) ⊕ u(3N)`. -/
 theorem finrank_skew_matrix_AF (N : ℕ) : finrank ℝ (skewSub (Matrix (Fin N) (Fin N) AF)) = 12 * N * N + N := by
   have h := finrank_skewMatrix AF N
   rw [finrank_AF, finrank_skew_AF] at h
@@ -237,7 +237,7 @@ noncomputable def skewKerSplit (N : ℕ) :
       rw [map_add, hk, zero_add, mapMatrix_sec T σ hTσ]
 
 include hT hσ hTσ in
-/-- ★ **A trace-type condition with a star-compatible section cuts exactly `N²`.** -/
+/-- **A trace-type condition with a star-compatible section cuts exactly `N²`.** -/
 theorem finrank_skew_ker_add (N : ℕ) :
     finrank ℝ ↥(skewSub (Matrix (Fin N) (Fin N) B) ⊓ LinearMap.ker (T.mapMatrix : Matrix (Fin N) (Fin N) B →ₗ[ℝ] _)) +
       N * N = finrank ℝ (skewSub (Matrix (Fin N) (Fin N) B)) := by
