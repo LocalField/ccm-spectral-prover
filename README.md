@@ -1,5 +1,7 @@
 # ccm-spectral-prover
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25644672.svg)](https://doi.org/10.5281/zenodo.25644672)
+
 The finite spectral triple of the Standard Model (Chamseddine–Connes–Marcolli), for one generation, in Lean 4 and in
 PyTorch. The repository also builds its product with a fuzzy (0,4) geometry (Barrett).
 
@@ -141,8 +143,9 @@ Lean modules are named `CCM.*`. The finite part's declarations are in the namesp
 - C. I. Pérez-Sánchez, *On multimatrix models motivated by random noncommutative geometry II: A Yang–Mills–Higgs matrix
   model*, [arXiv:2105.01025](https://arxiv.org/abs/2105.01025).
 
-How the code was written: [`PROVENANCE.md`](PROVENANCE.md). To cite it: [`CITATION.cff`](CITATION.cff). License:
-Apache 2.0.
+How the code was written: [`PROVENANCE.md`](PROVENANCE.md). To cite it: [`CITATION.cff`](CITATION.cff), DOI
+[10.5281/zenodo.25644672](https://doi.org/10.5281/zenodo.25644672) (all versions) or
+[10.5281/zenodo.25644673](https://doi.org/10.5281/zenodo.25644673) (v0.1.0). License: Apache 2.0.
 
 Contact: Brody, [Brody01728@gmail.com](mailto:Brody01728@gmail.com), ORCID
 [0009-0007-8604-5996](https://orcid.org/0009-0007-8604-5996).
