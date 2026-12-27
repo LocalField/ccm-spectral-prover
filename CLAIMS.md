@@ -45,7 +45,7 @@ A_PS = ℍ ⊕ ℍ ⊕ M₄(ℂ). H_F is one generation, 32 complex dimensions. 
 | K₀(A_F) ≅ ℤ³ with basis [e₁], [e₂], [f₃] (the group statement of CCM Prop 2.29), and V(A_F) ≅ ℕ³. The pairing descends to K₀, where Cor 2.31 holds, and equals the operator pairing on projections of A_F itself. The operator pairing on M_k(A_F) for k ≥ 2 is not built | proved | `coordsVEquiv`, `coordsK0Equiv`, `K0basis_apply`, `pairingK0_level1`, `jointly_nondegenerate_K0`, `stab_witness`, `class_witness`, `radical_K0`, `radicals_K0` (`lean/CCM/NCG/K0AF.lean`) | — |
 | V(M_n(D)) ≅ ℕ for D = ℂ, ℍ; V(A × B) ≅ V(A) × V(B); V(M₂(ℍ) ⊕ M₄(ℂ)) ≅ ℕ²; V(A_PS) ≅ ℕ³ | proved | `rankVEquiv`, `cplus_level1_classes`, `prodVEquiv`, `rankDEquiv`, `VACCEquiv`, `VAPSEquiv` (`lean/CCM/NCG/K0PatiSalam.lean`) | — |
 
-### Moduli, Krajewski diagram, orientability
+### Moduli and orientability
 
 | claim | status | Lean | test |
 |---|---|---|---|
@@ -75,6 +75,7 @@ A_PS = ℍ ⊕ ℍ ⊕ M₄(ℂ). H_F is one generation, 32 complex dimensions. 
 
 | claim | status | Lean | test |
 |---|---|---|---|
+| For positive-definite trace-one ρ and σ, the Umegaki relative entropy S(ρ‖σ) is nonnegative, and it is zero iff ρ = σ | proved | `umegaki_nonneg`, `umegaki_eq_zero_iff` | — |
 | For an invertible trace-one ρ, the only trace-one F satisfying the KMS condition for ρ's modular twist is ρ. Among positive-definite trace-one states, the Gibbs state is the unique minimiser of the free energy | proved | `kms_unique`, `freeEnergy_eq_iff_gibbs` | `test_gibbs_isEpsKMSOn_zero`, `test_freeEnergy_le_of_state_and_eq_iff_gibbs` |
 
 ### The minimal twist (Martinetti)

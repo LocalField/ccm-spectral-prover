@@ -109,8 +109,10 @@ to it.
 [`CLAIMS.md`](CLAIMS.md) lists every claim with its Lean names and tests. In outline:
 
 - the classification of Dirac operators above, and their moduli: five real numbers, the absolute values of the couplings;
+- Umegaki relative entropy as a genuine divergence (`umegaki_nonneg`, `umegaki_eq_zero_iff`), and the Gibbs state as the
+  proved unique minimiser of the free energy (`freeEnergy_eq_iff_gibbs`) and the unique KMS state (`kms_unique`);
 - the cuts from M₂(ℍ) ⊕ M₄(ℂ) to the Pati–Salam algebra (by the grading) and then to A_F (by order one);
-- the Krajewski diagram, the failure of orientability, K₀(A_F) ≅ ℤ³ and the Poincaré duality pairing;
+- the failure of orientability, K₀(A_F) ≅ ℤ³ and the Poincaré duality pairing;
 - hypercharges, electric charges, the gauge group and the subgroup that D(Y) leaves unbroken;
 - for the fuzzy product: KO-dimension, order one, fluctuations, gauge covariance, and the dimensions of the gauge and
   Higgs spaces, for every N.
