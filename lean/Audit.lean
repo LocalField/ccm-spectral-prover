@@ -218,6 +218,8 @@ open Compatibility.NCG Compatibility.NCG.KOPairing Compatibility.FiniteDim Compa
 #std_axioms traceT_centralColour_split
 #std_axioms bMinusL_not_mem_AF
 #std_axioms not_isOrderOnePSOn_bMinusL
+#std_axioms umegaki_nonneg
+#std_axioms umegaki_eq_zero_iff
 #std_axioms kms_unique
 #std_axioms freeEnergy_eq_iff_gibbs
 #std_axioms carrier_expandable
